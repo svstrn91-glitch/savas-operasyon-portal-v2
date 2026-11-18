@@ -1,0 +1,338 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Shipment, ShipmentStatus, User } from '@/lib/types';
+import { formatCurrency, formatDate, getStatusBadge } from '@/lib/utils';
+import {
+  Edit3,
+  Trash2,
+  Eye,
+  ArrowRight,
+  Phone,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpDown,
+  FileText,
+  User as UserIcon,
+} from 'lucide-react';
+
+interface ShipmentTableProps {
+  shipments: Shipment[];
+  currentUser: User | null;
+  onEdit: (shipment: Shipment) => void;
+  onDelete: (shipment: Shipment) => void;
+  onViewDetail: (shipment: Shipment) => void;
+  onStatusChange: (shipmentId: string, newStatus: ShipmentStatus) => void;
+  currentPage: number;
+  pageSize: number;
+  totalCount: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+}
+
+export default function ShipmentTable({
+  shipments,
+  currentUser,
+  onEdit,
+  onDelete,
+  onViewDetail,
+  onStatusChange,
+  currentPage,
+  pageSize,
+  totalCount,
+  onPageChange,
+  onPageSizeChange,
+}: ShipmentTableProps) {
+  const [activeStatusMenuId, setActiveStatusMenuId] = useState<string | null>(null);
+
+  const statuses: ShipmentStatus[] = [
+    'FATURA KESİLEBİLİR',
+    'TESLİM EDİLDİ',
+    'YOLDA',
+    'YÜKLEME YERİNDE',
+    'BEKLESİN FATURASI',
+  ];
+
+  const totalPages = Math.ceil(totalCount / pageSize) || 1;
+  const isAdmin = currentUser?.role === 'admin';
+
+  return (
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-colors">
+      {/* Tablo Üst Başlık Bilgisi */}
+      <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-white flex items-center">
+            <FileText className="w-4 h-4 mr-2 text-blue-600" />
+            Sevkiyat İş Listesi
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Mevcut filtrelerle eşleşen <span className="font-semibold text-slate-700 dark:text-slate-300">{totalCount}</span> sevkiyat listeleniyor.
+          </p>
+        </div>
+
+        {/* Sayfa Boyutu Seçici */}
+        <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+          <span>Sayfa başına:</span>
+          <select
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:ring-1 focus:ring-blue-500"
+          >
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Tablo Alanı */}
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr className="bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-medium">
+              <th className="py-3 px-3.5 whitespace-nowrap">Tarih</th>
+              <th className="py-3 px-3 whitespace-nowrap">Personel</th>
+              <th className="py-3 px-3.5 min-w-[200px]">Müşteri Firma</th>
+              <th className="py-3 px-3 min-w-[180px]">Güzergah (Çıkış ➔ Varış)</th>
+              <th className="py-3 px-3 whitespace-nowrap">Araç & Yük</th>
+              <th className="py-3 px-3 min-w-[150px]">Plaka & Sürücü</th>
+              <th className="py-3 px-3 text-right whitespace-nowrap">Alış (Maliyet)</th>
+              <th className="py-3 px-3 text-right whitespace-nowrap">Satış (Ciro)</th>
+              <th className="py-3 px-3 text-right whitespace-nowrap">Net Kâr / Marj</th>
+              <th className="py-3 px-3 text-center whitespace-nowrap">Durum (Statü)</th>
+              <th className="py-3 px-3 text-center whitespace-nowrap">İşlemler</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            {shipments.length === 0 ? (
+              <tr>
+                <td colSpan={11} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                  <div className="flex flex-col items-center justify-center space-y-2">
+                    <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                    <p className="text-sm font-medium">Seçili kriterlere uygun sevkiyat bulunamadı.</p>
+                    <p className="text-xs">Filtreleri sıfırlayarak tekrar deneyebilirsiniz.</p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              shipments.map((s) => {
+                const badge = getStatusBadge(s.arac_durumu);
+                const isOwner = currentUser?.username.toUpperCase() === s.personel.toUpperCase();
+                const canModify = isAdmin || isOwner;
+
+                return (
+                  <tr
+                    key={s.id}
+                    className="hover:bg-blue-50/40 dark:hover:bg-slate-800/40 transition-colors group"
+                  >
+                    {/* Tarih */}
+                    <td className="py-2.5 px-3.5 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
+                      {formatDate(s.tarih)}
+                    </td>
+
+                    {/* Personel */}
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        <UserIcon className="w-2.5 h-2.5 mr-1 text-slate-400" />
+                        {s.personel}
+                      </span>
+                    </td>
+
+                    {/* Müşteri Firma */}
+                    <td className="py-2.5 px-3.5">
+                      <div className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-1" title={s.firma_ismi}>
+                        {s.firma_ismi}
+                      </div>
+                      {s.irs_fatura_detay && (
+                        <div className="text-[10px] text-slate-400 line-clamp-1 italic mt-0.5">
+                          {s.irs_fatura_detay}
+                        </div>
+                      )}
+                    </td>
+
+                    {/* Güzergah */}
+                    <td className="py-2.5 px-3">
+                      <div className="flex items-center space-x-1.5 text-slate-700 dark:text-slate-300 font-medium">
+                        <span className="truncate max-w-[85px]" title={s.alinan_il}>
+                          {s.alinan_il}
+                        </span>
+                        <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
+                        <span className="truncate max-w-[85px]" title={s.teslim_il}>
+                          {s.teslim_il}
+                        </span>
+                      </div>
+                      {(s.alinan_ilce || s.teslim_ilce) && (
+                        <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+                          {s.alinan_ilce || '-'} ➔ {s.teslim_ilce || '-'}
+                        </div>
+                      )}
+                    </td>
+
+                    {/* Araç & Yük Tipi */}
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <div className="font-medium text-slate-800 dark:text-slate-200">
+                        {s.arac_tipi}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {s.yuk_tipi}
+                      </div>
+                    </td>
+
+                    {/* Plaka & Sürücü */}
+                    <td className="py-2.5 px-3">
+                      <div className="font-mono font-medium text-slate-800 dark:text-slate-200 truncate max-w-[130px]">
+                        {s.plaka || '-'}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[130px] flex items-center">
+                        {s.surucu || '-'}
+                        {s.tel && (
+                          <a
+                            href={`tel:${s.tel}`}
+                            title={`Ara: ${s.tel}`}
+                            className="ml-1 text-blue-500 hover:text-blue-700"
+                          >
+                            <Phone className="w-2.5 h-2.5 inline" />
+                          </a>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Alış (Maliyet) */}
+                    <td className="py-2.5 px-3 text-right font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      {formatCurrency(s.alis)}
+                    </td>
+
+                    {/* Satış (Ciro) */}
+                    <td className="py-2.5 px-3 text-right font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                      {formatCurrency(s.satis)}
+                    </td>
+
+                    {/* Net Kâr & Marj */}
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      <div
+                        className={`font-bold ${
+                          s.kar >= 0
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {formatCurrency(s.kar)}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        %{(s.oran * 100).toFixed(1)} marj
+                      </div>
+                    </td>
+
+                    {/* Durum / Statü (Tıklanabilir Hızlı Değiştirici) */}
+                    <td className="py-2.5 px-3 text-center whitespace-nowrap relative">
+                      <button
+                        onClick={() =>
+                          setActiveStatusMenuId(activeStatusMenuId === s.id ? null : s.id)
+                        }
+                        className={`inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-semibold border ${badge.bg} ${badge.text} ${badge.border} hover:opacity-80 transition-opacity`}
+                        title="Durumu değiştirmek için tıklayın"
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${badge.dot}`} />
+                        {badge.label}
+                      </button>
+
+                      {/* Hızlı Durum Menüsü */}
+                      {activeStatusMenuId === s.id && (
+                        <div className="absolute right-2 top-10 z-20 w-44 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-1.5 text-left animate-fadeIn">
+                          <p className="text-[10px] font-semibold text-slate-400 px-2 py-1 uppercase tracking-wider">
+                            Durum Güncelle
+                          </p>
+                          {statuses.map((st) => (
+                            <button
+                              key={st}
+                              onClick={() => {
+                                onStatusChange(s.id, st);
+                                setActiveStatusMenuId(null);
+                              }}
+                              className={`w-full text-left px-2 py-1.5 text-xs rounded-lg font-medium transition-colors ${
+                                s.arac_durumu === st
+                                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400'
+                                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+                              }`}
+                            >
+                              {st}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+
+                    {/* İşlemler Butonları */}
+                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                      <div className="flex items-center justify-center space-x-1">
+                        {/* Detay Görüntüle */}
+                        <button
+                          onClick={() => onViewDetail(s)}
+                          title="Detaylı İncele"
+                          className="p-1 rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
+
+                        {/* Düzenle */}
+                        {canModify && (
+                          <button
+                            onClick={() => onEdit(s)}
+                            title="Sevkiyatı Düzenle"
+                            className="p-1 rounded-lg text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+
+                        {/* Sil */}
+                        {canModify && (
+                          <button
+                            onClick={() => onDelete(s)}
+                            title="Sevkiyatı Sil"
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Sayfalama (Pagination) */}
+      <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/40">
+        <div className="text-xs text-slate-500 dark:text-slate-400">
+          Sayfa <span className="font-semibold text-slate-800 dark:text-slate-200">{currentPage}</span> / {totalPages} (Toplam {totalCount} kayıt)
+        </div>
+
+        <div className="flex items-center space-x-1.5">
+          <button
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={currentPage <= 1}
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <span className="text-xs font-semibold px-3 py-1 rounded-lg bg-blue-600 text-white">
+            {currentPage}
+          </span>
+
+          <button
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={currentPage >= totalPages}
+            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

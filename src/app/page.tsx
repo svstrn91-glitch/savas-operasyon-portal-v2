@@ -1,0 +1,580 @@
+'use client';
+
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Shipment,
+  ShipmentStatus,
+  User,
+  FilterState,
+  DashboardStats,
+} from '@/lib/types';
+import Navbar from '@/components/Navbar';
+import FilterBar from '@/components/FilterBar';
+import KpiCards from '@/components/KpiCards';
+import ChartsSection from '@/components/ChartsSection';
+import ShipmentTable from '@/components/ShipmentTable';
+import ShipmentModal from '@/components/ShipmentModal';
+import ShipmentDetailModal from '@/components/ShipmentDetailModal';
+import SupabaseModal from '@/components/SupabaseModal';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import initialShipments from '@/data/initial-shipments.json';
+import salkeMetadata from '@/data/salke-metadata.json';
+
+export default function DashboardPage() {
+  const router = useRouter();
+
+  // Auth State
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
+
+  // Theme State
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  // Supabase State
+  const [isSupabaseConnected, setIsSupabaseConnected] = useState(false);
+  const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState(false);
+
+  // Data State
+  const [shipments, setShipments] = useState<Shipment[]>(initialShipments as Shipment[]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+
+  // Filter State
+  const [filters, setFilters] = useState<FilterState>({
+    personel: 'TÜMÜ',
+    firma: 'TÜMÜ',
+    durum: 'TÜMÜ',
+    tarihAraligi: 'all',
+    startDate: '',
+    endDate: '',
+    alinanIl: 'TÜMÜ',
+    teslimIl: 'TÜMÜ',
+    aracTipi: 'TÜMÜ',
+    yukTipi: 'TÜMÜ',
+    searchQuery: '',
+  });
+
+  // Modals
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [shipmentToEdit, setShipmentToEdit] = useState<Shipment | null>(null);
+  const [selectedShipmentDetail, setSelectedShipmentDetail] = useState<Shipment | null>(null);
+
+  // 1. Check Auth Session
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          setCurrentUser(data.user);
+          // If operator, default filter to their name
+          if (data.user.role === 'operator') {
+            setFilters((prev) => ({
+              ...prev,
+              personel: data.user.username.toUpperCase(),
+            }));
+          }
+        } else {
+          router.push('/login');
+        }
+      } catch {
+        router.push('/login');
+      } finally {
+        setIsAuthChecking(false);
+      }
+    }
+    checkAuth();
+  }, [router]);
+
+  // 2. Check Supabase connection status
+  useEffect(() => {
+    setIsSupabaseConnected(isSupabaseConfigured());
+  }, []);
+
+  // 3. Load Shipments from API
+  const fetchShipments = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetch('/api/shipments?limit=1500');
+      const data = await res.json();
+      if (data.shipments) {
+        setShipments(data.shipments);
+      }
+    } catch (err) {
+      console.warn('API error, using initial data:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthChecking && currentUser) {
+      fetchShipments();
+    }
+  }, [isAuthChecking, currentUser, fetchShipments]);
+
+  // 4. Filter Logic
+  const filteredShipments = useMemo(() => {
+    return shipments.filter((s) => {
+      // Personel filter
+      if (filters.personel && filters.personel !== 'TÜMÜ') {
+        if (s.personel.toUpperCase() !== filters.personel.toUpperCase()) return false;
+      }
+
+      // Firma filter
+      if (filters.firma && filters.firma !== 'TÜMÜ') {
+        if (s.firma_ismi.toLowerCase() !== filters.firma.toLowerCase()) return false;
+      }
+
+      // Durum filter
+      if (filters.durum && filters.durum !== 'TÜMÜ') {
+        if (s.arac_durumu !== filters.durum) return false;
+      }
+
+      // Alınan İl filter
+      if (filters.alinanIl && filters.alinanIl !== 'TÜMÜ') {
+        if (s.alinan_il !== filters.alinanIl) return false;
+      }
+
+      // Teslim İl filter
+      if (filters.teslimIl && filters.teslimIl !== 'TÜMÜ') {
+        if (s.teslim_il !== filters.teslimIl) return false;
+      }
+
+      // Araç Tipi filter
+      if (filters.aracTipi && filters.aracTipi !== 'TÜMÜ') {
+        if (s.arac_tipi !== filters.aracTipi) return false;
+      }
+
+      // Yük Tipi filter
+      if (filters.yukTipi && filters.yukTipi !== 'TÜMÜ') {
+        if (s.yuk_tipi !== filters.yukTipi) return false;
+      }
+
+      // Tarih Aralığı filter
+      if (filters.tarihAraligi === 'today') {
+        const today = new Date().toISOString().split('T')[0];
+        if (s.tarih !== today) return false;
+      } else if (filters.tarihAraligi === 'week') {
+        const now = new Date();
+        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        if (s.tarih < oneWeekAgo) return false;
+      } else if (filters.tarihAraligi === 'month') {
+        const now = new Date();
+        const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        if (s.tarih < oneMonthAgo) return false;
+      } else if (filters.tarihAraligi === 'custom') {
+        if (filters.startDate && s.tarih < filters.startDate) return false;
+        if (filters.endDate && s.tarih > filters.endDate) return false;
+      }
+
+      // Canlı Arama
+      if (filters.searchQuery) {
+        const q = filters.searchQuery.toLowerCase();
+        const match =
+          (s.firma_ismi && s.firma_ismi.toLowerCase().includes(q)) ||
+          (s.plaka && s.plaka.toLowerCase().includes(q)) ||
+          (s.surucu && s.surucu.toLowerCase().includes(q)) ||
+          (s.irs_fatura_detay && s.irs_fatura_detay.toLowerCase().includes(q)) ||
+          (s.tedarikci && s.tedarikci.toLowerCase().includes(q));
+        if (!match) return false;
+      }
+
+      return true;
+    });
+  }, [shipments, filters]);
+
+  // 5. KPI Hesaplamaları (Filtrelenmiş veriye göre)
+  const stats: DashboardStats = useMemo(() => {
+    let totalAlis = 0;
+    let totalSatis = 0;
+    let totalKar = 0;
+    let faturaKesilebilirCount = 0;
+    let faturaKesilebilirTutar = 0;
+    let yoldaCount = 0;
+    let teslimEdildiCount = 0;
+
+    for (const s of filteredShipments) {
+      totalAlis += s.alis || 0;
+      totalSatis += s.satis || 0;
+      totalKar += s.kar || 0;
+
+      if (s.arac_durumu === 'FATURA KESİLEBİLİR') {
+        faturaKesilebilirCount++;
+        faturaKesilebilirTutar += s.satis || 0;
+      } else if (s.arac_durumu === 'YOLDA') {
+        yoldaCount++;
+      } else if (s.arac_durumu === 'TESLİM EDİLDİ') {
+        teslimEdildiCount++;
+      }
+    }
+
+    const averageMargin = totalAlis > 0 ? totalKar / totalAlis : 0;
+
+    return {
+      totalCount: filteredShipments.length,
+      totalAlis,
+      totalSatis,
+      totalKar,
+      averageMargin,
+      faturaKesilebilirCount,
+      faturaKesilebilirTutar,
+      yoldaCount,
+      teslimEdildiCount,
+    };
+  }, [filteredShipments]);
+
+  // 6. Grafik Verileri
+  const monthlyData = useMemo(() => {
+    const months = [
+      'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+    ];
+    const monthStats = months.map((m, idx) => ({
+      month: m,
+      monthIndex: idx + 1,
+      satis: 0,
+      kar: 0,
+      count: 0,
+    }));
+
+    for (const s of filteredShipments) {
+      if (s.ay >= 1 && s.ay <= 12) {
+        monthStats[s.ay - 1].satis += s.satis || 0;
+        monthStats[s.ay - 1].kar += s.kar || 0;
+        monthStats[s.ay - 1].count++;
+      }
+    }
+    return monthStats.slice(0, 11); // Ocak - Kasım
+  }, [filteredShipments]);
+
+  const personnelData = useMemo(() => {
+    const pMap: Record<string, { name: string; count: number; satis: number; kar: number }> = {};
+    for (const s of filteredShipments) {
+      const p = s.personel || 'DİĞER';
+      if (!pMap[p]) {
+        pMap[p] = { name: p, count: 0, satis: 0, kar: 0 };
+      }
+      pMap[p].count++;
+      pMap[p].satis += s.satis || 0;
+      pMap[p].kar += s.kar || 0;
+    }
+    return Object.values(pMap).sort((a, b) => b.count - a.count);
+  }, [filteredShipments]);
+
+  const topCompanies = useMemo(() => {
+    const cMap: Record<string, number> = {};
+    for (const s of filteredShipments) {
+      if (s.firma_ismi) {
+        cMap[s.firma_ismi] = (cMap[s.firma_ismi] || 0) + 1;
+      }
+    }
+    return Object.entries(cMap)
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [filteredShipments]);
+
+  const topRoutes = useMemo(() => {
+    const rMap: Record<string, number> = {};
+    for (const s of filteredShipments) {
+      if (s.alinan_il && s.teslim_il) {
+        const route = `${s.alinan_il} ➔ ${s.teslim_il}`;
+        rMap[route] = (rMap[route] || 0) + 1;
+      }
+    }
+    return Object.entries(rMap)
+      .map(([route, count]) => ({ route, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [filteredShipments]);
+
+  // 7. Paginated Shipments
+  const paginatedShipments = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredShipments.slice(start, start + pageSize);
+  }, [filteredShipments, currentPage, pageSize]);
+
+  // Handlers
+  const handleFilterChange = (newFilters: Partial<FilterState>) => {
+    setFilters((prev) => ({ ...prev, ...newFilters }));
+    setCurrentPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setFilters({
+      personel: currentUser?.role === 'operator' ? currentUser.username.toUpperCase() : 'TÜMÜ',
+      firma: 'TÜMÜ',
+      durum: 'TÜMÜ',
+      tarihAraligi: 'all',
+      startDate: '',
+      endDate: '',
+      alinanIl: 'TÜMÜ',
+      teslimIl: 'TÜMÜ',
+      aracTipi: 'TÜMÜ',
+      yukTipi: 'TÜMÜ',
+      searchQuery: '',
+    });
+    setCurrentPage(1);
+  };
+
+  const handleSaveShipment = async (shipmentData: Partial<Shipment>) => {
+    if (shipmentToEdit) {
+      // Update
+      const res = await fetch(`/api/shipments/${shipmentToEdit.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(shipmentData),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Güncelleme başarısız');
+
+      setShipments((prev) =>
+        prev.map((s) => (s.id === shipmentToEdit.id ? { ...s, ...data.shipment } : s))
+      );
+    } else {
+      // Create
+      const res = await fetch('/api/shipments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(shipmentData),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Kayıt başarısız');
+
+      setShipments((prev) => [data.shipment, ...prev]);
+    }
+    setShipmentToEdit(null);
+  };
+
+  const handleDeleteShipment = async (shipment: Shipment) => {
+    const confirmDelete = window.confirm(
+      `"${shipment.firma_ismi}" firmasına ait ${shipment.id} nolu sevkiyatı silmek istediğinize emin misiniz?`
+    );
+    if (!confirmDelete) return;
+
+    try {
+      const res = await fetch(`/api/shipments/${shipment.id}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setShipments((prev) => prev.filter((s) => s.id !== shipment.id));
+      } else {
+        alert('Silinirken bir hata oluştu.');
+      }
+    } catch {
+      alert('Silinirken bir hata oluştu.');
+    }
+  };
+
+  const handleStatusChange = async (shipmentId: string, newStatus: ShipmentStatus) => {
+    try {
+      // Optimistic update
+      setShipments((prev) =>
+        prev.map((s) => (s.id === shipmentId ? { ...s, arac_durumu: newStatus } : s))
+      );
+
+      await fetch(`/api/shipments/${shipmentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ arac_durumu: newStatus }),
+      });
+    } catch (err) {
+      console.error('Status update error:', err);
+    }
+  };
+
+  const handleExportExcel = () => {
+    // Generate CSV format
+    const headers = [
+      'ID',
+      'Tarih',
+      'Personel',
+      'Müşteri Firma',
+      'Alınan İl',
+      'Alınan İlçe',
+      'Teslim İl',
+      'Teslim İlçe',
+      'Yük Tipi',
+      'Araç Tipi',
+      'Plaka',
+      'Sürücü',
+      'Telefon',
+      'Tedarikçi',
+      'İrsaliye ve Fatura Detay',
+      'Alış (TL)',
+      'Satış (TL)',
+      'Net Kâr (TL)',
+      'Kâr Marjı (%)',
+      'Araç Durumu',
+    ];
+
+    const rows = filteredShipments.map((s) => [
+      s.id,
+      s.tarih,
+      s.personel,
+      `"${(s.firma_ismi || '').replace(/"/g, '""')}"`,
+      s.alinan_il,
+      s.alinan_ilce,
+      s.teslim_il,
+      s.teslim_ilce,
+      s.yuk_tipi,
+      s.arac_tipi,
+      `"${s.plaka}"`,
+      `"${s.surucu}"`,
+      `"${s.tel}"`,
+      `"${s.tedarikci}"`,
+      `"${(s.irs_fatura_detay || '').replace(/"/g, '""')}"`,
+      s.alis,
+      s.satis,
+      s.kar,
+      `%${(s.oran * 100).toFixed(1)}`,
+      s.arac_durumu,
+    ]);
+
+    const csvContent =
+      '﻿' +
+      [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute('download', `Salke_Lojistik_Sevkiyatlar_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/login');
+    router.refresh();
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
+  if (isAuthChecking) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center text-white">
+        <div className="flex flex-col items-center space-y-3">
+          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-semibold tracking-wide">Salke Lojistik Portalı Yükleniyor...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`min-h-screen ${theme === 'dark' ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'} transition-colors`}>
+      {/* 1. Üst Navigasyon Çubuğu */}
+      <Navbar
+        user={currentUser}
+        onOpenNewShipment={() => {
+          setShipmentToEdit(null);
+          setIsModalOpen(true);
+        }}
+        onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
+        onExportExcel={handleExportExcel}
+        onLogout={handleLogout}
+        isSupabaseConnected={isSupabaseConnected}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        totalFilteredCount={filteredShipments.length}
+      />
+
+      {/* 2. Ana Dashboard Alanı */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Üst Filtreleme Barı */}
+        <FilterBar
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+          personnelList={salkeMetadata.personnel}
+          companiesList={salkeMetadata.companies}
+          citiesList={salkeMetadata.cities}
+          currentUser={currentUser}
+          totalFilteredCount={filteredShipments.length}
+        />
+
+        {/* Finansal & Operasyonel KPI Kartları */}
+        <KpiCards stats={stats} />
+
+        {/* Görsel Grafikler & Trend Analizi */}
+        <ChartsSection
+          monthlyData={monthlyData}
+          personnelData={personnelData}
+          topCompanies={topCompanies}
+          topRoutes={topRoutes}
+          theme={theme}
+        />
+
+        {/* Sevkiyatlar Tablosu */}
+        <ShipmentTable
+          shipments={paginatedShipments}
+          currentUser={currentUser}
+          onEdit={(s) => {
+            setShipmentToEdit(s);
+            setIsModalOpen(true);
+          }}
+          onDelete={handleDeleteShipment}
+          onViewDetail={(s) => setSelectedShipmentDetail(s)}
+          onStatusChange={handleStatusChange}
+          currentPage={currentPage}
+          pageSize={pageSize}
+          totalCount={filteredShipments.length}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+        />
+      </main>
+
+      {/* Modallar */}
+      <ShipmentModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setShipmentToEdit(null);
+        }}
+        onSave={handleSaveShipment}
+        shipmentToEdit={shipmentToEdit}
+        currentUser={currentUser}
+        personnelList={salkeMetadata.personnel}
+        companiesList={salkeMetadata.companies}
+        suppliersList={salkeMetadata.suppliers}
+        citiesList={salkeMetadata.cities}
+      />
+
+      <ShipmentDetailModal
+        shipment={selectedShipmentDetail}
+        onClose={() => setSelectedShipmentDetail(null)}
+        onEdit={(s) => {
+          setSelectedShipmentDetail(null);
+          setShipmentToEdit(s);
+          setIsModalOpen(true);
+        }}
+      />
+
+      <SupabaseModal
+        isOpen={isSupabaseModalOpen}
+        onClose={() => setIsSupabaseModalOpen(false)}
+        isSupabaseConnected={isSupabaseConnected}
+        onConnectionSuccess={() => {
+          setIsSupabaseConnected(true);
+          fetchShipments();
+        }}
+      />
+    </div>
+  );
+}
