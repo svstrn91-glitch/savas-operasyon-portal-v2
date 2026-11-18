@@ -102,3 +102,4 @@ node scripts/import-to-supabase.js
 4. **Deploy** butonuna basın!
 
 Artık sisteminiz `https://salke-lojistik.vercel.app` gibi bir adreste SSL sertifikalı, şifre korumalı ve mobil uyumlu olarak 7/24 yayındadır!
+# salke-operasyon-portal
