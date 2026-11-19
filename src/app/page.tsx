@@ -45,6 +45,7 @@ export default function DashboardPage() {
 
   // Filter State
   const [filters, setFilters] = useState<FilterState>({
+    ay: '11', // Varsayılan: Kasım 2026 (Aktif Dönem)
     personel: 'TÜMÜ',
     firma: 'TÜMÜ',
     durum: 'TÜMÜ',
@@ -120,6 +121,11 @@ export default function DashboardPage() {
   // 4. Filter Logic
   const filteredShipments = useMemo(() => {
     return shipments.filter((s) => {
+      // Dönem / Ay filtresi
+      if (filters.ay && filters.ay !== 'all' && filters.ay !== 'ALL' && filters.ay !== 'TÜMÜ') {
+        if (String(s.ay) !== String(filters.ay)) return false;
+      }
+
       // Personel filter
       if (filters.personel && filters.personel !== 'TÜMÜ') {
         if (s.personel.toUpperCase() !== filters.personel.toUpperCase()) return false;
@@ -161,12 +167,15 @@ export default function DashboardPage() {
         if (s.tarih !== today) return false;
       } else if (filters.tarihAraligi === 'week') {
         const now = new Date();
-        const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-        if (s.tarih < oneWeekAgo) return false;
+        const dayOfWeek = now.getDay() || 7;
+        const monday = new Date(now);
+        monday.setDate(now.getDate() - (dayOfWeek - 1));
+        const mondayStr = monday.toISOString().split('T')[0];
+        if (s.tarih < mondayStr) return false;
       } else if (filters.tarihAraligi === 'month') {
         const now = new Date();
-        const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-        if (s.tarih < oneMonthAgo) return false;
+        const currentYearMonth = now.toISOString().slice(0, 7);
+        if (!s.tarih || !s.tarih.startsWith(currentYearMonth)) return false;
       } else if (filters.tarihAraligi === 'custom') {
         if (filters.startDate && s.tarih < filters.startDate) return false;
         if (filters.endDate && s.tarih > filters.endDate) return false;
@@ -305,6 +314,7 @@ export default function DashboardPage() {
 
   const handleResetFilters = () => {
     setFilters({
+      ay: '11',
       personel: currentUser?.role === 'operator' ? currentUser.username.toUpperCase() : 'TÜMÜ',
       firma: 'TÜMÜ',
       durum: 'TÜMÜ',

@@ -17,6 +17,7 @@ if (!global.__memoryShipments) {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
+  const ay = searchParams.get('ay');
   const personel = searchParams.get('personel');
   const firma = searchParams.get('firma');
   const durum = searchParams.get('durum');
@@ -35,6 +36,9 @@ export async function GET(request: Request) {
       if (supabase) {
         let query = supabase.from('shipments').select('*', { count: 'exact' });
 
+        if (ay && ay !== 'ALL' && ay !== 'TÜMÜ') {
+          query = query.eq('ay', parseInt(ay, 10));
+        }
         if (personel && personel !== 'TÜMÜ') {
           query = query.ilike('personel', personel);
         }
@@ -88,6 +92,9 @@ export async function GET(request: Request) {
   // 2. Local memory fallback
   let filtered = [...global.__memoryShipments!];
 
+  if (ay && ay !== 'ALL' && ay !== 'TÜMÜ') {
+    filtered = filtered.filter((s) => String(s.ay) === String(ay));
+  }
   if (personel && personel !== 'TÜMÜ') {
     filtered = filtered.filter(
       (s) => s.personel && s.personel.toUpperCase() === personel.toUpperCase()

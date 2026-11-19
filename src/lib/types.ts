@@ -53,6 +53,7 @@ export interface User {
 }
 
 export interface FilterState {
+  ay: string;
   personel: string;
   firma: string;
   durum: string;
