@@ -97,10 +97,14 @@ export default function DashboardPage() {
   }, []);
 
   // 3. Load Shipments from API
-  const fetchShipments = useCallback(async () => {
+  const fetchShipments = useCallback(async (targetAy?: string) => {
     try {
       setIsLoading(true);
-      const res = await fetch('/api/shipments?limit=1500');
+      const ayToFetch = targetAy !== undefined ? targetAy : filters.ay;
+      const isAll = !ayToFetch || ayToFetch.toLowerCase() === 'all' || ayToFetch.toUpperCase() === 'TÜMÜ';
+      const url = isAll ? '/api/shipments?limit=15000' : `/api/shipments?ay=${ayToFetch}&limit=2500`;
+
+      const res = await fetch(url);
       const data = await res.json();
       if (data.shipments) {
         setShipments(data.shipments);
@@ -110,13 +114,13 @@ export default function DashboardPage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [filters.ay]);
 
   useEffect(() => {
     if (!isAuthChecking && currentUser) {
-      fetchShipments();
+      fetchShipments(filters.ay);
     }
-  }, [isAuthChecking, currentUser, fetchShipments]);
+  }, [isAuthChecking, currentUser, filters.ay, fetchShipments]);
 
   // 4. Filter Logic
   const filteredShipments = useMemo(() => {

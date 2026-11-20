@@ -3,6 +3,7 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { Shipment } from '@/lib/types';
 import { calculateProfit } from '@/lib/utils';
 import initialShipments from '@/data/initial-shipments.json';
+import allShipments from '@/data/all-shipments.json';
 
 // Shared in-memory store for fallback mode when Supabase is not yet connected
 declare global {
@@ -11,7 +12,7 @@ declare global {
 }
 
 if (!global.__memoryShipments) {
-  global.__memoryShipments = [...(initialShipments as Shipment[])];
+  global.__memoryShipments = [...((allShipments && allShipments.length > 0 ? allShipments : initialShipments) as Shipment[])];
 }
 
 export async function GET(request: Request) {
@@ -36,8 +37,12 @@ export async function GET(request: Request) {
       if (supabase) {
         let query = supabase.from('shipments').select('*', { count: 'exact' });
 
-        if (ay && ay !== 'ALL' && ay !== 'TÜMÜ') {
-          query = query.eq('ay', parseInt(ay, 10));
+        const isAllMonths = !ay || ay.toLowerCase() === 'all' || ay.toUpperCase() === 'TÜMÜ';
+        if (!isAllMonths) {
+          const ayNum = parseInt(ay, 10);
+          if (!isNaN(ayNum)) {
+            query = query.eq('ay', ayNum);
+          }
         }
         if (personel && personel !== 'TÜMÜ') {
           query = query.ilike('personel', personel);
@@ -92,8 +97,12 @@ export async function GET(request: Request) {
   // 2. Local memory fallback
   let filtered = [...global.__memoryShipments!];
 
-  if (ay && ay !== 'ALL' && ay !== 'TÜMÜ') {
-    filtered = filtered.filter((s) => String(s.ay) === String(ay));
+  const isAllMonths = !ay || ay.toLowerCase() === 'all' || ay.toUpperCase() === 'TÜMÜ';
+  if (!isAllMonths) {
+    const ayNum = parseInt(ay, 10);
+    if (!isNaN(ayNum)) {
+      filtered = filtered.filter((s) => Number(s.ay) === ayNum);
+    }
   }
   if (personel && personel !== 'TÜMÜ') {
     filtered = filtered.filter(

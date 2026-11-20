@@ -115,7 +115,7 @@ async function runImport() {
     }
   }
 
-  console.log('\n\n✅ Aktarım başarıyla tamamlandı! Tüm 10.179 sevkiyat Supabase veritabanınızda.');
+  console.log(`\n\n✅ Aktarım başarıyla tamamlandı! Tüm ${shipments.length} sevkiyat Supabase veritabanınızda.`);
 }
 
 runImport().catch((err) => {
