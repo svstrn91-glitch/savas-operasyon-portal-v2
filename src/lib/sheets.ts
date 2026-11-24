@@ -131,15 +131,27 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
     if (isSupabaseConfigured()) {
       const supabase = getSupabase();
       if (supabase) {
-        const CHUNK_SIZE = 250;
+        const CHUNK_SIZE = 1000;
+        const chunks: Shipment[][] = [];
         for (let i = 0; i < shipments.length; i += CHUNK_SIZE) {
-          const chunk = shipments.slice(i, i + CHUNK_SIZE);
-          const { error } = await supabase.from('shipments').upsert(chunk, { onConflict: 'id' });
-          if (error) {
-            console.error(`Supabase sync chunk (${i}-${i + chunk.length}) hatası:`, error.message);
-          } else {
-            importedCount += chunk.length;
-          }
+          chunks.push(shipments.slice(i, i + CHUNK_SIZE));
+        }
+
+        // Supabase bağlantısını hızlandırmak için 4'erli paralel paketler halinde yükle
+        const CONCURRENCY = 4;
+        for (let i = 0; i < chunks.length; i += CONCURRENCY) {
+          const batch = chunks.slice(i, i + CONCURRENCY);
+          const results = await Promise.all(
+            batch.map(async (chunk, bIdx) => {
+              const { error } = await supabase.from('shipments').upsert(chunk, { onConflict: 'id' });
+              if (error) {
+                console.error(`Supabase sync chunk (${i + bIdx}) hatası:`, error.message);
+                return 0;
+              }
+              return chunk.length;
+            })
+          );
+          importedCount += results.reduce((acc, count) => acc + count, 0);
         }
       }
     }

@@ -92,14 +92,29 @@ function onSpreadsheetChange(e) {
       const res = await fetch('/api/webhook/sheets?secret=salke2026_sync', {
         method: 'POST',
       });
-      const data = await res.json();
+
+      const responseText = await res.text();
+      let data: any = {};
+      try {
+        data = JSON.parse(responseText);
+      } catch {
+        throw new Error(
+          res.status === 504
+            ? 'Zaman aşımı (504): Veri tabanı yüklemesi arka planda devam ediyor.'
+            : `Sunucu yanıtı: ${responseText.slice(0, 120)}`
+        );
+      }
+
       if (res.ok && data.success) {
         setTestStatus(`✅ Başarılı: ${data.totalRows} sevkiyat senkronize edildi! (${data.durationMs}ms)`);
+        if (onTriggerSync) {
+          onTriggerSync();
+        }
       } else {
         setTestStatus(`⚠️ Hata: ${data.error || 'İstek tamamlanamadı'}`);
       }
     } catch (err: any) {
-      setTestStatus(`❌ Bağlantı hatası: ${err.message}`);
+      setTestStatus(`❌ ${err.message}`);
     } finally {
       setIsTesting(false);
     }
