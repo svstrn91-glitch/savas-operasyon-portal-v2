@@ -25,6 +25,7 @@ import ShipmentTable from '@/components/ShipmentTable';
 import ShipmentModal from '@/components/ShipmentModal';
 import ShipmentDetailModal from '@/components/ShipmentDetailModal';
 import SupabaseModal from '@/components/SupabaseModal';
+import SyncWebhookModal from '@/components/SyncWebhookModal';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import initialShipments from '@/data/initial-shipments.json';
 import salkeMetadata from '@/data/salke-metadata.json';
@@ -46,6 +47,7 @@ export default function DashboardPage() {
   // Sheets Sync State
   const [isSyncingSheets, setIsSyncingSheets] = useState(false);
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
+  const [isWebhookModalOpen, setIsWebhookModalOpen] = useState(false);
   const [syncToast, setSyncToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Data State
@@ -136,6 +138,32 @@ export default function DashboardPage() {
     if (!isAuthChecking && currentUser) {
       fetchShipments(filters.ay);
     }
+  }, [isAuthChecking, currentUser, filters.ay, fetchShipments]);
+
+  // 4. Canlı Arka Plan Yenilemesi (Visibility Change & Periyodik Kontrol)
+  useEffect(() => {
+    if (isAuthChecking || !currentUser) return;
+
+    // Sayfa tekrar aktif olduğunda (kullanıcı sekmeye döndüğünde) sessizce kontrol et
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchShipments(filters.ay);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    // Her 3 dakikada bir sessiz arka plan kontrolü
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchShipments(filters.ay);
+      }
+    }, 3 * 60 * 1000);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      clearInterval(intervalId);
+    };
   }, [isAuthChecking, currentUser, filters.ay, fetchShipments]);
 
   // 4. Filter Logic
@@ -584,6 +612,7 @@ export default function DashboardPage() {
           setIsModalOpen(true);
         }}
         onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
+        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
         onSyncSheets={handleSyncSheets}
         isSyncing={isSyncingSheets}
         lastSyncTime={lastSyncTime}
@@ -755,6 +784,14 @@ export default function DashboardPage() {
           setIsSupabaseConnected(true);
           fetchShipments();
         }}
+      />
+
+      <SyncWebhookModal
+        isOpen={isWebhookModalOpen}
+        onClose={() => setIsWebhookModalOpen(false)}
+        lastSyncTime={lastSyncTime}
+        onTriggerSync={handleSyncSheets}
+        isSyncing={isSyncingSheets}
       />
 
       {/* Google Sheets Bildirim Toasty */}
