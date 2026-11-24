@@ -71,7 +71,9 @@ export async function GET(request: Request) {
           );
         }
 
-        query = query.order('tarih', { ascending: false });
+        query = query
+          .order('tarih', { ascending: false })
+          .order('id', { ascending: false });
 
         const from = (page - 1) * limit;
         const to = from + limit - 1;
@@ -80,13 +82,22 @@ export async function GET(request: Request) {
         const { data, error, count } = await query;
 
         if (!error && data) {
-          return NextResponse.json({
-            shipments: data as Shipment[],
-            totalCount: count || data.length,
-            page,
-            limit,
-            source: 'supabase',
-          });
+          return NextResponse.json(
+            {
+              shipments: data as Shipment[],
+              totalCount: count || data.length,
+              page,
+              limit,
+              source: 'supabase',
+            },
+            {
+              headers: {
+                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+                'Pragma': 'no-cache',
+                'Expires': '0',
+              },
+            }
+          );
         }
       }
     } catch (err) {
@@ -96,6 +107,10 @@ export async function GET(request: Request) {
 
   // 2. Local memory fallback
   let filtered = [...global.__memoryShipments!];
+  filtered.sort((a, b) => {
+    if (b.tarih !== a.tarih) return (b.tarih || '').localeCompare(a.tarih || '');
+    return (b.id || '').localeCompare(a.id || '');
+  });
 
   const isAllMonths = !ay || ay.toLowerCase() === 'all' || ay.toUpperCase() === 'TÜMÜ';
   if (!isAllMonths) {
@@ -143,13 +158,22 @@ export async function GET(request: Request) {
   const startIndex = (page - 1) * limit;
   const paginated = filtered.slice(startIndex, startIndex + limit);
 
-  return NextResponse.json({
-    shipments: paginated,
-    totalCount,
-    page,
-    limit,
-    source: 'local',
-  });
+  return NextResponse.json(
+    {
+      shipments: paginated,
+      totalCount,
+      page,
+      limit,
+      source: 'local',
+    },
+    {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      },
+    }
+  );
 }
 
 export async function POST(request: Request) {

@@ -120,9 +120,13 @@ export default function DashboardPage() {
       setIsLoading(true);
       const ayToFetch = targetAy !== undefined ? targetAy : filters.ay;
       const isAll = !ayToFetch || ayToFetch.toLowerCase() === 'all' || ayToFetch.toUpperCase() === 'TÜMÜ';
-      const url = isAll ? '/api/shipments?limit=15000' : `/api/shipments?ay=${ayToFetch}&limit=2500`;
+      const baseUrl = isAll ? '/api/shipments?limit=15000' : `/api/shipments?ay=${ayToFetch}&limit=2500`;
+      const url = `${baseUrl}&_t=${Date.now()}`;
 
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       const data = await res.json();
       if (data.shipments) {
         setShipments(data.shipments);

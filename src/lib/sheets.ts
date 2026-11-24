@@ -145,7 +145,11 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
     const rawRows = json.data;
     const shipments: Shipment[] = [];
     for (let i = 1; i < rawRows.length; i++) {
-      shipments.push(parseShipmentRow(rawRows[i], i));
+      const parsed = parseShipmentRow(rawRows[i], i);
+      // Sadece geçerli veri barındıran satırları al (tamamen boş ghost satırları atla)
+      if (parsed.firma_ismi || parsed.alis > 0 || parsed.satis > 0 || parsed.personel || parsed.plaka) {
+        shipments.push(parsed);
+      }
     }
 
     // Update global in-memory store if present
