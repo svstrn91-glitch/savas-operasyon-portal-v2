@@ -102,7 +102,7 @@ export default function ChartsSection({
     },
   };
 
-  // 2. Operatör Performans Grafiği
+  // 2. Operatör Performans Grafiği (Sevkiyat Adedi)
   const personnelChartData = {
     labels: personnelData.slice(0, 8).map((p) => p.name),
     datasets: [
@@ -144,6 +144,79 @@ export default function ChartsSection({
       y: {
         grid: { color: gridColor },
         ticks: { color: textColor, font: { size: 11 } },
+      },
+    },
+  };
+
+  // 2b. Operatör Kârlılık Dağılımı Grafiği (Net Kâr TL'ye göre azalan sırada)
+  const personnelSortedByProfit = [...personnelData]
+    .sort((a, b) => b.kar - a.kar)
+    .slice(0, 8);
+
+  const personnelProfitChartData = {
+    labels: personnelSortedByProfit.map((p) => p.name),
+    datasets: [
+      {
+        label: 'Net Kâr (TL)',
+        data: personnelSortedByProfit.map((p) => p.kar),
+        backgroundColor: [
+          '#059669',
+          '#10B981',
+          '#34D399',
+          '#0D9488',
+          '#14B8A6',
+          '#2DD4BF',
+          '#0284C7',
+          '#38BDF8',
+        ],
+        borderRadius: 6,
+      },
+    ],
+  };
+
+  const personnelProfitChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          label: (context: any) => {
+            const idx = context.dataIndex;
+            const item = personnelSortedByProfit[idx];
+            const karVal = context.parsed.y || 0;
+            const avgKar = item && item.count > 0 ? Math.round(karVal / item.count) : 0;
+            return [
+              `Toplam Net Kâr: ₺${karVal.toLocaleString('tr-TR')}`,
+              `Ortalama İş Kârı: ₺${avgKar.toLocaleString('tr-TR')} (${item?.count || 0} sevkiyat)`,
+            ];
+          },
+        },
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { color: textColor, font: { size: 11 } },
+      },
+      y: {
+        grid: { color: gridColor },
+        ticks: {
+          color: textColor,
+          font: { size: 11 },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          callback: (value: any) => {
+            const num = Number(value);
+            if (Math.abs(num) >= 1_000_000) {
+              return `₺${(num / 1_000_000).toFixed(1)}M`;
+            }
+            if (Math.abs(num) >= 1_000) {
+              return `₺${(num / 1_000).toFixed(0)}K`;
+            }
+            return `₺${num}`;
+          },
+        },
       },
     },
   };
@@ -216,7 +289,7 @@ export default function ChartsSection({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* 1. Aylık Ciro ve Kâr Grafiği (Geniş) */}
-      <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+      <div className="lg:col-span-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -232,20 +305,37 @@ export default function ChartsSection({
         </div>
       </div>
 
-      {/* 2. Operatör Sevkiyat Dağılımı */}
-      <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+      {/* 2. Operatör Sevkiyat Dağılımı (Adet) */}
+      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Operatör Sevkiyat Dağılımı
+              Operatör Sevkiyat Dağılımı (Adet)
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Personel bazında tamamlanan iş adedi
+              Personel bazında tamamlanan toplam iş ve sevkiyat hacmi
             </p>
           </div>
         </div>
         <div className="h-64 sm:h-72">
           <Bar data={personnelChartData} options={personnelChartOptions} />
+        </div>
+      </div>
+
+      {/* 2b. Operatör Kârlılık Dağılımı (Net Kâr TL) */}
+      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+              Operatör Kârlılık Dağılımı (Net Kâr TL)
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Personel bazında şirkete kazandırılan net kâr tutarı
+            </p>
+          </div>
+        </div>
+        <div className="h-64 sm:h-72">
+          <Bar data={personnelProfitChartData} options={personnelProfitChartOptions} />
         </div>
       </div>
 
