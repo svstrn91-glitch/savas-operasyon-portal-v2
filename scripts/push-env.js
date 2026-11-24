@@ -15,7 +15,13 @@ content.split('\n').forEach((l) => {
   if (k && v.length) env[k.trim()] = v.join('=').trim();
 });
 
-const keys = ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'GOOGLE_SHEETS_SCRIPT_URL'];
+const keys = [
+  'NEXT_PUBLIC_SUPABASE_URL',
+  'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  'GOOGLE_SHEETS_SCRIPT_URL',
+  'TELEGRAM_BOT_TOKEN',
+  'TELEGRAM_CHAT_ID',
+];
 
 console.log('🚀 Vercel ortam değişkenleri ekleniyor...\n');
 

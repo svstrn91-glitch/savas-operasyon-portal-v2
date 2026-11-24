@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   ClipboardList,
   Zap,
+  Bot,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -25,6 +26,7 @@ interface NavbarProps {
   onOpenNewShipment: () => void;
   onOpenSupabaseModal: () => void;
   onOpenWebhookModal?: () => void;
+  onOpenTelegramModal?: () => void;
   onSyncSheets?: () => void;
   isSyncing?: boolean;
   lastSyncTime?: string | null;
@@ -43,6 +45,7 @@ export default function Navbar({
   onOpenNewShipment,
   onOpenSupabaseModal,
   onOpenWebhookModal,
+  onOpenTelegramModal,
   onSyncSheets,
   isSyncing = false,
   lastSyncTime = null,
@@ -168,6 +171,19 @@ export default function Navbar({
                 </button>
               )}
             </div>
+
+            {/* Telegram Yönetici Özeti Botu Butonu */}
+            {onOpenTelegramModal && (
+              <button
+                onClick={onOpenTelegramModal}
+                title="Telegram Günlük Yönetici Özeti Botu (@salke_operasyon_bot)"
+                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-sky-200 dark:border-sky-800/60 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-700 dark:text-sky-300 transition-colors shadow-sm"
+              >
+                <Bot className="w-3.5 h-3.5 text-sky-500" />
+                <span className="hidden md:inline">Telegram Bot</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+              </button>
+            )}
 
             {/* Dışa Aktar (Excel / CSV) */}
             <button
