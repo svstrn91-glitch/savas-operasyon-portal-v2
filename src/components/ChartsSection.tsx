@@ -103,12 +103,13 @@ export default function ChartsSection({
   };
 
   // 2. Operatör Performans Grafiği (Sevkiyat Adedi)
+  const personnelTop8 = personnelData.slice(0, 8);
   const personnelChartData = {
-    labels: personnelData.slice(0, 8).map((p) => p.name),
+    labels: personnelTop8.map((p) => (p.name.length > 10 ? p.name.slice(0, 9) + '...' : p.name)),
     datasets: [
       {
         label: 'Sevkiyat Adedi',
-        data: personnelData.slice(0, 8).map((p) => p.count),
+        data: personnelTop8.map((p) => p.count),
         backgroundColor: [
           '#2563EB',
           '#059669',
@@ -132,6 +133,11 @@ export default function ChartsSection({
       tooltip: {
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          title: (items: any) => {
+            const idx = items[0]?.dataIndex;
+            return personnelTop8[idx]?.name || '';
+          },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           label: (context: any) => `Sevkiyat: ${context.parsed.y} adet`,
         },
       },
@@ -154,7 +160,7 @@ export default function ChartsSection({
     .slice(0, 8);
 
   const personnelProfitChartData = {
-    labels: personnelSortedByProfit.map((p) => p.name),
+    labels: personnelSortedByProfit.map((p) => (p.name.length > 10 ? p.name.slice(0, 9) + '...' : p.name)),
     datasets: [
       {
         label: 'Net Kâr (TL)',
@@ -174,6 +180,12 @@ export default function ChartsSection({
     ],
   };
 
+  const formatCurrency = (val: number) => {
+    const sign = val < 0 ? '-' : '';
+    const abs = Math.abs(val);
+    return `${sign}₺${abs.toLocaleString('tr-TR')}`;
+  };
+
   const personnelProfitChartOptions = {
     responsive: true,
     maintainAspectRatio: false,
@@ -182,14 +194,19 @@ export default function ChartsSection({
       tooltip: {
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          title: (items: any) => {
+            const idx = items[0]?.dataIndex;
+            return personnelSortedByProfit[idx]?.name || '';
+          },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           label: (context: any) => {
             const idx = context.dataIndex;
             const item = personnelSortedByProfit[idx];
             const karVal = context.parsed.y || 0;
             const avgKar = item && item.count > 0 ? Math.round(karVal / item.count) : 0;
             return [
-              `Toplam Net Kâr: ₺${karVal.toLocaleString('tr-TR')}`,
-              `Ortalama İş Kârı: ₺${avgKar.toLocaleString('tr-TR')} (${item?.count || 0} sevkiyat)`,
+              `Toplam Net Kâr: ${formatCurrency(karVal)}`,
+              `Ortalama İş Kârı: ${formatCurrency(avgKar)} (${item?.count || 0} sevkiyat)`,
             ];
           },
         },
@@ -208,13 +225,15 @@ export default function ChartsSection({
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           callback: (value: any) => {
             const num = Number(value);
-            if (Math.abs(num) >= 1_000_000) {
-              return `₺${(num / 1_000_000).toFixed(1)}M`;
+            const sign = num < 0 ? '-' : '';
+            const abs = Math.abs(num);
+            if (abs >= 1_000_000) {
+              return `${sign}₺${(abs / 1_000_000).toFixed(1)}M`;
             }
-            if (Math.abs(num) >= 1_000) {
-              return `₺${(num / 1_000).toFixed(0)}K`;
+            if (abs >= 1_000) {
+              return `${sign}₺${(abs / 1_000).toFixed(0)}K`;
             }
-            return `₺${num}`;
+            return `${sign}₺${abs}`;
           },
         },
       },
@@ -318,7 +337,7 @@ export default function ChartsSection({
           </div>
         </div>
         <div className="h-64 sm:h-72">
-          <Bar data={personnelChartData} options={personnelChartOptions} />
+          <Bar data={personnelChartData} options={personnelChartOptions} role="img" aria-label="Operatör Sevkiyat Dağılımı Grafiği" />
         </div>
       </div>
 
@@ -335,7 +354,7 @@ export default function ChartsSection({
           </div>
         </div>
         <div className="h-64 sm:h-72">
-          <Bar data={personnelProfitChartData} options={personnelProfitChartOptions} />
+          <Bar data={personnelProfitChartData} options={personnelProfitChartOptions} role="img" aria-label="Operatör Kârlılık Dağılımı Grafiği" />
         </div>
       </div>
 

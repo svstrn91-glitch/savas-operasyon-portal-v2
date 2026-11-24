@@ -34,24 +34,24 @@
 - Consumes: `personnelData: { name: string; count: number; satis: number; kar: number }[]`
 - Produces: `personnelProfitChartData`, `personnelProfitChartOptions`, and JSX card for "Operatör Kârlılık Dağılımı"
 
-- [ ] **Step 1: `ChartsSection.tsx` içinde kârlılık verisi ve seçeneklerini tanımla**
+- [x] **Step 1: `ChartsSection.tsx` içinde kârlılık verisi ve seçeneklerini tanımla**
   - `personnelData`'yı kâra göre sıralayan `sortedByProfit = [...personnelData].sort((a, b) => b.kar - a.kar).slice(0, 8)` türet.
   - Emerald yeşili (`#10B981`, `#059669`, `#047857`) tonlarında dikey bar veri kümesi (`personnelProfitChartData`) oluştur.
   - Tooltip'te hem toplam net kârı hem de ortalama kârı (`₺(kar / count).toFixed(0)`) gösteren callback ekle.
   - Y ekseni callback fonksiyonunda `₺${(val / 1000).toFixed(0)}K` / `₺${(val / 1000000).toFixed(1)}M` formatlayıcı tanımla.
 
-- [ ] **Step 2: JSX Grid Düzenini Güncelle**
+- [x] **Step 2: JSX Grid Düzenini Güncelle**
   - Aylık Ciro ve Kâr Grafiği: `lg:col-span-12` (Geniş görünüm).
   - Operatör Sevkiyat Dağılımı (Adet): `lg:col-span-6`.
   - Operatör Kârlılık Dağılımı (Kâr TL): `lg:col-span-6`.
   - İlk 7 Müşteri: `lg:col-span-6`.
   - Popüler Rotalar: `lg:col-span-6`.
 
-- [ ] **Step 3: Projeyi derleyerek (`npm run build`) TypeScript ve JSX kontrollerini yap**
+- [x] **Step 3: Projeyi derleyerek (`npm run build`) TypeScript ve JSX kontrollerini yap**
   Run: `npm run build`
   Expected: Compiled successfully with zero errors.
 
-- [ ] **Step 4: Git commit oluştur**
+- [x] **Step 4: Git commit oluştur**
   ```bash
   git add src/components/ChartsSection.tsx docs/superpowers/
   git commit -m "feat(dashboard): add operator profitability distribution chart"
