@@ -9,6 +9,14 @@ import {
   FilterState,
   DashboardStats,
 } from '@/lib/types';
+import {
+  LayoutDashboard,
+  Calendar,
+  ChevronDown,
+  UserCheck,
+  FileText,
+  ArrowRight,
+} from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
 import KpiCards from '@/components/KpiCards';
@@ -63,6 +71,9 @@ export default function DashboardPage() {
     yukTipi: 'TÜMÜ',
     searchQuery: '',
   });
+
+  // Active Tab: 'dashboard' | 'shipments'
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'shipments'>('dashboard');
 
   // Modals
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -566,6 +577,8 @@ export default function DashboardPage() {
       {/* 1. Üst Navigasyon Çubuğu */}
       <Navbar
         user={currentUser}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
         onOpenNewShipment={() => {
           setShipmentToEdit(null);
           setIsModalOpen(true);
@@ -584,51 +597,128 @@ export default function DashboardPage() {
 
       {/* 2. Ana Dashboard Alanı */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Üst Filtreleme Barı */}
-        <FilterBar
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onResetFilters={handleResetFilters}
-          personnelList={salkeMetadata.personnel}
-          companiesList={salkeMetadata.companies}
-          citiesList={salkeMetadata.cities}
-          currentUser={currentUser}
-          totalFilteredCount={filteredShipments.length}
-        />
+        {activeTab === 'dashboard' ? (
+          <div className="space-y-6 animate-fadeIn">
+            {/* Dashboard Dönem & Hızlı Filtre Kontrol Çubuğu */}
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-4 transition-colors">
+              <div className="flex items-center space-x-3">
+                <div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
+                  <LayoutDashboard className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    Operasyonel & Finansal Performans
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Ciro, net kâr, marjlar ve sevkiyat hacim analizleri
+                  </p>
+                </div>
+              </div>
 
-        {/* Finansal & Operasyonel KPI Kartları */}
-        <KpiCards stats={stats} />
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Dönem / Ay Seçici */}
+                <div className="relative min-w-[210px]">
+                  <Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-blue-600 dark:text-blue-400 pointer-events-none" />
+                  <select
+                    value={filters.ay || '11'}
+                    onChange={(e) => handleFilterChange({ ay: e.target.value })}
+                    className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-blue-300 dark:border-blue-700 bg-blue-50/80 dark:bg-blue-950/50 text-blue-950 dark:text-blue-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer transition-all shadow-xs"
+                  >
+                    <option value="11">Dönem: KASIM 2026 (Aktif)</option>
+                    <option value="10">Dönem: EKİM 2026</option>
+                    <option value="9">Dönem: EYLÜL 2026</option>
+                    <option value="8">Dönem: AĞUSTOS 2026</option>
+                    <option value="7">Dönem: TEMMUZ 2026</option>
+                    <option value="6">Dönem: HAZİRAN 2026</option>
+                    <option value="5">Dönem: MAYIS 2026</option>
+                    <option value="4">Dönem: NİSAN 2026</option>
+                    <option value="3">Dönem: MART 2026</option>
+                    <option value="2">Dönem: ŞUBAT 2026</option>
+                    <option value="1">Dönem: OCAK 2026</option>
+                    <option value="all">Dönem: TÜM YIL (Genel Toplam)</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-blue-600 dark:text-blue-400 pointer-events-none" />
+                </div>
 
-        {/* Görsel Grafikler & Trend Analizi */}
-        <ChartsSection
-          monthlyData={monthlyData}
-          personnelData={personnelData}
-          topCompanies={topCompanies}
-          topCompaniesByProfit={topCompaniesByProfit}
-          topRoutes={topRoutes}
-          theme={theme}
-        />
+                {/* Personel Filtresi */}
+                <div className="relative min-w-[160px]">
+                  <UserCheck className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                  <select
+                    value={filters.personel}
+                    onChange={(e) => handleFilterChange({ personel: e.target.value })}
+                    className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer transition-all"
+                  >
+                    <option value="TÜMÜ">Personel: Tümü</option>
+                    {salkeMetadata.personnel.map((p) => (
+                      <option key={p} value={p}>
+                        {p} {currentUser?.username.toUpperCase() === p ? '(Siz)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                </div>
 
-        {/* Sevkiyatlar Tablosu */}
-        <ShipmentTable
-          shipments={paginatedShipments}
-          currentUser={currentUser}
-          onEdit={(s) => {
-            setShipmentToEdit(s);
-            setIsModalOpen(true);
-          }}
-          onDelete={handleDeleteShipment}
-          onViewDetail={(s) => setSelectedShipmentDetail(s)}
-          onStatusChange={handleStatusChange}
-          currentPage={currentPage}
-          pageSize={pageSize}
-          totalCount={filteredShipments.length}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setCurrentPage(1);
-          }}
-        />
+                {/* Sevkiyat Listesine Geçiş Butonu */}
+                <button
+                  onClick={() => setActiveTab('shipments')}
+                  className="inline-flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700"
+                >
+                  <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span>İş Listesi ({filteredShipments.length})</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                </button>
+              </div>
+            </div>
+
+            {/* Finansal & Operasyonel KPI Kartları */}
+            <KpiCards stats={stats} />
+
+            {/* Görsel Grafikler & Trend Analizi */}
+            <ChartsSection
+              monthlyData={monthlyData}
+              personnelData={personnelData}
+              topCompanies={topCompanies}
+              topCompaniesByProfit={topCompaniesByProfit}
+              topRoutes={topRoutes}
+              theme={theme}
+            />
+          </div>
+        ) : (
+          <div className="space-y-6 animate-fadeIn">
+            {/* Üst Filtreleme Barı */}
+            <FilterBar
+              filters={filters}
+              onFilterChange={handleFilterChange}
+              onResetFilters={handleResetFilters}
+              personnelList={salkeMetadata.personnel}
+              companiesList={salkeMetadata.companies}
+              citiesList={salkeMetadata.cities}
+              currentUser={currentUser}
+              totalFilteredCount={filteredShipments.length}
+            />
+
+            {/* Sevkiyatlar Tablosu */}
+            <ShipmentTable
+              shipments={paginatedShipments}
+              currentUser={currentUser}
+              onEdit={(s) => {
+                setShipmentToEdit(s);
+                setIsModalOpen(true);
+              }}
+              onDelete={handleDeleteShipment}
+              onViewDetail={(s) => setSelectedShipmentDetail(s)}
+              onStatusChange={handleStatusChange}
+              currentPage={currentPage}
+              pageSize={pageSize}
+              totalCount={filteredShipments.length}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+        )}
       </main>
 
       {/* Modallar */}

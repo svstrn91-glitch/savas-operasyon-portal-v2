@@ -13,10 +13,14 @@ import {
   ShieldCheck,
   User as UserIcon,
   RefreshCw,
+  LayoutDashboard,
+  ClipboardList,
 } from 'lucide-react';
 
 interface NavbarProps {
   user: User | null;
+  activeTab: 'dashboard' | 'shipments';
+  onTabChange: (tab: 'dashboard' | 'shipments') => void;
   onOpenNewShipment: () => void;
   onOpenSupabaseModal: () => void;
   onSyncSheets?: () => void;
@@ -32,6 +36,8 @@ interface NavbarProps {
 
 export default function Navbar({
   user,
+  activeTab,
+  onTabChange,
   onOpenNewShipment,
   onOpenSupabaseModal,
   onSyncSheets,
@@ -48,26 +54,68 @@ export default function Navbar({
     <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Sol Kısım: Logo & Başlık */}
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-              <Truck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                  SALKE
-                </span>
-                <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">
-                  LOJİSTİK
-                </span>
-                <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">
-                  2026 Operasyon
-                </span>
+          {/* Sol Kısım: Logo & Başlık & Sekmeler */}
+          <div className="flex items-center space-x-4 lg:space-x-6">
+            <div
+              className="flex items-center space-x-3 cursor-pointer"
+              onClick={() => onTabChange('dashboard')}
+              title="Dashboard'a git"
+            >
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                <Truck className="w-5 h-5" />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
-                Sevkiyat, Kârlılık ve Filo Takip Portalı
-              </p>
+              <div>
+                <div className="flex items-center space-x-2">
+                  <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    SALKE
+                  </span>
+                  <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">
+                    LOJİSTİK
+                  </span>
+                  <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">
+                    2026 Operasyon
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 hidden xl:block">
+                  Sevkiyat, Kârlılık ve Filo Takip Portalı
+                </p>
+              </div>
+            </div>
+
+            {/* Masaüstü Sekme Değiştirici */}
+            <div className="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200 dark:border-slate-700/80">
+              <button
+                onClick={() => onTabChange('dashboard')}
+                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activeTab === 'dashboard'
+                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+              </button>
+
+              <button
+                onClick={() => onTabChange('shipments')}
+                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  activeTab === 'shipments'
+                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <ClipboardList className="w-4 h-4" />
+                <span>Sevkiyat Listesi</span>
+                <span
+                  className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                    activeTab === 'shipments'
+                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+                      : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {totalFilteredCount}
+                </span>
+              </button>
             </div>
           </div>
 
@@ -171,6 +219,37 @@ export default function Navbar({
                 </button>
               </div>
             ) : null}
+          </div>
+        </div>
+
+        {/* Mobil Sekme Değiştirici */}
+        <div className="md:hidden flex items-center justify-center pb-2.5 pt-0.5">
+          <div className="flex w-full items-center space-x-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200 dark:border-slate-700/80">
+            <button
+              onClick={() => onTabChange('dashboard')}
+              className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'dashboard'
+                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Dashboard</span>
+            </button>
+            <button
+              onClick={() => onTabChange('shipments')}
+              className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                activeTab === 'shipments'
+                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              <ClipboardList className="w-3.5 h-3.5" />
+              <span>Sevkiyat Listesi</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                {totalFilteredCount}
+              </span>
+            </button>
           </div>
         </div>
       </div>
