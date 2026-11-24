@@ -75,6 +75,66 @@ export async function GET(request: Request) {
           .order('tarih', { ascending: false })
           .order('id', { ascending: false });
 
+        // Supabase PostgREST varsayılan olarak tek istekte 1000 satır sınırı uygular.
+        // limit > 1000 olduğunda tüm ayları eksiksiz getirmek için paralel paketlerle çek
+        if (limit > 1000) {
+          const PAGE_SIZE = 1000;
+          const pagesNeeded = Math.min(Math.ceil(limit / PAGE_SIZE), 15);
+          const chunkPromises = [];
+
+          for (let p = 0; p < pagesNeeded; p++) {
+            const chunkFrom = (page - 1) * limit + p * PAGE_SIZE;
+            const chunkTo = chunkFrom + PAGE_SIZE - 1;
+
+            let chunkQ = supabase.from('shipments').select('*');
+            if (!isAllMonths) {
+              const ayNum = parseInt(ay, 10);
+              if (!isNaN(ayNum)) chunkQ = chunkQ.eq('ay', ayNum);
+            }
+            if (personel && personel !== 'TÜMÜ') chunkQ = chunkQ.ilike('personel', personel);
+            if (firma && firma !== 'TÜMÜ') chunkQ = chunkQ.ilike('firma_ismi', `%${firma}%`);
+            if (durum && durum !== 'TÜMÜ') chunkQ = chunkQ.eq('arac_durumu', durum);
+            if (alinanIl && alinanIl !== 'TÜMÜ') chunkQ = chunkQ.eq('alinan_il', alinanIl);
+            if (teslimIl && teslimIl !== 'TÜMÜ') chunkQ = chunkQ.eq('teslim_il', teslimIl);
+            if (startDate) chunkQ = chunkQ.gte('tarih', startDate);
+            if (endDate) chunkQ = chunkQ.lte('tarih', endDate);
+            if (search) chunkQ = chunkQ.or(`firma_ismi.ilike.%${search}%,plaka.ilike.%${search}%,surucu.ilike.%${search}%,irs_fatura_detay.ilike.%${search}%`);
+
+            chunkQ = chunkQ
+              .order('tarih', { ascending: false })
+              .order('id', { ascending: false })
+              .range(chunkFrom, chunkTo);
+
+            chunkPromises.push(chunkQ);
+          }
+
+          const chunkResults = await Promise.all(chunkPromises);
+          const allData: Shipment[] = [];
+          for (const res of chunkResults) {
+            if (res.data && res.data.length > 0) {
+              allData.push(...(res.data as Shipment[]));
+            }
+            if (!res.data || res.data.length < PAGE_SIZE) break;
+          }
+
+          return NextResponse.json(
+            {
+              shipments: allData,
+              totalCount: allData.length,
+              page,
+              limit,
+              source: 'supabase',
+            },
+            {
+              headers: {
+                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+                'Pragma': 'no-cache',
+                'Expires': '0',
+              },
+            }
+          );
+        }
+
         const from = (page - 1) * limit;
         const to = from + limit - 1;
         query = query.range(from, to);

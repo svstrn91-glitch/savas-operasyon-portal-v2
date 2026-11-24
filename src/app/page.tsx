@@ -27,6 +27,7 @@ import ShipmentDetailModal from '@/components/ShipmentDetailModal';
 import SupabaseModal from '@/components/SupabaseModal';
 import SyncWebhookModal from '@/components/SyncWebhookModal';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
 import salkeMetadata from '@/data/salke-metadata.json';
 
@@ -50,8 +51,10 @@ export default function DashboardPage() {
   const [isWebhookModalOpen, setIsWebhookModalOpen] = useState(false);
   const [syncToast, setSyncToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  // Data State
-  const [shipments, setShipments] = useState<Shipment[]>(initialShipments as Shipment[]);
+  // Data State - İlk açılışta 10.351 sevkiyatın tümüyle anında hazır başlat
+  const [shipments, setShipments] = useState<Shipment[]>(
+    ((allShipments && allShipments.length > 0 ? allShipments : initialShipments) as Shipment[])
+  );
   const [isLoading, setIsLoading] = useState(false);
 
   // Pagination State
@@ -60,7 +63,7 @@ export default function DashboardPage() {
 
   // Filter State
   const [filters, setFilters] = useState<FilterState>({
-    ay: '11', // Varsayılan: Kasım 2026 (Aktif Dönem)
+    ay: 'all', // Varsayılan: TÜM YIL (Ocak - Kasım tüm 11 ayın genel toplamı ve trendleri)
     personel: 'TÜMÜ',
     firma: 'TÜMÜ',
     durum: 'TÜMÜ',
@@ -310,7 +313,8 @@ export default function DashboardPage() {
       count: 0,
     }));
 
-    for (const s of filteredShipments) {
+    // Aylık trend grafiği her zaman tüm 11 ayın (Ocak - Kasım) genel gidişatını eksiksiz göstersin
+    for (const s of shipments) {
       if (s.ay >= 1 && s.ay <= 12) {
         monthStats[s.ay - 1].satis += s.satis || 0;
         monthStats[s.ay - 1].kar += s.kar || 0;
@@ -318,7 +322,7 @@ export default function DashboardPage() {
       }
     }
     return monthStats.slice(0, 11); // Ocak - Kasım
-  }, [filteredShipments]);
+  }, [shipments]);
 
   const personnelData = useMemo(() => {
     const pMap: Record<string, { name: string; count: number; satis: number; kar: number }> = {};
