@@ -17,6 +17,7 @@ import {
   ClipboardList,
   Zap,
   Bot,
+  FileText,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -27,6 +28,7 @@ interface NavbarProps {
   onOpenSupabaseModal: () => void;
   onOpenWebhookModal?: () => void;
   onOpenTelegramModal?: () => void;
+  onOpenReportModal?: () => void;
   onSyncSheets?: () => void;
   isSyncing?: boolean;
   lastSyncTime?: string | null;
@@ -46,6 +48,7 @@ export default function Navbar({
   onOpenSupabaseModal,
   onOpenWebhookModal,
   onOpenTelegramModal,
+  onOpenReportModal,
   onSyncSheets,
   isSyncing = false,
   lastSyncTime = null,
@@ -182,6 +185,18 @@ export default function Navbar({
                 <Bot className="w-3.5 h-3.5 text-sky-500" />
                 <span className="hidden md:inline">Telegram Bot</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+              </button>
+            )}
+
+            {/* Faaliyet Raporu (PDF) Butonu */}
+            {onOpenReportModal && (
+              <button
+                onClick={onOpenReportModal}
+                title="Seçilen dönemin Kurumsal Faaliyet Raporunu (A4 PDF) görüntüle ve yazdır"
+                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 transition-colors shadow-sm"
+              >
+                <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span className="hidden md:inline">Faaliyet Raporu</span>
               </button>
             )}
 

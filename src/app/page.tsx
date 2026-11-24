@@ -27,6 +27,7 @@ import ShipmentDetailModal from '@/components/ShipmentDetailModal';
 import SupabaseModal from '@/components/SupabaseModal';
 import SyncWebhookModal from '@/components/SyncWebhookModal';
 import TelegramModal from '@/components/TelegramModal';
+import MonthlyReportModal from '@/components/MonthlyReportModal';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
@@ -51,6 +52,7 @@ export default function DashboardPage() {
   const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
   const [isWebhookModalOpen, setIsWebhookModalOpen] = useState(false);
   const [isTelegramModalOpen, setIsTelegramModalOpen] = useState(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [syncToast, setSyncToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Data State - İlk açılışta 10.351 sevkiyatın tümüyle anında hazır başlat
@@ -385,6 +387,25 @@ export default function DashboardPage() {
       .sort((a, b) => b.count - a.count);
   }, [filteredShipments]);
 
+  const selectedPeriodLabel = useMemo(() => {
+    const monthNames: Record<string, string> = {
+      '1': 'OCAK 2026 FAALİYET RAPORU',
+      '2': 'ŞUBAT 2026 FAALİYET RAPORU',
+      '3': 'MART 2026 FAALİYET RAPORU',
+      '4': 'NİSAN 2026 FAALİYET RAPORU',
+      '5': 'MAYIS 2026 FAALİYET RAPORU',
+      '6': 'HAZİRAN 2026 FAALİYET RAPORU',
+      '7': 'TEMMUZ 2026 FAALİYET RAPORU',
+      '8': 'AĞUSTOS 2026 FAALİYET RAPORU',
+      '9': 'EYLÜL 2026 FAALİYET RAPORU',
+      '10': 'EKİM 2026 FAALİYET RAPORU',
+      '11': 'KASIM 2026 FAALİYET RAPORU',
+      '12': 'ARALIK 2026 FAALİYET RAPORU',
+      'all': '2026 YILLIK GENEL FAALİYET RAPORU',
+    };
+    return monthNames[filters.ay] || '2026 FAALİYET RAPORU';
+  }, [filters.ay]);
+
   // 7. Paginated Shipments
   const paginatedShipments = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -669,6 +690,7 @@ export default function DashboardPage() {
         onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
         onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
         onOpenTelegramModal={() => setIsTelegramModalOpen(true)}
+        onOpenReportModal={() => setIsReportModalOpen(true)}
         onSyncSheets={handleSyncSheets}
         isSyncing={isSyncingSheets}
         lastSyncTime={lastSyncTime}
@@ -853,6 +875,16 @@ export default function DashboardPage() {
       <TelegramModal
         isOpen={isTelegramModalOpen}
         onClose={() => setIsTelegramModalOpen(false)}
+      />
+
+      <MonthlyReportModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        selectedPeriodLabel={selectedPeriodLabel}
+        shipments={filteredShipments}
+        stats={stats}
+        personnelData={personnelData}
+        topCompanies={topCompanies}
       />
 
       {/* Google Sheets Bildirim Toasty */}
