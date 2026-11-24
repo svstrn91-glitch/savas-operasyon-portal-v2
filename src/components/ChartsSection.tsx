@@ -31,6 +31,7 @@ interface ChartsSectionProps {
   monthlyData: { month: string; satis: number; kar: number; count: number }[];
   personnelData: { name: string; count: number; satis: number; kar: number }[];
   topCompanies: { name: string; count: number }[];
+  topCompaniesByProfit?: { name: string; count: number; satis: number; kar: number; oran: number }[];
   topRoutes: { route: string; count: number }[];
   theme: 'light' | 'dark';
 }
@@ -39,6 +40,7 @@ export default function ChartsSection({
   monthlyData,
   personnelData,
   topCompanies,
+  topCompaniesByProfit = [],
   topRoutes,
   theme,
 }: ChartsSectionProps) {
@@ -240,7 +242,7 @@ export default function ChartsSection({
     },
   };
 
-  // 3. İlk 7 Müşteri (Yatay Çubuk)
+  // 3. İlk 7 Müşteri (Sevkiyat Adedi - Yatay Çubuk)
   const topCompaniesChartData = {
     labels: topCompanies.slice(0, 7).map((c) => (c.name.length > 20 ? c.name.slice(0, 18) + '...' : c.name)),
     datasets: [
@@ -266,6 +268,8 @@ export default function ChartsSection({
             const idx = items[0]?.dataIndex;
             return topCompanies[idx]?.name || '';
           },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          label: (context: any) => `Sevkiyat: ${context.parsed.x} adet`,
         },
       },
     },
@@ -273,6 +277,75 @@ export default function ChartsSection({
       x: {
         grid: { color: gridColor },
         ticks: { color: textColor, font: { size: 11 } },
+      },
+      y: {
+        grid: { display: false },
+        ticks: { color: textColor, font: { size: 11 } },
+      },
+    },
+  };
+
+  // 3b. En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (Net Kâr TL - Yatay Çubuk)
+  const topProfitCompanies = (topCompaniesByProfit || []).slice(0, 7);
+  const topCompaniesProfitChartData = {
+    labels: topProfitCompanies.map((c) =>
+      c.name.length > 20 ? c.name.slice(0, 18) + '...' : c.name
+    ),
+    datasets: [
+      {
+        label: 'Net Kâr (TL)',
+        data: topProfitCompanies.map((c) => c.kar),
+        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+        borderRadius: 6,
+      },
+    ],
+  };
+
+  const topCompaniesProfitChartOptions = {
+    indexAxis: 'y' as const,
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          title: (items: any) => {
+            const idx = items[0]?.dataIndex;
+            return topProfitCompanies[idx]?.name || '';
+          },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          label: (context: any) => {
+            const idx = context.dataIndex;
+            const comp = topProfitCompanies[idx];
+            const karVal = context.parsed.x || 0;
+            const satisVal = comp?.satis || 0;
+            const margin = satisVal > 0 ? (karVal / satisVal) * 100 : 0;
+            return [
+              `Toplam Net Kâr: ${formatCurrency(karVal)}`,
+              `Ciro: ${formatCurrency(satisVal)} (${comp?.count || 0} sevkiyat)`,
+              `Kâr Marjı: %${margin.toFixed(1)}`,
+            ];
+          },
+        },
+      },
+    },
+    scales: {
+      x: {
+        grid: { color: gridColor },
+        ticks: {
+          color: textColor,
+          font: { size: 11 },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          callback: (value: any) => {
+            const num = Number(value);
+            const sign = num < 0 ? '-' : '';
+            const abs = Math.abs(num);
+            if (abs >= 1_000_000) return `${sign}₺${(abs / 1_000_000).toFixed(1)}M`;
+            if (abs >= 1_000) return `${sign}₺${(abs / 1_000).toFixed(0)}K`;
+            return `${sign}₺${abs}`;
+          },
+        },
       },
       y: {
         grid: { display: false },
@@ -358,25 +431,42 @@ export default function ChartsSection({
         </div>
       </div>
 
-      {/* 3. En Çok Sevkiyat Yapılan Müşteriler */}
+      {/* 3. En Çok Sevkiyat Yapılan Müşteriler (Adet) */}
       <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
-              En Çok Sevkiyat Yapılan İlk 7 Müşteri
+              En Çok Sevkiyat Yapılan İlk 7 Müşteri (Adet)
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Operasyon yoğunluğuna göre lider firmalar
+              Operasyon yoğunluğu ve sefer sayısına göre lider firmalar
             </p>
           </div>
         </div>
-        <div className="h-56">
-          <Bar data={topCompaniesChartData} options={topCompaniesChartOptions} />
+        <div className="h-64 sm:h-72">
+          <Bar data={topCompaniesChartData} options={topCompaniesChartOptions} role="img" aria-label="En Çok Sevkiyat Yapılan Müşteriler Grafiği" />
+        </div>
+      </div>
+
+      {/* 3b. En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (Net Kâr TL) */}
+      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+              En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (TL)
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Şirkete en yüksek toplam kârı kazandıran değerli müşteriler
+            </p>
+          </div>
+        </div>
+        <div className="h-64 sm:h-72">
+          <Bar data={topCompaniesProfitChartData} options={topCompaniesProfitChartOptions} role="img" aria-label="En Yüksek Kâr Sağlayan Müşteriler Grafiği" />
         </div>
       </div>
 
       {/* 4. En Yoğun Güzergahlar */}
-      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+      <div className="lg:col-span-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -387,8 +477,10 @@ export default function ChartsSection({
             </p>
           </div>
         </div>
-        <div className="h-56">
-          <Doughnut data={routeChartData} options={routeChartOptions} />
+        <div className="h-60 sm:h-64 flex items-center justify-center">
+          <div className="w-full max-w-lg h-full">
+            <Doughnut data={routeChartData} options={routeChartOptions} role="img" aria-label="En Yoğun Güzergahlar Grafiği" />
+          </div>
         </div>
       </div>
     </div>

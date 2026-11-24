@@ -604,6 +604,7 @@ export default function DashboardPage() {
           monthlyData={monthlyData}
           personnelData={personnelData}
           topCompanies={topCompanies}
+          topCompaniesByProfit={topCompaniesByProfit}
           topRoutes={topRoutes}
           theme={theme}
         />
