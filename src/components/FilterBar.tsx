@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   ChevronDown,
   MapPin,
+  AlertTriangle,
 } from 'lucide-react';
 
 interface FilterBarProps {
@@ -62,7 +63,8 @@ export default function FilterBar({
     (filters.alinanIl && filters.alinanIl !== 'TÜMÜ') ||
     (filters.teslimIl && filters.teslimIl !== 'TÜMÜ') ||
     filters.tarihAraligi !== 'all' ||
-    Boolean(filters.searchQuery);
+    Boolean(filters.searchQuery) ||
+    Boolean(filters.onlyRisky);
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3 transition-colors">
@@ -216,6 +218,20 @@ export default function FilterBar({
 
         {/* Sağ: Gelişmiş Filtreler & Sıfırla */}
         <div className="flex items-center space-x-2">
+          {/* ⚠️ Zarar / Riskli İşler Hızlı Filtre Butonu */}
+          <button
+            onClick={() => onFilterChange({ onlyRisky: !filters.onlyRisky })}
+            className={`inline-flex items-center space-x-1.5 px-2.5 py-1 text-xs rounded-lg font-semibold transition-all border ${
+              filters.onlyRisky
+                ? 'bg-rose-500 text-white border-rose-600 shadow-sm animate-pulse'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50'
+            }`}
+            title="Kârı negatif olan veya marjı %3'ün altındaki kritik sevkiyatları filtrele"
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            <span>Zarar / Riskli İşler</span>
+          </button>
+
           <button
             onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
             className={`inline-flex items-center space-x-1 px-2.5 py-1 text-xs rounded-lg font-medium transition-colors border ${

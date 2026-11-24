@@ -218,8 +218,20 @@ export default function ShipmentTable({
                       >
                         {formatCurrency(s.kar)}
                       </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
-                        %{(s.oran * 100).toFixed(1)} marj
+                      <div className="flex items-center justify-end space-x-1.5 mt-0.5">
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                          %{(s.oran * 100).toFixed(1)} marj
+                        </span>
+                        {s.kar < 0 && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 text-[9px] font-bold rounded bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-800">
+                            Zarar
+                          </span>
+                        )}
+                        {s.kar >= 0 && s.satis > 0 && s.oran < 0.03 && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold rounded bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800">
+                            Düşük
+                          </span>
+                        )}
                       </div>
                     </td>
 
