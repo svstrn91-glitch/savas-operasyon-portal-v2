@@ -75,8 +75,9 @@ function parseShipmentRow(row, index) {
   const irs_fatura_detay = String(row[14] || '').trim();
   const alis = parseNumber(row[15]);
   const satis = parseNumber(row[16]);
-  let kar = parseNumber(row[17]);
-  let oran = parseNumber(row[18]);
+  // Google Sheets'teki resmi KAR ve ORAN değerlerini doğrudan alıyoruz
+  const kar = parseNumber(row[17]);
+  const oran = parseNumber(row[18]);
   let arac_durumu = String(row[19] || '').trim();
   if (!arac_durumu) arac_durumu = 'FATURA KESİLEBİLİR';
 
@@ -90,15 +91,6 @@ function parseShipmentRow(row, index) {
     gokhan: parseNumber(row[26]),
     murat: parseNumber(row[27]),
   };
-
-  const totalCommissions = Object.values(komisyonlar).reduce((a, b) => a + b, 0);
-  const netProfit = satis - alis - totalCommissions;
-  if (!kar && (alis || satis)) {
-    kar = Math.round(netProfit * 100) / 100;
-  }
-  if (!oran && alis > 0) {
-    oran = Math.round((netProfit / alis) * 10000) / 10000;
-  }
 
   return {
     id,

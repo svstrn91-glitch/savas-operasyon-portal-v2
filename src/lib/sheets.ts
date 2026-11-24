@@ -1,6 +1,5 @@
 import { getSupabase, isSupabaseConfigured } from './supabase';
 import { Shipment, Commissions, ShipmentStatus } from './types';
-import { calculateProfit } from './utils';
 
 export const DEFAULT_SHEETS_SCRIPT_URL =
   process.env.GOOGLE_SHEETS_SCRIPT_URL ||
@@ -42,8 +41,9 @@ export function parseShipmentRow(row: any[], index: number): Shipment {
   const irs_fatura_detay = String(row[14] || '').trim();
   const alis = parseNumber(row[15]);
   const satis = parseNumber(row[16]);
-  let kar = parseNumber(row[17]);
-  let oran = parseNumber(row[18]);
+  // Google Sheets'teki resmi KAR ve ORAN değerlerini doğrudan alıyoruz
+  const kar = parseNumber(row[17]);
+  const oran = parseNumber(row[18]);
   let arac_durumu = (String(row[19] || '').trim()) as ShipmentStatus;
   if (!arac_durumu) arac_durumu = 'FATURA KESİLEBİLİR';
 
@@ -57,14 +57,6 @@ export function parseShipmentRow(row: any[], index: number): Shipment {
     gokhan: parseNumber(row[26]),
     murat: parseNumber(row[27]),
   };
-
-  const { kar: calculatedKar, oran: calculatedOran } = calculateProfit(alis, satis, komisyonlar);
-  if (!kar && (alis || satis)) {
-    kar = calculatedKar;
-  }
-  if (!oran && alis > 0) {
-    oran = calculatedOran;
-  }
 
   return {
     id,
