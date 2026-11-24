@@ -1,0 +1,174 @@
+import { getSupabase, isSupabaseConfigured } from './supabase';
+import { Shipment, Commissions, ShipmentStatus } from './types';
+import { calculateProfit } from './utils';
+
+export const DEFAULT_SHEETS_SCRIPT_URL =
+  process.env.GOOGLE_SHEETS_SCRIPT_URL ||
+  'https://script.google.com/macros/s/AKfycbxsPYatwC0wiWzCksT6vj-9FWnzfa91RoIV4mbR4FmjjIbHG33iOx8SlLay5AMdn7V_/exec';
+
+export function parseDate(rawDate: unknown): string | null {
+  if (!rawDate) return null;
+  try {
+    const d = new Date(String(rawDate));
+    if (isNaN(d.getTime())) return null;
+    return d.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+  } catch {
+    return null;
+  }
+}
+
+export function parseNumber(val: unknown): number {
+  if (val === '' || val === null || val === undefined) return 0;
+  const num = Number(val);
+  return isNaN(num) ? 0 : num;
+}
+
+export function parseShipmentRow(row: any[], index: number): Shipment {
+  const id = 'SEV-' + String(index).padStart(5, '0');
+  const ay = parseNumber(row[0]) || 1;
+  const tarih = parseDate(row[1]) || '';
+  const personel = String(row[2] || '').trim();
+  const firma_ismi = String(row[3] || '').trim();
+  const alinan_il = String(row[4] || '').trim();
+  const alinan_ilce = String(row[5] || '').trim();
+  const teslim_il = String(row[6] || '').trim();
+  const teslim_ilce = String(row[7] || '').trim();
+  const yuk_tipi = String(row[8] || '').trim();
+  const arac_tipi = String(row[9] || '').trim();
+  const plaka = String(row[10] || '').trim();
+  const surucu = String(row[11] || '').trim();
+  const tel = String(row[12] || '').trim();
+  const tedarikci = String(row[13] || '').trim();
+  const irs_fatura_detay = String(row[14] || '').trim();
+  const alis = parseNumber(row[15]);
+  const satis = parseNumber(row[16]);
+  let kar = parseNumber(row[17]);
+  let oran = parseNumber(row[18]);
+  let arac_durumu = (String(row[19] || '').trim()) as ShipmentStatus;
+  if (!arac_durumu) arac_durumu = 'FATURA KESİLEBİLİR';
+
+  const komisyonlar: Commissions = {
+    ali: parseNumber(row[20]),
+    senol: parseNumber(row[21]),
+    berat: parseNumber(row[22]),
+    cuneyt: parseNumber(row[23]),
+    betul: parseNumber(row[24]),
+    ayten: parseNumber(row[25]),
+    gokhan: parseNumber(row[26]),
+    murat: parseNumber(row[27]),
+  };
+
+  const { kar: calculatedKar, oran: calculatedOran } = calculateProfit(alis, satis, komisyonlar);
+  if (!kar && (alis || satis)) {
+    kar = calculatedKar;
+  }
+  if (!oran && alis > 0) {
+    oran = calculatedOran;
+  }
+
+  return {
+    id,
+    ay,
+    tarih,
+    personel,
+    firma_ismi,
+    alinan_il,
+    alinan_ilce,
+    teslim_il,
+    teslim_ilce,
+    yuk_tipi,
+    arac_tipi,
+    plaka,
+    surucu,
+    tel,
+    tedarikci,
+    irs_fatura_detay,
+    alis,
+    satis,
+    kar,
+    oran,
+    arac_durumu,
+    komisyonlar,
+  };
+}
+
+export interface SyncResult {
+  success: boolean;
+  totalRows: number;
+  importedToSupabase: number;
+  durationMs: number;
+  timestamp: string;
+  error?: string;
+}
+
+export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<SyncResult> {
+  const startTime = Date.now();
+  const targetUrl = customUrl || DEFAULT_SHEETS_SCRIPT_URL;
+
+  try {
+    const res = await fetch(targetUrl, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Google Apps Script HTTP Hatası: ${res.status} ${res.statusText}`);
+    }
+
+    const json = await res.json();
+    if (!json.success || !Array.isArray(json.data)) {
+      throw new Error(json.error || 'Google Sheets verisi alınamadı veya geçersiz format.');
+    }
+
+    const rawRows = json.data;
+    const shipments: Shipment[] = [];
+    for (let i = 1; i < rawRows.length; i++) {
+      shipments.push(parseShipmentRow(rawRows[i], i));
+    }
+
+    // Update global in-memory store if present
+    if (typeof global !== 'undefined') {
+      const reversed = [...shipments].reverse();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).__memoryShipments = reversed;
+    }
+
+    let importedCount = 0;
+    if (isSupabaseConfigured()) {
+      const supabase = getSupabase();
+      if (supabase) {
+        const CHUNK_SIZE = 250;
+        for (let i = 0; i < shipments.length; i += CHUNK_SIZE) {
+          const chunk = shipments.slice(i, i + CHUNK_SIZE);
+          const { error } = await supabase.from('shipments').upsert(chunk, { onConflict: 'id' });
+          if (error) {
+            console.error(`Supabase sync chunk (${i}-${i + chunk.length}) hatası:`, error.message);
+          } else {
+            importedCount += chunk.length;
+          }
+        }
+      }
+    }
+
+    const durationMs = Date.now() - startTime;
+    return {
+      success: true,
+      totalRows: shipments.length,
+      importedToSupabase: importedCount,
+      durationMs,
+      timestamp: new Date().toISOString(),
+    };
+  } catch (err: any) {
+    console.error('Google Sheets Sync Hatası:', err);
+    return {
+      success: false,
+      totalRows: 0,
+      importedToSupabase: 0,
+      durationMs: Date.now() - startTime,
+      timestamp: new Date().toISOString(),
+      error: err?.message || String(err),
+    };
+  }
+}

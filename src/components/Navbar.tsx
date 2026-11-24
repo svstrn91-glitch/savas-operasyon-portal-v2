@@ -12,12 +12,16 @@ import {
   Sun,
   ShieldCheck,
   User as UserIcon,
+  RefreshCw,
 } from 'lucide-react';
 
 interface NavbarProps {
   user: User | null;
   onOpenNewShipment: () => void;
   onOpenSupabaseModal: () => void;
+  onSyncSheets?: () => void;
+  isSyncing?: boolean;
+  lastSyncTime?: string | null;
   onExportExcel: () => void;
   onLogout: () => void;
   isSupabaseConnected: boolean;
@@ -30,6 +34,9 @@ export default function Navbar({
   user,
   onOpenNewShipment,
   onOpenSupabaseModal,
+  onSyncSheets,
+  isSyncing = false,
+  lastSyncTime = null,
   onExportExcel,
   onLogout,
   isSupabaseConnected,
@@ -79,6 +86,23 @@ export default function Navbar({
                   isSupabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
                 }`}
               />
+            </button>
+
+            {/* Google Sheets Canlı Senkronizasyon Butonu */}
+            <button
+              onClick={onSyncSheets}
+              disabled={isSyncing}
+              title={
+                lastSyncTime
+                  ? `Son Sheets Eşitleme: ${lastSyncTime}\nGoogle Sheets (2026 Salke Main List) ile Canlı Eşitle`
+                  : 'Google Sheets (2026 Salke Main List) ile Canlı Eşitle'
+              }
+              className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 transition-colors disabled:opacity-60 shadow-sm"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isSyncing ? 'animate-spin' : ''}`} />
+              <span className="hidden md:inline font-semibold">
+                {isSyncing ? 'Eşitleniyor...' : 'Sheets Eşitle'}
+              </span>
             </button>
 
             {/* Dışa Aktar (Excel / CSV) */}

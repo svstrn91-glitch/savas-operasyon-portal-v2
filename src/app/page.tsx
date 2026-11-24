@@ -35,6 +35,11 @@ export default function DashboardPage() {
   const [isSupabaseConnected, setIsSupabaseConnected] = useState(false);
   const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState(false);
 
+  // Sheets Sync State
+  const [isSyncingSheets, setIsSyncingSheets] = useState(false);
+  const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
+  const [syncToast, setSyncToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
   // Data State
   const [shipments, setShipments] = useState<Shipment[]>(initialShipments as Shipment[]);
   const [isLoading, setIsLoading] = useState(false);
@@ -467,6 +472,46 @@ export default function DashboardPage() {
     router.refresh();
   };
 
+  const handleSyncSheets = async () => {
+    if (isSyncingSheets) return;
+    setIsSyncingSheets(true);
+    setSyncToast({
+      message: 'Google Sheets (2026 Salke Main List) ile senkronize ediliyor...',
+      type: 'success',
+    });
+
+    try {
+      const res = await fetch('/api/sync', { method: 'POST' });
+      const data = await res.json();
+
+      if (data.success) {
+        const now = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        setLastSyncTime(now);
+        setSyncToast({
+          message: `✅ Google Sheets ile eşitlendi: Toplam ${data.totalRows} sevkiyat güncellendi!`,
+          type: 'success',
+        });
+        // Aktif filtrelenmiş verileri hemen yenile
+        await fetchShipments(filters.ay);
+      } else {
+        setSyncToast({
+          message: `❌ Hata: ${data.error || 'Senkronizasyon başarısız oldu.'}`,
+          type: 'error',
+        });
+      }
+    } catch (err: any) {
+      setSyncToast({
+        message: `❌ Bağlantı hatası: ${err?.message || 'Sunucuya ulaşılamadı.'}`,
+        type: 'error',
+      });
+    } finally {
+      setIsSyncingSheets(false);
+      setTimeout(() => {
+        setSyncToast(null);
+      }, 6000);
+    }
+  };
+
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
@@ -498,6 +543,9 @@ export default function DashboardPage() {
           setIsModalOpen(true);
         }}
         onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
+        onSyncSheets={handleSyncSheets}
+        isSyncing={isSyncingSheets}
+        lastSyncTime={lastSyncTime}
         onExportExcel={handleExportExcel}
         onLogout={handleLogout}
         isSupabaseConnected={isSupabaseConnected}
@@ -589,6 +637,19 @@ export default function DashboardPage() {
           fetchShipments();
         }}
       />
+
+      {/* Google Sheets Bildirim Toasty */}
+      {syncToast && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 flex items-center space-x-2.5 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium transition-all ${
+            syncToast.type === 'success'
+              ? 'bg-emerald-50 dark:bg-emerald-950 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100'
+              : 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-100'
+          }`}
+        >
+          <span>{syncToast.message}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,9 +1,9 @@
 {
-  "total_shipments": 10245,
-  "total_alis": 114499965.47,
-  "total_satis": 139023532.92,
-  "total_kar": 22911200.45,
-  "overall_margin": 20.01,
+  "total_shipments": 10349,
+  "total_alis": 116210964,
+  "total_satis": 141101333,
+  "total_kar": 23259751,
+  "overall_margin": 0.2002,
   "companies": [
     "ABC ANALİTİK BİYOTEKNOLOJİ VE ÇEVRE LABORATUAR CİHAZLARI SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
     "ABS POLİÜRETAN VE TEKSTİL DIŞ TİCARET ANONİM ŞİRKETİ",
@@ -198,6 +198,7 @@
     "KARDEM MEŞRUBAT GIDA OTOMOTİV VE TURİZM ANONİM ŞİRKETİ",
     "KARFO KARACASULU DIŞ TİCARET A.Ş",
     "KARGOTUR DIŞ TİCARET NAKLİYAT TURİZM LTD.ŞTİ.",
+    "KARINCA LOJİSTİK A. Ş.",
     "KARTONART KARTON STANT AMBALAJ REKLAMCILIK TASARIM SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
     "KEMİTEKS KİMYA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
     "KON-TEK KONTROL TEKNOLOJİLERİ VE OTOMASYON SAN TİC.A.Ş.",
@@ -241,6 +242,7 @@
     "MSB AMBALAJ TEMİZLİK KOZMETİK GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ",
     "MUHAMMED TAŞDEMİR",
     "MURAT AVCILAR",
+    "MURAT ZOR",
     "MİMARSİNAN MUTFAK EŞYALARI İML.SAN.İÇ VE DIŞ TİC.LTD.ŞTİ.",
     "MİMPACK AMBALAJ SİS.VE EKİPMANLARI SAN.TİC.LTD.ŞTİ.",
     "MİRKA TÜRKİYE ZIMPARA LTD. ŞTİ.",
@@ -798,10 +800,10 @@
     "komple"
   ],
   "statuses": [
+    "BEKLESİN FATURASI",
     "FATURA KESİLEBİLİR",
     "TESLİM EDİLDİ",
-    "YÜKLEME YERİNDE",
-    "BEKLESİN FATURASI"
+    "YÜKLEME YERİNDE"
   ],
   "cities": [
     "ADANA",
@@ -992,6 +994,18 @@
       "ŞİŞLİ",
       "ŞİŞLİ PERPA"
     ],
+    "TEKİRDAĞ": [
+      "ASB",
+      "ERGENE",
+      "HAYRABOLU",
+      "MERKEZ",
+      "MURATLI",
+      "TEKİRA AWM",
+      "VELİMEŞE",
+      "ÇERKEZKÖY",
+      "ÇERKEZKÖY-BOREAS",
+      "ÇORLU"
+    ],
     "İZMİR": [
       "(ENEKO+ATC+FORM+DOĞU)",
       "(KLAS+ATC+ENEKO)",
@@ -1061,6 +1075,129 @@
       "ÇİĞLİ-KLAS",
       "ÖDEMİŞ",
       "İZMİR"
+    ],
+    "İSTANBUL(AND)": [
+      "ATAŞEHİR",
+      "BEYKOZ",
+      "BOSTANCI",
+      "BUYAKA AWM",
+      "CANPARK AWM",
+      "DUDULLU",
+      "ESENLER",
+      "ESENYURT",
+      "GEBZE",
+      "HADIMKÖY",
+      "KADIKÖY",
+      "KARTAL",
+      "KAYIŞDAĞ",
+      "KURTKÖY",
+      "MALTEPE",
+      "MALTEPE PİAZZA AWM",
+      "MERKEZ",
+      "NEOMARİN AWM",
+      "PENDİK",
+      "SAMANDIRA",
+      "SANCAKTEPE",
+      "SULTANBEYLİ",
+      "SULTANGAZİ",
+      "TEPEÖREN",
+      "TUZLA",
+      "anadolu yakası 6 nokta",
+      "ÇATALCA",
+      "ÇEKMEKÖY",
+      "ÜMRANİYE",
+      "ÜSKÜDAR",
+      "ŞİŞLİ"
+    ],
+    "ADANA": [
+      "01 AVM",
+      "01 AWM",
+      "BULVAR",
+      "CEYHAN",
+      "ESKİŞEHİR",
+      "M1 AVM",
+      "M1 AWM",
+      "MERKEZ",
+      "NİLÜFER",
+      "OPTİMUM AVM",
+      "OPTİMUM AWM",
+      "SARIÇAM",
+      "SEYHAN",
+      "YUMURTALIK",
+      "YÜREĞİR",
+      "ÇUKUROVA",
+      "ŞEHİRİÇİ"
+    ],
+    "ANKARA": [
+      "AKYURT",
+      "ALTINDAĞ",
+      "ANKAMALL",
+      "ANKAMALL AVM",
+      "ANKAMALL AWM",
+      "BATIKENT",
+      "CEPA AVM",
+      "ELMADAĞ",
+      "ERYAMAN",
+      "FORUM ANKARA",
+      "GORDİON AVM",
+      "GORDİON AWM",
+      "GÖLBAŞI",
+      "KAZAN",
+      "KAZAN-GENKA KLİMA",
+      "KEÇİÖREN",
+      "KUZU AWM",
+      "LALAHAN",
+      "MERKEZ",
+      "NETA VEGA",
+      "NETA VEGA AVM",
+      "NETA VEGA AWM",
+      "OSTİM",
+      "PODİUM",
+      "PODİUM AVM",
+      "PODİUM AWM",
+      "POLATLI",
+      "SÖĞÜTÖZÜ",
+      "SİNCAN",
+      "YENİMAHALLE",
+      "ÇANKAYA"
+    ],
+    "BURSA": [
+      "ANATOLİUM AVM",
+      "ANATOLİUM AWM",
+      "AS MERKEZ",
+      "AS OUTLET AWM",
+      "GEMLİK",
+      "KARACABEY",
+      "KEMALPAŞA",
+      "KENT AVM",
+      "KENT AWM",
+      "KESTEL",
+      "KORUPARK AVM",
+      "KORUPARK AWM",
+      "MERKEZ",
+      "MUSTAFAKEMALPAŞA",
+      "NİLÜFER",
+      "NİLÜFER-ELSİSAN",
+      "OSMANGAZİ",
+      "YILDIRIM",
+      "İNEGÖL"
+    ],
+    "GİRESUN": [
+      "MERKEZ"
+    ],
+    "SİİRT": [
+      "MERKEZ"
+    ],
+    "MANİSA": [
+      "AKHİSAR",
+      "AKHİSAR-",
+      "KULA",
+      "MERKEZ",
+      "SALİHLİ",
+      "SİLİFKE",
+      "TURGUTLU",
+      "YUNUSEMRE",
+      "YUNUSEMRE-ÖZGÜL DİZAYN"
     ],
     "KOCAELİ": [
       "ALARKO+ALDAĞ+VENTAS +BOREAS",
@@ -1143,71 +1280,50 @@
       "İZMİT-TULPAR",
       "ŞEKERPINAR"
     ],
-    "İSTANBUL(AND)": [
-      "ATAŞEHİR",
-      "BEYKOZ",
-      "BOSTANCI",
-      "BUYAKA AWM",
-      "CANPARK AWM",
-      "DUDULLU",
-      "ESENLER",
-      "ESENYURT",
-      "GEBZE",
-      "HADIMKÖY",
-      "KADIKÖY",
-      "KARTAL",
-      "KAYIŞDAĞ",
-      "KURTKÖY",
-      "MALTEPE",
-      "MALTEPE PİAZZA AWM",
+    "KAHRAMANMARAŞ": [
+      "AFŞİN",
       "MERKEZ",
-      "NEOMARİN AWM",
-      "PENDİK",
-      "SAMANDIRA",
-      "SANCAKTEPE",
-      "SULTANBEYLİ",
-      "SULTANGAZİ",
-      "TEPEÖREN",
-      "TUZLA",
-      "anadolu yakası 6 nokta",
-      "ÇATALCA",
-      "ÇEKMEKÖY",
-      "ÜMRANİYE",
-      "ÜSKÜDAR",
-      "ŞİŞLİ"
+      "PİAZZA AWM"
     ],
-    "DÜZCE": [
-      "AKÇAKOCA",
-      "KAYNAŞLI",
-      "KM PARK AVM",
-      "KREM PARK AWM",
+    "SİVAS": [
       "MERKEZ"
     ],
-    "MERSİN": [
-      "AKDENİZ",
+    "GAZİANTEP": [
+      "FORUM AVM",
+      "FORUM AWM",
+      "GAZİMUHTAR",
       "MERKEZ",
-      "TARSU AVM",
-      "TARSU AWM",
-      "TARSUS"
+      "PRİME MALL AVM",
+      "PRİME MALL AWM",
+      "SANKO PARK AVM",
+      "SANKO PARK AWM",
+      "ŞAHİNBEY",
+      "ŞEHİTKAMİL"
     ],
-    "TEKİRDAĞ": [
-      "ASB",
-      "ERGENE",
-      "HAYRABOLU",
+    "SAKARYA": [
+      "ADAPAZARI",
+      "AKYAZI",
+      "AKYAZI+ERENLER",
+      "ARİFİYE",
+      "ERENLER",
+      "ERENLER-ÇOKAY AMBALAJ",
+      "GEYVE",
+      "HENDEK",
+      "HENDEK-DAİKİN",
+      "KARTEPE",
       "MERKEZ",
-      "MURATLI",
-      "TEKİRA AWM",
-      "VELİMEŞE",
-      "ÇERKEZKÖY",
-      "ÇERKEZKÖY-BOREAS",
-      "ÇORLU"
+      "SAPANCA",
+      "SERDİVAN"
     ],
-    "DENİZLİ": [
-      "ACIPAYAM",
+    "ERZURUM": [
       "MERKEZ",
-      "MERKEZEFENDİ",
-      "TERAS PARK AWM",
-      "YENİŞEHİR"
+      "PASİNLER",
+      "YUMURTALIK",
+      "İSPİR"
+    ],
+    "VAN": [
+      "MERKEZ",
+      "VAN BİM"
     ],
     "ANTALYA": [
       "ALANYA",
@@ -1227,68 +1343,32 @@
       "ÖZDİLEK AVM",
       "ÖZDİLEK AWM"
     ],
-    "SAKARYA": [
-      "ADAPAZARI",
-      "AKYAZI",
-      "AKYAZI+ERENLER",
-      "ARİFİYE",
-      "ERENLER",
-      "ERENLER-ÇOKAY AMBALAJ",
-      "GEYVE",
-      "HENDEK",
-      "HENDEK-DAİKİN",
-      "KARTEPE",
-      "MERKEZ",
-      "SAPANCA",
-      "SERDİVAN"
-    ],
-    "MANİSA": [
-      "AKHİSAR",
-      "AKHİSAR-",
-      "KARTEPE",
-      "KULA",
-      "MERKEZ",
-      "SALİHLİ",
-      "SİLİFKE",
-      "TURGUTLU",
-      "YUNUSEMRE",
-      "YUNUSEMRE-ÖZGÜL DİZAYN"
-    ],
-    "AFYONKARAHİSAR": [
+    "AKSARAY": [
       "MERKEZ"
     ],
-    "ANKARA": [
-      "AKYURT",
-      "ALTINDAĞ",
-      "ANKAMALL",
-      "ANKAMALL AVM",
-      "ANKAMALL AWM",
-      "BATIKENT",
-      "CEPA AVM",
-      "ELMADAĞ",
-      "ERYAMAN",
-      "FORUM ANKARA",
-      "GORDİON AVM",
-      "GORDİON AWM",
-      "GÖLBAŞI",
-      "KAZAN",
-      "KAZAN-GENKA KLİMA",
-      "KEÇİÖREN",
-      "KUZU AWM",
-      "LALAHAN",
+    "SAMSUN": [
+      "ADALET DEPO",
+      "KAVAK",
       "MERKEZ",
-      "NETA VEGA",
-      "NETA VEGA AVM",
-      "NETA VEGA AWM",
-      "OSTİM",
-      "PODİUM",
-      "PODİUM AVM",
-      "PODİUM AWM",
-      "POLATLI",
-      "SÖĞÜTÖZÜ",
-      "SİNCAN",
-      "YENİMAHALLE",
-      "ÇANKAYA"
+      "PİAZZA AVM",
+      "TEKKEKÖY",
+      "İLKADIM"
+    ],
+    "KIRKLARELİ": [
+      "BABAESKİ",
+      "LÜLEBURGAZ",
+      "LÜLEBURGAZ BİM",
+      "MERKEZ",
+      "NİLÜFER",
+      "ÇORLU BİM",
+      "ÇORLU+LÜLEBURGAZ BİM"
+    ],
+    "MERSİN": [
+      "AKDENİZ",
+      "MERKEZ",
+      "TARSU AVM",
+      "TARSU AWM",
+      "TARSUS"
     ],
     "KONYA": [
       "EREĞLİ",
@@ -1301,89 +1381,32 @@
       "SELÇUKLU",
       "ÇUMRA"
     ],
-    "ERZİNCAN": [
+    "DENİZLİ": [
+      "ACIPAYAM",
+      "MERKEZ",
+      "MERKEZEFENDİ",
+      "TERAS PARK AWM",
+      "YENİŞEHİR"
+    ],
+    "AFYONKARAHİSAR": [
       "MERKEZ"
     ],
-    "BURSA": [
-      "ANATOLİUM AVM",
-      "ANATOLİUM AWM",
-      "AS MERKEZ",
-      "AS OUTLET AWM",
-      "GEMLİK",
-      "KARACABEY",
-      "KEMALPAŞA",
-      "KENT AVM",
-      "KENT AWM",
-      "KESTEL",
-      "KORUPARK AVM",
-      "KORUPARK AWM",
-      "MERKEZ",
-      "MUSTAFAKEMALPAŞA",
-      "NİLÜFER",
-      "NİLÜFER-ELSİSAN",
-      "OSMANGAZİ",
-      "YILDIRIM",
-      "İNEGÖL"
+    "NİĞDE": [
+      "MERKEZ"
     ],
-    "GAZİANTEP": [
-      "FORUM AVM",
-      "FORUM AWM",
-      "GAZİMUHTAR",
+    "KAYSERİ": [
+      "BELSİN",
       "MERKEZ",
-      "PRİME MALL AVM",
-      "PRİME MALL AWM",
-      "SANKO PARK AVM",
-      "SANKO PARK AWM",
-      "ŞAHİNBEY",
-      "ŞEHİTKAMİL"
+      "TUNA LİFE AVM",
+      "TUNA LİFE AWM",
+      "İNCESU",
+      "İPEKSARAY AVM",
+      "İPEKSARAY AWM"
     ],
     "BOLU": [
       "GEMLİK",
       "GÖYNÜK",
       "HİGHWAY AWM",
-      "MERKEZ"
-    ],
-    "UŞAK": [
-      "BANAZ",
-      "MERKEZ"
-    ],
-    "MUĞLA": [
-      "BODRUM",
-      "ERASTA AWM",
-      "FETHİYE",
-      "MARMARİS",
-      "MENTEŞE",
-      "MERKEZ",
-      "YATAĞAN"
-    ],
-    "ADANA": [
-      "01 AVM",
-      "01 AWM",
-      "BULVAR",
-      "CEYHAN",
-      "ESKİŞEHİR",
-      "M1 AVM",
-      "M1 AWM",
-      "MERKEZ",
-      "NİLÜFER",
-      "OPTİMUM AVM",
-      "OPTİMUM AWM",
-      "SARIÇAM",
-      "SEYHAN",
-      "YUMURTALIK",
-      "YÜREĞİR",
-      "ÇUKUROVA",
-      "ŞEHİRİÇİ"
-    ],
-    "SAMSUN": [
-      "ADALET DEPO",
-      "KAVAK",
-      "MERKEZ",
-      "PİAZZA AVM",
-      "TEKKEKÖY",
-      "İLKADIM"
-    ],
-    "TRABZON": [
       "MERKEZ"
     ],
     "BALIKESİR": [
@@ -1398,71 +1421,39 @@
       "MERKEZ",
       "PARAGON AWM"
     ],
-    "AKSARAY": [
-      "MERKEZ"
-    ],
-    "OSMANİYE": [
-      "MERKEZ"
-    ],
-    "KIRKLARELİ": [
-      "BABAESKİ",
-      "LÜLEBURGAZ",
-      "LÜLEBURGAZ BİM",
+    "DİYARBAKIR": [
+      "CEYLAN KARAVİL PARK",
+      "CEYLAN KARAVİL PARK AVM",
+      "KAYAPINAR",
       "MERKEZ",
-      "NİLÜFER",
-      "ÇORLU BİM",
-      "ÇORLU+LÜLEBURGAZ BİM"
+      "YENİŞEHİR"
     ],
-    "KOCAELİ+SAKARYA": [
-      "GEBZE+ERENLER"
-    ],
-    "MALATYA": [
-      "MALATYA PARK AWM",
-      "MERKEZ",
-      "YEŞİLYURT"
-    ],
-    "çaycuma+düzce": [
+    "DÜZCE": [
+      "AKÇAKOCA",
+      "KAYNAŞLI",
+      "KM PARK AVM",
+      "KREM PARK AWM",
       "MERKEZ"
-    ],
-    "TOKAT": [
-      "MERKEZ"
-    ],
-    "MARDİN": [
-      "MARDİAN MALL AVM",
-      "MARDİAN MALL AWM",
-      "MERKEZ"
-    ],
-    "AYDIN": [
-      "DİDİM",
-      "EFELER",
-      "KUŞADASI",
-      "MERKEZ",
-      "NAZİLLİ"
-    ],
-    "NEVŞEHİR": [
-      "AVANOS",
-      "FORUM KAPADOKYA AVM",
-      "FORUM KAPADOKYA AWM",
-      "MERKEZ",
-      "ÜRGÜP"
-    ],
-    "BİLECİK": [
-      "MERKEZ",
-      "OSMANELİ"
     ],
     "ESKİŞEHİR": [
       "MERKEZ",
       "ODUNPAZARI",
       "TEPEBAŞI"
     ],
-    "KOCAELİ+İSTANBUL": [
-      "GEBZE+KARTAL"
+    "KIRŞEHİR": [
+      "MERKEZ"
     ],
-    "KIRIKKALE": [
-      "HACILAR",
+    "ŞANLIURFA": [
+      "HALİLİYE",
+      "KARAKÖPRÜ",
       "MERKEZ",
-      "PODİUM AVM",
-      "PODİUM AWM"
+      "PİAZZA AWM"
+    ],
+    "KÜTAHYA": [
+      "MERKEZ"
+    ],
+    "TOKAT": [
+      "MERKEZ"
     ],
     "HATAY": [
       "ANTAKYA",
@@ -1476,66 +1467,37 @@
       "İSKENDERUN",
       "İSKENDERUN - PRİME MALL AWM"
     ],
-    "KAYSERİ": [
-      "BELSİN",
-      "MERKEZ",
-      "TUNA LİFE AVM",
-      "TUNA LİFE AWM",
-      "İNCESU",
-      "İPEKSARAY AVM",
-      "İPEKSARAY AWM"
-    ],
-    "tekirdağ+kırklareli": [
-      "çorlu+baaeski"
-    ],
-    "İSTANBUL+TEKİRDAĞ": [
-      "ALDAĞ+BOREAS (KARTAL+ÇERKEZKÖY)",
-      "AİRPLUS+VENTAS+BOREAS",
-      "KARTAL+ÇERKEZKÖY",
-      "SİLİVRİ+ÇATALCA+ÇERKEZKÖY (VENTAS+FİTA+BOREAS",
-      "VENTAS+BOREAS",
-      "ÇATALCA+ÇERKEZKÖY(VENTAS+BOREAS)",
-      "ÇEKMEKÖY+ÇATALCA+ÇERKEZKÖY"
-    ],
-    "NİĞDE": [
+    "OSMANİYE": [
       "MERKEZ"
     ],
-    "yalova+ bursa+balıkesir": [
-      "merkez+kestel+bandırma"
+    "BİLECİK": [
+      "MERKEZ",
+      "OSMANELİ"
     ],
-    "AMASYA": [
+    "AYDIN": [
+      "DİDİM",
+      "EFELER",
+      "KUŞADASI",
+      "MERKEZ",
+      "NAZİLLİ"
+    ],
+    "SYMRISE KIMYA SANAYI TIC LTD STI": [
+      "MALTEPE"
+    ],
+    "TRABZON": [
       "MERKEZ"
     ],
-    "KAHRAMANMARAŞ": [
-      "AFŞİN",
+    "BATMAN": [
       "MERKEZ",
-      "PİAZZA AWM"
-    ],
-    "ÇANAKKALE": [
-      "AYVACIK",
-      "AYVALIK",
-      "BAYRAMİÇ",
-      "EZİNE",
-      "MERKEZ",
-      "TROYPARK AVM"
+      "PETROLCİTY AVM",
+      "PETROLCİTY AWM",
+      "YENİMAHALLE"
     ],
     "YALOVA": [
       "ALTINOVA",
       "MERKEZ"
     ],
-    "AĞRI": [
-      "DOĞUBEYAZIT",
-      "MERKEZ"
-    ],
-    "ZONGULDAK": [
-      "EREĞLİ",
-      "ESAS 67 BURDA AVM",
-      "ESAS 67 BURDA AWM",
-      "MERKEZ",
-      "ÇAYCUMA",
-      "İKİTELLİ"
-    ],
-    "KÜTAHYA": [
+    "ELAZIĞ": [
       "MERKEZ"
     ],
     "İSTANBUL": [
@@ -1576,35 +1538,66 @@
       "ÜMRANİYE",
       "İKİTELLİ"
     ],
-    "İSTANBUL+KOCAELİ+SAKARYA": [
-      "TUZLA+GEBZE+ERENLER"
-    ],
-    "SİVAS": [
-      "MERKEZ"
-    ],
-    "ORDU": [
-      "FATSA",
-      "FATİH",
-      "MERKEZ"
-    ],
-    "KARABÜK": [
-      "MERKEZ",
-      "ONEL AWM"
-    ],
     "ISPARTA": [
       "EĞİRDİR",
       "GÖNEN",
       "IYAŞ PARK AVM",
       "MERKEZ"
     ],
-    "BURDUR": [
+    "İSTANBUL+TEKİRDAĞ": [
+      "ALDAĞ+BOREAS (KARTAL+ÇERKEZKÖY)",
+      "AİRPLUS+VENTAS+BOREAS",
+      "KARTAL+ÇERKEZKÖY",
+      "SİLİVRİ+ÇATALCA+ÇERKEZKÖY (VENTAS+FİTA+BOREAS",
+      "VENTAS+BOREAS",
+      "ÇATALCA+ÇERKEZKÖY(VENTAS+BOREAS)",
+      "ÇEKMEKÖY+ÇATALCA+ÇERKEZKÖY"
+    ],
+    "MUĞLA": [
+      "BODRUM",
+      "ERASTA AWM",
+      "FETHİYE",
+      "MARMARİS",
+      "MENTEŞE",
+      "MERKEZ",
+      "YATAĞAN"
+    ],
+    "ORDU": [
+      "FATSA",
+      "FATİH",
       "MERKEZ"
     ],
-    "BATMAN": [
+    "KARS": [
+      "DİGOR",
+      "MERKEZ"
+    ],
+    "MARDİN": [
+      "MARDİAN MALL AVM",
+      "MARDİAN MALL AWM",
+      "MERKEZ"
+    ],
+    "MALATYA": [
+      "MALATYA PARK AWM",
       "MERKEZ",
-      "PETROLCİTY AVM",
-      "PETROLCİTY AWM",
-      "YENİMAHALLE"
+      "YEŞİLYURT"
+    ],
+    "KARABÜK": [
+      "MERKEZ",
+      "ONEL AWM"
+    ],
+    "AMASYA": [
+      "MERKEZ"
+    ],
+    "ZONGULDAK": [
+      "EREĞLİ",
+      "ESAS 67 BURDA AVM",
+      "ESAS 67 BURDA AWM",
+      "MERKEZ",
+      "ÇAYCUMA",
+      "İKİTELLİ"
+    ],
+    "KARAMAN": [
+      "MERKEZ"
     ],
     "EDİRNE": [
       "ENEZ",
@@ -1612,16 +1605,58 @@
       "HAVSA",
       "MERKEZ"
     ],
-    "ELAZIĞ": [
+    "GÜMÜŞHANE": [
       "MERKEZ"
     ],
-    "ERZURUM": [
+    "ÇANAKKALE": [
+      "AYVACIK",
+      "AYVALIK",
+      "BAYRAMİÇ",
+      "EZİNE",
       "MERKEZ",
-      "PASİNLER",
-      "YUMURTALIK",
-      "İSPİR"
+      "TROYPARK AVM"
     ],
-    "GİRESUN": [
+    "ÇANKIRI": [
+      "MERKEZ"
+    ],
+    "NEVŞEHİR": [
+      "AVANOS",
+      "FORUM KAPADOKYA AVM",
+      "FORUM KAPADOKYA AWM",
+      "MERKEZ",
+      "ÜRGÜP"
+    ],
+    "AĞRI": [
+      "DOĞUBEYAZIT",
+      "MERKEZ"
+    ],
+    "KIRIKKALE": [
+      "HACILAR",
+      "MERKEZ",
+      "PODİUM AVM",
+      "PODİUM AWM"
+    ],
+    "RİZE": [
+      "MERKEZ"
+    ],
+    "MUŞ": [
+      "MERKEZ",
+      "VARTO"
+    ],
+    "BİTLİS": [
+      "MERKEZ"
+    ],
+    "SİNOP": [
+      "MERKEZ"
+    ],
+    "UŞAK": [
+      "BANAZ",
+      "MERKEZ"
+    ],
+    "BURDUR": [
+      "MERKEZ"
+    ],
+    "ŞIRNAK": [
       "MERKEZ"
     ],
     "KASTAMONU": [
@@ -1630,95 +1665,61 @@
       "CİDE",
       "MERKEZ"
     ],
-    "VAN": [
-      "MERKEZ",
-      "VAN BİM"
-    ],
-    "KIRŞEHİR": [
-      "MERKEZ"
-    ],
-    "RİZE": [
-      "MERKEZ"
-    ],
-    "ÇANKIRI": [
-      "MERKEZ"
-    ],
     "ÇORUM": [
       "MERKEZ"
     ],
-    "DİYARBAKIR": [
-      "CEYLAN KARAVİL PARK",
-      "CEYLAN KARAVİL PARK AVM",
-      "KAYAPINAR",
-      "MERKEZ",
-      "YENİŞEHİR"
-    ],
-    "ŞANLIURFA": [
-      "HALİLİYE",
-      "KARAKÖPRÜ",
-      "MERKEZ",
-      "PİAZZA AWM"
-    ],
-    "ADIYAMAN": [
+    "ERZİNCAN": [
       "MERKEZ"
     ],
-    "DEPOLAMA": [
-      "DEPOLAMA"
+    "TUNCELİ": [
+      "MERKEZ"
     ],
-    "AMBARLI": [
-      "HÜRSAN"
-    ],
-    "GÜMÜŞHANE": [
+    "ADIYAMAN": [
       "MERKEZ"
     ],
     "YOZGAT": [
       "MERKEZ"
     ],
-    "BİNGÖL": [
+    "KIRKARELİ": [
+      "VİZE"
+    ],
+    "SEYİTGAZİ": [
+      "KIRKA"
+    ],
+    "İSTANBUL+TEKİRDAP": [
+      "ÇATALCA+ÇERKEZKÖY(VENTAS+BOREAS)"
+    ],
+    "KİLİS": [
       "MERKEZ"
     ],
     "İSTANBUL+SAKARYA": [
       "TUZLA+ERENLER"
     ],
-    "SİNOP": [
+    "BİNGÖL": [
       "MERKEZ"
     ],
-    "KİLİS": [
-      "MERKEZ"
+    "KOCAELİ+İSTANBUL": [
+      "GEBZE+KARTAL"
     ],
-    "İSTANBUL+TEKİRDAP": [
-      "ÇATALCA+ÇERKEZKÖY(VENTAS+BOREAS)"
+    "AMBARLI": [
+      "HÜRSAN"
     ],
-    "KARS": [
-      "DİGOR",
-      "MERKEZ"
+    "DEPOLAMA": [
+      "DEPOLAMA"
     ],
-    "MUŞ": [
-      "MERKEZ",
-      "VARTO"
+    "KOCAELİ+SAKARYA": [
+      "GEBZE+ERENLER"
     ],
-    "SEYİTGAZİ": [
-      "KIRKA"
+    "İSTANBUL+KOCAELİ+SAKARYA": [
+      "TUZLA+GEBZE+ERENLER"
     ],
-    "SİİRT": [
-      "MERKEZ"
+    "yalova+ bursa+balıkesir": [
+      "merkez+kestel+bandırma"
     ],
-    "KIRKARELİ": [
-      "VİZE"
+    "tekirdağ+kırklareli": [
+      "çorlu+baaeski"
     ],
-    "TUNCELİ": [
-      "MERKEZ"
-    ],
-    "SYMRISE KIMYA SANAYI TIC LTD STI": [
-      "MALTEPE"
-    ],
-    "ŞIRNAK": [
-      "MERKEZ"
-    ],
-    "BİTLİS": [
-      "MERKEZ"
-    ],
-    "KARAMAN": [
+    "çaycuma+düzce": [
       "MERKEZ"
     ]
   },
