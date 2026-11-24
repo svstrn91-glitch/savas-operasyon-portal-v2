@@ -93,9 +93,37 @@ export interface SyncResult {
   error?: string;
 }
 
+export interface GlobalSyncState {
+  isSyncInProgress: boolean;
+  lastSyncStartTime: string | null;
+  lastSyncResult: SyncResult | null;
+}
+
+export function getSyncState(): GlobalSyncState {
+  const g = global as any;
+  if (!g.__salkeSyncState) {
+    g.__salkeSyncState = {
+      isSyncInProgress: false,
+      lastSyncStartTime: null,
+      lastSyncResult: null,
+    };
+  }
+  return g.__salkeSyncState;
+}
+
+export function setSyncState(patch: Partial<GlobalSyncState>) {
+  const current = getSyncState();
+  Object.assign(current, patch);
+}
+
 export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<SyncResult> {
   const startTime = Date.now();
   const targetUrl = customUrl || DEFAULT_SHEETS_SCRIPT_URL;
+
+  setSyncState({
+    isSyncInProgress: true,
+    lastSyncStartTime: new Date().toISOString(),
+  });
 
   try {
     const res = await fetch(targetUrl, {
@@ -157,16 +185,21 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
     }
 
     const durationMs = Date.now() - startTime;
-    return {
+    const finalResult: SyncResult = {
       success: true,
       totalRows: shipments.length,
       importedToSupabase: importedCount,
       durationMs,
       timestamp: new Date().toISOString(),
     };
+    setSyncState({
+      isSyncInProgress: false,
+      lastSyncResult: finalResult,
+    });
+    return finalResult;
   } catch (err: any) {
     console.error('Google Sheets Sync Hatası:', err);
-    return {
+    const errorResult: SyncResult = {
       success: false,
       totalRows: 0,
       importedToSupabase: 0,
@@ -174,5 +207,10 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       timestamp: new Date().toISOString(),
       error: err?.message || String(err),
     };
+    setSyncState({
+      isSyncInProgress: false,
+      lastSyncResult: errorResult,
+    });
+    return errorResult;
   }
 }

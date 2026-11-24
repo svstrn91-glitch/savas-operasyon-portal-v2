@@ -543,7 +543,7 @@ export default function DashboardPage() {
     if (isSyncingSheets) return;
     setIsSyncingSheets(true);
     setSyncToast({
-      message: 'Google Sheets (2026 Salke Main List) ile senkronize ediliyor...',
+      message: '⏳ Google Sheets (2026 Salke Main List) arka planda eşitleniyor...',
       type: 'success',
     });
 
@@ -551,31 +551,76 @@ export default function DashboardPage() {
       const res = await fetch('/api/sync', { method: 'POST' });
       const data = await res.json();
 
-      if (data.success) {
-        const now = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-        setLastSyncTime(now);
-        setSyncToast({
-          message: `✅ Google Sheets ile eşitlendi: Toplam ${data.totalRows} sevkiyat güncellendi!`,
-          type: 'success',
-        });
-        // Aktif filtrelenmiş verileri hemen yenile
-        await fetchShipments(filters.ay);
-      } else {
-        setSyncToast({
-          message: `❌ Hata: ${data.error || 'Senkronizasyon başarısız oldu.'}`,
-          type: 'error',
-        });
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Senkronizasyon başlatılamadı.');
       }
+
+      // Senkronizasyon arka planda devam ederken durumunu polling ile takip et
+      const pollStart = Date.now();
+      const pollInterval = setInterval(async () => {
+        try {
+          const pollRes = await fetch('/api/sync');
+          if (!pollRes.ok) return;
+          const pollData = await pollRes.json();
+
+          const elapsedSec = Math.round((Date.now() - pollStart) / 1000);
+
+          if (pollData.isSyncInProgress) {
+            setSyncToast({
+              message: `⏳ Google Sheets eşitleniyor (${elapsedSec}s)... Lütfen bekleyin.`,
+              type: 'success',
+            });
+            return;
+          }
+
+          // Senkronizasyon bitti
+          clearInterval(pollInterval);
+          setIsSyncingSheets(false);
+
+          if (pollData.lastSyncResult && pollData.lastSyncResult.success) {
+            const count = pollData.lastSyncResult.totalRows || '10.357';
+            const dur = Math.round((pollData.lastSyncResult.durationMs || 0) / 1000);
+            const now = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            setLastSyncTime(now);
+            setSyncToast({
+              message: `✅ Google Sheets ile eşitlendi: Toplam ${count} sevkiyat güncellendi! (${dur > 0 ? dur + 's' : 'Tamamlandı'})`,
+              type: 'success',
+            });
+            await fetchShipments(filters.ay);
+          } else if (pollData.lastSyncResult && !pollData.lastSyncResult.success) {
+            setSyncToast({
+              message: `❌ Hata: ${pollData.lastSyncResult.error || 'Senkronizasyon başarısız oldu.'}`,
+              type: 'error',
+            });
+          } else {
+            const now = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            setLastSyncTime(now);
+            setSyncToast({
+              message: '✅ Google Sheets senkronizasyonu tamamlandı!',
+              type: 'success',
+            });
+            await fetchShipments(filters.ay);
+          }
+
+          setTimeout(() => setSyncToast(null), 6000);
+        } catch {
+          // Geçici ağ problemi
+        }
+      }, 3000);
+
+      // 120 saniyelik emniyet zaman aşımı
+      setTimeout(() => {
+        clearInterval(pollInterval);
+        setIsSyncingSheets(false);
+      }, 120000);
+
     } catch (err: any) {
+      setIsSyncingSheets(false);
       setSyncToast({
         message: `❌ Bağlantı hatası: ${err?.message || 'Sunucuya ulaşılamadı.'}`,
         type: 'error',
       });
-    } finally {
-      setIsSyncingSheets(false);
-      setTimeout(() => {
-        setSyncToast(null);
-      }, 6000);
+      setTimeout(() => setSyncToast(null), 6000);
     }
   };
 

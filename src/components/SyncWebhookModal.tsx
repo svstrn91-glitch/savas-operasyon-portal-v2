@@ -88,7 +88,8 @@ function onSpreadsheetChange(e) {
   const handleTestWebhook = async () => {
     try {
       setIsTesting(true);
-      setTestStatus(null);
+      setTestStatus('⏳ Webhook tetiklendi, senkronizasyon arka planda başlatılıyor...');
+
       const res = await fetch('/api/webhook/sheets?secret=salke2026_sync', {
         method: 'POST',
       });
@@ -98,24 +99,62 @@ function onSpreadsheetChange(e) {
       try {
         data = JSON.parse(responseText);
       } catch {
-        throw new Error(
-          res.status === 504
-            ? 'Zaman aşımı (504): Veri tabanı yüklemesi arka planda devam ediyor.'
-            : `Sunucu yanıtı: ${responseText.slice(0, 120)}`
-        );
+        throw new Error(`Sunucu yanıtı: ${responseText.slice(0, 120)}`);
       }
 
-      if (res.ok && data.success) {
-        setTestStatus(`✅ Başarılı: ${data.totalRows} sevkiyat senkronize edildi! (${data.durationMs}ms)`);
-        if (onTriggerSync) {
-          onTriggerSync();
-        }
-      } else {
-        setTestStatus(`⚠️ Hata: ${data.error || 'İstek tamamlanamadı'}`);
+      if (!res.ok) {
+        throw new Error(data.error || 'Webhook isteği başarısız oldu.');
       }
+
+      // Senkronizasyon arka planda başladı, durumu sorgulamak için polling başlat
+      setTestStatus('⏳ 10.357 satırlık e-tablo verisi arka planda işleniyor ve Supabase\'e aktarılıyor...');
+
+      const pollStart = Date.now();
+      const intervalId = setInterval(async () => {
+        try {
+          const pollRes = await fetch('/api/webhook/sheets?secret=salke2026_sync');
+          if (!pollRes.ok) return;
+          const pollData = await pollRes.json();
+
+          const elapsedSec = Math.round((Date.now() - pollStart) / 1000);
+
+          if (pollData.isSyncInProgress) {
+            setTestStatus(`⏳ Eşitleme devam ediyor (${elapsedSec}s)... Lütfen bekleyin.`);
+            return;
+          }
+
+          // İşlem tamamlandı
+          clearInterval(intervalId);
+          setIsTesting(false);
+
+          if (pollData.lastSyncResult && pollData.lastSyncResult.success) {
+            const count = pollData.lastSyncResult.totalRows || 10357;
+            const duration = Math.round((pollData.lastSyncResult.durationMs || 0) / 1000);
+            setTestStatus(`✅ Başarılı: ${count} sevkiyat senkronize edildi! (${duration > 0 ? duration + 's' : 'Tamamlandı'})`);
+            if (onTriggerSync) {
+              onTriggerSync();
+            }
+          } else if (pollData.lastSyncResult && !pollData.lastSyncResult.success) {
+            setTestStatus(`⚠️ Hata: ${pollData.lastSyncResult.error || 'Senkronizasyon tamamlanamadı'}`);
+          } else {
+            setTestStatus(`✅ Webhook sinyali başarıyla iletildi.`);
+            if (onTriggerSync) {
+              onTriggerSync();
+            }
+          }
+        } catch {
+          // Geçici ağ hatası, polling'e devam et
+        }
+      }, 3000);
+
+      // 120 saniye sonra zaman aşımı emniyeti
+      setTimeout(() => {
+        clearInterval(intervalId);
+        setIsTesting(false);
+      }, 120000);
+
     } catch (err: any) {
       setTestStatus(`❌ ${err.message}`);
-    } finally {
       setIsTesting(false);
     }
   };

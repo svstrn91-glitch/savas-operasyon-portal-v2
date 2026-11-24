@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { syncGoogleSheetsToDatabase, DEFAULT_SHEETS_SCRIPT_URL } from '@/lib/sheets';
+import { waitUntil } from '@vercel/functions';
+import { syncGoogleSheetsToDatabase, DEFAULT_SHEETS_SCRIPT_URL, getSyncState } from '@/lib/sheets';
 
-// Vercel execution duration up to 60s
-export const maxDuration = 60;
+// Vercel execution duration up to 300s
+export const maxDuration = 300;
 
 const DEFAULT_SECRET = 'salke2026_sync';
-
-// Global in-flight lock to prevent concurrent sync collisions
-let isSyncInProgress = false;
 
 function isAuthorized(req: NextRequest): boolean {
   const configuredSecret = process.env.SHEETS_WEBHOOK_SECRET || DEFAULT_SECRET;
@@ -27,11 +25,15 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  const syncState = getSyncState();
+
   return NextResponse.json({
     status: 'ready',
     message: 'Salke Lojistik Google Sheets Webhook servisi aktif ve çalışıyor.',
     scriptUrlConfigured: !!DEFAULT_SHEETS_SCRIPT_URL,
-    isSyncInProgress,
+    isSyncInProgress: syncState.isSyncInProgress,
+    lastSyncStartTime: syncState.lastSyncStartTime,
+    lastSyncResult: syncState.lastSyncResult,
     timestamp: new Date().toISOString(),
   });
 }
@@ -47,60 +49,46 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (isSyncInProgress) {
-    return NextResponse.json(
-      {
-        status: 'busy',
-        message: 'Bir senkronizasyon işlemi zaten yürütülüyor. İstek kuyruğa alınmadı.',
-      },
-      { status: 429 }
-    );
-  }
-
-  isSyncInProgress = true;
-  const startTime = Date.now();
-
-  try {
-    let customUrl: string | undefined;
-    try {
-      const body = await req.json();
-      if (body && typeof body.scriptUrl === 'string') {
-        customUrl = body.scriptUrl;
-      }
-    } catch {
-      // Body may be empty on simple webhook pings
-    }
-
-    const result = await syncGoogleSheetsToDatabase(customUrl);
-
-    if (!result.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: result.error || 'Google Sheets senkronizasyonu başarısız oldu.',
-          durationMs: result.durationMs,
-        },
-        { status: 500 }
-      );
-    }
-
+  const currentState = getSyncState();
+  if (currentState.isSyncInProgress) {
     return NextResponse.json({
       success: true,
-      message: `Google Sheets'ten ${result.totalRows} sevkiyat başarıyla senkronize edildi.`,
-      totalRows: result.totalRows,
-      importedToSupabase: result.importedToSupabase,
-      durationMs: result.durationMs || Date.now() - startTime,
-      timestamp: result.timestamp || new Date().toISOString(),
+      status: 'busy',
+      message: 'Senkronizasyon işlemi zaten arka planda devam ediyor.',
+      isSyncInProgress: true,
+      lastSyncStartTime: currentState.lastSyncStartTime,
     });
-  } catch (err: any) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: err?.message || 'Beklenmeyen sunucu hatası oluştu.',
-      },
-      { status: 500 }
-    );
-  } finally {
-    isSyncInProgress = false;
   }
+
+  let customUrl: string | undefined;
+  try {
+    const body = await req.json();
+    if (body && typeof body.scriptUrl === 'string') {
+      customUrl = body.scriptUrl;
+    }
+  } catch {
+    // Body may be empty on simple webhook triggers
+  }
+
+  // 10.357 satırlık veriyi zaman aşımı olmaksızın Vercel Fluid Compute arka planında çalıştır
+  waitUntil(
+    (async () => {
+      try {
+        console.log('[Webhook Sync] Arka plan senkronizasyonu başlatıldı...');
+        await syncGoogleSheetsToDatabase(customUrl);
+        console.log('[Webhook Sync] Arka plan senkronizasyonu tamamlandı.');
+      } catch (err: any) {
+        console.error('[Webhook Sync] Hata:', err);
+      }
+    })()
+  );
+
+  // Google Sheets ve İstemciye 50ms içinde anında 200 OK yanıt dön (Zaman aşımı / 504 riskini sıfırlar)
+  return NextResponse.json({
+    success: true,
+    status: 'started',
+    message: 'Google Sheets senkronizasyonu arka planda başlatıldı.',
+    isSyncInProgress: true,
+    timestamp: new Date().toISOString(),
+  });
 }

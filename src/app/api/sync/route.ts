@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { syncGoogleSheetsToDatabase, DEFAULT_SHEETS_SCRIPT_URL } from '@/lib/sheets';
+import { waitUntil } from '@vercel/functions';
+import { syncGoogleSheetsToDatabase, DEFAULT_SHEETS_SCRIPT_URL, getSyncState } from '@/lib/sheets';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 
-// Allow up to 60 seconds runtime on Vercel
-export const maxDuration = 60;
+// Vercel execution duration up to 300s
+export const maxDuration = 300;
 
 export async function GET() {
   let dbCount = 0;
@@ -15,11 +16,16 @@ export async function GET() {
     }
   }
 
+  const syncState = getSyncState();
+
   return NextResponse.json({
     status: 'ready',
     configured: !!DEFAULT_SHEETS_SCRIPT_URL,
     totalInDatabase: dbCount,
     scriptUrl: DEFAULT_SHEETS_SCRIPT_URL ? 'Configured' : 'Missing',
+    isSyncInProgress: syncState.isSyncInProgress,
+    lastSyncStartTime: syncState.lastSyncStartTime,
+    lastSyncResult: syncState.lastSyncResult,
   });
 }
 
@@ -32,29 +38,40 @@ export async function POST(request: Request) {
         customUrl = body.scriptUrl;
       }
     } catch {
-      // Body might be empty, use default URL
+      // Body might be empty
     }
 
-    const result = await syncGoogleSheetsToDatabase(customUrl);
-
-    if (!result.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: result.error || 'Google Sheets senkronizasyonu başarısız oldu.',
-          durationMs: result.durationMs,
-        },
-        { status: 500 }
-      );
+    const currentState = getSyncState();
+    if (currentState.isSyncInProgress) {
+      return NextResponse.json({
+        success: true,
+        status: 'busy',
+        message: 'Senkronizasyon işlemi zaten arka planda devam ediyor.',
+        isSyncInProgress: true,
+        lastSyncStartTime: currentState.lastSyncStartTime,
+      });
     }
 
+    // 10.357 satırlık devasa veriyi arka planda zaman aşımı olmaksızın çalıştır
+    waitUntil(
+      (async () => {
+        try {
+          console.log('[Manual Sync] Arka plan senkronizasyonu başlatıldı...');
+          await syncGoogleSheetsToDatabase(customUrl);
+          console.log('[Manual Sync] Arka plan senkronizasyonu tamamlandı.');
+        } catch (err) {
+          console.error('[Manual Sync] Hata:', err);
+        }
+      })()
+    );
+
+    // İstemciye 50ms içinde anında 200 OK yanıt dön (504 Gateway Timeout'u tamamen önler)
     return NextResponse.json({
       success: true,
-      message: `Google Sheets'ten ${result.totalRows} sevkiyat başarıyla senkronize edildi.`,
-      totalRows: result.totalRows,
-      importedToSupabase: result.importedToSupabase,
-      durationMs: result.durationMs,
-      timestamp: result.timestamp,
+      status: 'started',
+      message: 'Senkronizasyon işlemi arka planda başlatıldı.',
+      isSyncInProgress: true,
+      timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
     return NextResponse.json(
