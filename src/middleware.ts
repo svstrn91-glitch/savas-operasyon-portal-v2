@@ -4,12 +4,13 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Static assets and auth APIs
+  // Static assets, auth APIs, sync, and webhooks
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/favicon.ico') ||
     pathname.startsWith('/api/auth/login') ||
     pathname.startsWith('/api/sync') ||
+    pathname.startsWith('/api/webhook') ||
     pathname === '/login'
   ) {
     return NextResponse.next();
