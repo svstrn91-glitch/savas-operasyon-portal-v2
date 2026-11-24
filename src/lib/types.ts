@@ -65,6 +65,7 @@ export interface FilterState {
   aracTipi: string;
   yukTipi: string;
   searchQuery: string;
+  onlyRisky?: boolean;
 }
 
 export interface DashboardStats {

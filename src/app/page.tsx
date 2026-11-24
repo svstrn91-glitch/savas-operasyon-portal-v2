@@ -202,6 +202,13 @@ export default function DashboardPage() {
         if (!match) return false;
       }
 
+      // Zarar / Düşük Marjlı Riskli İşler Filtresi
+      if (filters.onlyRisky) {
+        const isLoss = (s.kar || 0) < 0;
+        const isLowMargin = (s.satis || 0) > 0 && (s.oran || 0) < 0.03;
+        if (!isLoss && !isLowMargin) return false;
+      }
+
       return true;
     });
   }, [shipments, filters]);
@@ -296,6 +303,26 @@ export default function DashboardPage() {
       .sort((a, b) => b.count - a.count);
   }, [filteredShipments]);
 
+  const topCompaniesByProfit = useMemo(() => {
+    const cMap: Record<string, { name: string; count: number; satis: number; kar: number; oran: number }> = {};
+    for (const s of filteredShipments) {
+      if (s.firma_ismi) {
+        if (!cMap[s.firma_ismi]) {
+          cMap[s.firma_ismi] = { name: s.firma_ismi, count: 0, satis: 0, kar: 0, oran: 0 };
+        }
+        cMap[s.firma_ismi].count++;
+        cMap[s.firma_ismi].satis += s.satis || 0;
+        cMap[s.firma_ismi].kar += s.kar || 0;
+      }
+    }
+    return Object.values(cMap)
+      .map((item) => ({
+        ...item,
+        oran: item.satis > 0 ? item.kar / item.satis : 0,
+      }))
+      .sort((a, b) => b.kar - a.kar);
+  }, [filteredShipments]);
+
   const topRoutes = useMemo(() => {
     const rMap: Record<string, number> = {};
     for (const s of filteredShipments) {
@@ -335,6 +362,7 @@ export default function DashboardPage() {
       aracTipi: 'TÜMÜ',
       yukTipi: 'TÜMÜ',
       searchQuery: '',
+      onlyRisky: false,
     });
     setCurrentPage(1);
   };
