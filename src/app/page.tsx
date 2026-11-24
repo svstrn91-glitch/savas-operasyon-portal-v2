@@ -43,6 +43,25 @@ export default function DashboardPage() {
   // Theme State
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('salke_theme') as 'light' | 'dark' | null;
+      if (savedTheme) {
+        setTheme(savedTheme);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setTheme('dark');
+        document.documentElement.classList.add('dark');
+      }
+    } catch {
+      // LocalStorage unavailable
+    }
+  }, []);
+
   // Supabase State
   const [isSupabaseConnected, setIsSupabaseConnected] = useState(false);
   const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState(false);
@@ -658,6 +677,11 @@ export default function DashboardPage() {
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
+    try {
+      localStorage.setItem('salke_theme', nextTheme);
+    } catch {
+      // LocalStorage unavailable
+    }
     if (nextTheme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
