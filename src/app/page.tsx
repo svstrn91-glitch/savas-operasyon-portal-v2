@@ -8,6 +8,7 @@ import {
   User,
   FilterState,
   DashboardStats,
+  DriverDocument,
 } from '@/lib/types';
 import {
   LayoutDashboard,
@@ -27,10 +28,12 @@ import ChartsSection from '@/components/ChartsSection';
 import ShipmentTable from '@/components/ShipmentTable';
 import ShipmentModal from '@/components/ShipmentModal';
 import ShipmentDetailModal from '@/components/ShipmentDetailModal';
+import DriverDocumentsModal from '@/components/DriverDocumentsModal';
 import SupabaseModal from '@/components/SupabaseModal';
 import SyncWebhookModal from '@/components/SyncWebhookModal';
 import TelegramModal from '@/components/TelegramModal';
 import MonthlyReportModal from '@/components/MonthlyReportModal';
+import { savePlateEntry } from '@/lib/documents';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
@@ -110,6 +113,7 @@ export default function DashboardPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [shipmentToEdit, setShipmentToEdit] = useState<Shipment | null>(null);
   const [selectedShipmentDetail, setSelectedShipmentDetail] = useState<Shipment | null>(null);
+  const [selectedShipmentForDocs, setSelectedShipmentForDocs] = useState<Shipment | null>(null);
 
   // 1. Check Auth Session
   useEffect(() => {
@@ -571,6 +575,41 @@ export default function DashboardPage() {
     }
   };
 
+  const handleSaveDocuments = async (shipmentId: string, documents: DriverDocument[]) => {
+    try {
+      // 1. Optimistic state güncellemesi
+      setShipments((prev) =>
+        prev.map((s) => (s.id === shipmentId ? { ...s, evraklar: documents } : s))
+      );
+
+      // Seçili detay veya modal açık ise onu da güncelle
+      if (selectedShipmentDetail && selectedShipmentDetail.id === shipmentId) {
+        setSelectedShipmentDetail((prev) => prev ? { ...prev, evraklar: documents } : null);
+      }
+      if (selectedShipmentForDocs && selectedShipmentForDocs.id === shipmentId) {
+        setSelectedShipmentForDocs((prev) => prev ? { ...prev, evraklar: documents } : null);
+      }
+
+      // 2. Plaka kayıt hafızasına da kaydet
+      const target = shipments.find((s) => s.id === shipmentId);
+      if (target && target.plaka) {
+        savePlateEntry(target.plaka, documents, {
+          surucu: target.surucu,
+          tel: target.tel,
+        });
+      }
+
+      // 3. API / Supabase kalıcı kaydet
+      await fetch(`/api/shipments/${shipmentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ evraklar: documents }),
+      });
+    } catch (err) {
+      console.error('Evraklar güncellenirken hata oluştu:', err);
+    }
+  };
+
   const handleExportExcel = () => {
     // Generate CSV format
     const headers = [
@@ -932,6 +971,7 @@ export default function DashboardPage() {
                 setShipmentToEdit(s);
                 setIsModalOpen(true);
               }}
+              onManageDocuments={(s) => setSelectedShipmentForDocs(s)}
               onDelete={handleDeleteShipment}
               onViewDetail={(s) => setSelectedShipmentDetail(s)}
               onStatusChange={handleStatusChange}
@@ -972,6 +1012,14 @@ export default function DashboardPage() {
           setShipmentToEdit(s);
           setIsModalOpen(true);
         }}
+        onManageDocuments={(s) => setSelectedShipmentForDocs(s)}
+      />
+
+      <DriverDocumentsModal
+        isOpen={Boolean(selectedShipmentForDocs)}
+        onClose={() => setSelectedShipmentForDocs(null)}
+        shipment={selectedShipmentForDocs}
+        onSaveDocuments={handleSaveDocuments}
       />
 
       <SupabaseModal

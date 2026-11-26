@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Shipment, ShipmentStatus, User, Commissions } from '@/lib/types';
+import { Shipment, ShipmentStatus, User, Commissions, DriverDocument } from '@/lib/types';
 import { calculateProfit, formatCurrency } from '@/lib/utils';
+import { getPlateEntry, savePlateEntry } from '@/lib/documents';
 import {
   X,
   Truck,
@@ -13,6 +14,9 @@ import {
   User as UserIcon,
   Phone,
   FileCheck,
+  FileText,
+  Sparkles,
+  CheckCircle2,
   TrendingUp,
   Layers,
 } from 'lucide-react';
@@ -78,6 +82,14 @@ export default function ShipmentModal({
   const [filteredCompanies, setFilteredCompanies] = useState<string[]>([]);
   const [showCompanySuggestions, setShowCompanySuggestions] = useState(false);
 
+  // Şoför Evrakları (Ehliyet, Ruhsat) & Plaka Otomasyonu
+  const [evraklar, setEvraklar] = useState<DriverDocument[]>([]);
+  const [plateAutoMatched, setPlateAutoMatched] = useState<{
+    count: number;
+    plate: string;
+    hasDriver: boolean;
+  } | null>(null);
+
   // Initialize Form
   useEffect(() => {
     if (shipmentToEdit) {
@@ -98,6 +110,8 @@ export default function ShipmentModal({
       setAracDurumu(shipmentToEdit.arac_durumu || 'FATURA KESİLEBİLİR');
       setAlis(shipmentToEdit.alis || 0);
       setSatis(shipmentToEdit.satis || 0);
+      setEvraklar(shipmentToEdit.evraklar || []);
+      setPlateAutoMatched(null);
       setCommissions(
         shipmentToEdit.komisyonlar || {
           ali: 0,
@@ -128,6 +142,8 @@ export default function ShipmentModal({
       setAracDurumu('FATURA KESİLEBİLİR');
       setAlis(0);
       setSatis(0);
+      setEvraklar([]);
+      setPlateAutoMatched(null);
       setCommissions({
         ali: 0,
         senol: 0,
@@ -141,6 +157,42 @@ export default function ShipmentModal({
     }
     setActiveTab('operasyon');
   }, [shipmentToEdit, currentUser, isOpen]);
+
+  // Plaka girildiğinde hafızadan kayıtlı evrakları ve şoförü otomatik doldur
+  const handlePlakaChange = (value: string) => {
+    const upperVal = value.toUpperCase();
+    setPlaka(upperVal);
+
+    if (upperVal.trim().length >= 3) {
+      const entry = getPlateEntry(upperVal);
+      if (entry) {
+        let hasDocs = false;
+        if (entry.documents && entry.documents.length > 0) {
+          setEvraklar(entry.documents);
+          hasDocs = true;
+        }
+
+        let filledDriver = false;
+        if (!surucu.trim() && entry.driver) {
+          setSurucu(entry.driver);
+          filledDriver = true;
+        }
+        if (!tel.trim() && entry.phone) {
+          setTel(entry.phone);
+        }
+
+        if (hasDocs || filledDriver) {
+          setPlateAutoMatched({
+            count: entry.documents ? entry.documents.length : 0,
+            plate: entry.plate,
+            hasDriver: filledDriver || Boolean(entry.driver),
+          });
+          return;
+        }
+      }
+    }
+    setPlateAutoMatched(null);
+  };
 
   // Company autocomplete filter
   useEffect(() => {
@@ -189,7 +241,17 @@ export default function ShipmentModal({
         kar,
         oran,
         komisyonlar: commissions,
+        evraklar,
       });
+
+      // Plaka hafızasına da güncel evrak ve şoför bilgilerini kaydet
+      if (plaka.trim() && (evraklar.length > 0 || surucu.trim() || tel.trim())) {
+        savePlateEntry(plaka.trim(), evraklar, {
+          surucu: surucu.trim(),
+          tel: tel.trim(),
+        });
+      }
+
       onClose();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Kaydedilirken hata oluştu.';
@@ -461,7 +523,7 @@ export default function ShipmentModal({
                   <input
                     type="text"
                     value={plaka}
-                    onChange={(e) => setPlaka(e.target.value)}
+                    onChange={(e) => handlePlakaChange(e.target.value)}
                     placeholder="Örn: 34 FRS 097"
                     className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white uppercase font-mono font-bold focus:outline-none focus:border-indigo-500"
                   />
@@ -495,6 +557,54 @@ export default function ShipmentModal({
                   />
                 </div>
               </div>
+
+              {/* Plaka Otomatik Evrak & Şoför Bildirimi */}
+              {plateAutoMatched && (
+                <div className="p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10 border border-emerald-500/30 flex items-start justify-between text-xs text-emerald-900 dark:text-emerald-200 animate-fadeIn">
+                  <div className="flex items-start space-x-2.5">
+                    <div className="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="font-bold flex items-center space-x-1.5">
+                        <span>Plaka Hafızası Eşleşti ({plateAutoMatched.plate})</span>
+                        <span className="text-[10px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-full font-bold">
+                          Otomatik
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-emerald-700 dark:text-emerald-300/90 mt-0.5 leading-relaxed">
+                        Bu plakaya daha önce kaydedilmiş <strong>{plateAutoMatched.count} adet şoför evrakı</strong> (Ehliyet/Ruhsat){plateAutoMatched.hasDriver ? ' ve şoför bilgileri' : ''} yeni sevkiyata otomatik olarak aktarıldı.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Ekli Evraklar Önizleme Çubuğu */}
+              {evraklar.length > 0 && (
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200/80 dark:border-slate-800">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center">
+                      <FileCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" /> Sevkiyata Bağlı Evraklar ({evraklar.length})
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-400">
+                      Sevkiyat listesindeki &quot;Evraklar&quot; butonundan görüntülenebilir
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {evraklar.map((doc) => (
+                      <span
+                        key={doc.id}
+                        className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-[#162036] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span className="capitalize font-bold text-indigo-600 dark:text-indigo-400">{doc.type}:</span>
+                        <span className="truncate max-w-[150px]">{doc.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Tedarikçi / Alt Taşeron */}

@@ -12,11 +12,13 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  FileCheck,
   User as UserIcon,
   Copy,
   Check,
   MessageSquare,
 } from 'lucide-react';
+import { getDocumentsForPlate } from '@/lib/documents';
 
 interface ShipmentTableProps {
   shipments: Shipment[];
@@ -24,6 +26,7 @@ interface ShipmentTableProps {
   onEdit: (shipment: Shipment) => void;
   onDelete: (shipment: Shipment) => void;
   onViewDetail: (shipment: Shipment) => void;
+  onManageDocuments?: (shipment: Shipment) => void;
   onStatusChange: (shipmentId: string, newStatus: ShipmentStatus) => void;
   currentPage: number;
   pageSize: number;
@@ -38,6 +41,7 @@ export default function ShipmentTable({
   onEdit,
   onDelete,
   onViewDetail,
+  onManageDocuments,
   onStatusChange,
   currentPage,
   pageSize,
@@ -129,6 +133,8 @@ export default function ShipmentTable({
                 const badge = getStatusBadge(s.arac_durumu);
                 const isOwner = currentUser?.username.toUpperCase() === s.personel.toUpperCase();
                 const canModify = isAdmin || isOwner;
+                const plateDocs = getDocumentsForPlate(s.plaka);
+                const docCount = (s.evraklar?.length || 0) > 0 ? (s.evraklar?.length || 0) : plateDocs.length;
 
                 return (
                   <tr
@@ -343,6 +349,32 @@ export default function ShipmentTable({
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                         )}
+
+                        {/* Evraklar (Ehliyet & Ruhsat) */}
+                        <button
+                          onClick={() => onManageDocuments && onManageDocuments(s)}
+                          title={
+                            docCount > 0
+                              ? `Şoför Evrakları (${docCount} Adet Kayıtlı Evrak)`
+                              : 'Şoför Evrakları (Ehliyet, Ruhsat Ekle)'
+                          }
+                          className={`p-1.5 rounded-xl transition-all cursor-pointer relative ${
+                            docCount > 0
+                              ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20'
+                              : 'text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10'
+                          }`}
+                        >
+                          {docCount > 0 ? (
+                            <FileCheck className="w-3.5 h-3.5" />
+                          ) : (
+                            <FileText className="w-3.5 h-3.5" />
+                          )}
+                          {docCount > 0 && (
+                            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-1 ring-white dark:ring-[#0f172a]">
+                              {docCount}
+                            </span>
+                          )}
+                        </button>
 
                         {/* Sil */}
                         {canModify && (

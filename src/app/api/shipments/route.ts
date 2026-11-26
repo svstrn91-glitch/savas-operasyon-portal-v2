@@ -258,6 +258,7 @@ export async function POST(request: Request) {
       alis = 0,
       satis = 0,
       arac_durumu = 'FATURA KESİLEBİLİR',
+      evraklar = [],
       komisyonlar = {
         ali: 0,
         senol: 0,
@@ -303,6 +304,7 @@ export async function POST(request: Request) {
       oran,
       arac_durumu,
       komisyonlar,
+      evraklar,
       created_at: new Date().toISOString(),
     };
 

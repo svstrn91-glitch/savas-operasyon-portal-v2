@@ -16,6 +16,18 @@ export interface Commissions {
   murat: number;
 }
 
+export interface DriverDocument {
+  id: string;
+  type: 'ehliyet' | 'ruhsat' | 'src' | 'psikoteknik' | 'diger';
+  name: string; // e.g. "Ehliyet Ön Yüz", "Çekici Ruhsatı"
+  file_url: string; // Base64 Data URL veya link
+  file_type?: string; // 'image/jpeg', 'image/png', 'application/pdf', etc.
+  file_size?: number; // bytes
+  uploaded_at: string;
+  uploaded_by?: string;
+  plaka?: string;
+}
+
 export interface Shipment {
   id: string;
   ay: number;
@@ -39,6 +51,7 @@ export interface Shipment {
   oran: number;
   arac_durumu: ShipmentStatus;
   komisyonlar: Commissions;
+  evraklar?: DriverDocument[];
   created_at?: string;
   updated_at?: string;
 }

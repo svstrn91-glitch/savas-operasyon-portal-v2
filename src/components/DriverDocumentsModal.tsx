@@ -1,0 +1,572 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { Shipment, DriverDocument } from '@/lib/types';
+import {
+  getDocumentsForPlate,
+  savePlateEntry,
+  addDocumentToPlate,
+  removeDocumentFromPlate,
+} from '@/lib/documents';
+import {
+  X,
+  FileText,
+  Upload,
+  Eye,
+  Download,
+  Trash2,
+  Share2,
+  FileCheck,
+  Sparkles,
+  Phone,
+  Truck,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  File,
+  Image as ImageIcon,
+} from 'lucide-react';
+
+interface DriverDocumentsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  shipment: Shipment | null;
+  onSaveDocuments: (shipmentId: string, documents: DriverDocument[]) => void;
+}
+
+export default function DriverDocumentsModal({
+  isOpen,
+  onClose,
+  shipment,
+  onSaveDocuments,
+}: DriverDocumentsModalProps) {
+  const [documents, setDocuments] = useState<DriverDocument[]>([]);
+  const [docType, setDocType] = useState<DriverDocument['type']>('ehliyet');
+  const [docName, setDocName] = useState('Sürücü Ehliyeti');
+  const [selectedFile, setSelectedFile] = useState<{
+    dataUrl: string;
+    fileType: string;
+    fileSize: number;
+    fileName: string;
+  } | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<DriverDocument | null>(null);
+  const [successToast, setSuccessToast] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Modal açıldığında evrakları yükle (Sevkiyattaki evraklar + Plaka hafızasındaki evraklar)
+  useEffect(() => {
+    if (!isOpen || !shipment) return;
+
+    const plateDocs = getDocumentsForPlate(shipment.plaka);
+    const shipmentDocs = shipment.evraklar || [];
+
+    // Birleştir ve tekil id'lere göre harmanla
+    const combinedMap = new Map<string, DriverDocument>();
+    for (const d of shipmentDocs) combinedMap.set(d.id, d);
+    for (const d of plateDocs) combinedMap.set(d.id, d);
+
+    const merged = Array.from(combinedMap.values());
+    setDocuments(merged);
+
+    // Tip değiştikçe varsayılan ismi güncelle
+    updateDefaultDocName(docType);
+  }, [isOpen, shipment]);
+
+  if (!isOpen || !shipment) return null;
+
+  const updateDefaultDocName = (type: DriverDocument['type']) => {
+    switch (type) {
+      case 'ehliyet':
+        setDocName('Sürücü Ehliyeti');
+        break;
+      case 'ruhsat':
+        setDocName('Araç Ruhsatı (Çekici / Dorse)');
+        break;
+      case 'src':
+        setDocName('SRC Belgesi (SRC 3/4)');
+        break;
+      case 'psikoteknik':
+        setDocName('Psikoteknik Değerlendirme Raporu');
+        break;
+      case 'diger':
+        setDocName('K1 Yetki / Taşıma Belgesi');
+        break;
+    }
+  };
+
+  const handleTypeChange = (newType: DriverDocument['type']) => {
+    setDocType(newType);
+    updateDefaultDocName(newType);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert('Dosya boyutu en fazla 10MB olabilir.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setSelectedFile({
+        dataUrl: reader.result as string,
+        fileType: file.type,
+        fileSize: file.size,
+        fileName: file.name,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddDocument = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFile) {
+      alert('Lütfen bir evrak dosyası (resim veya PDF) seçin.');
+      return;
+    }
+
+    setIsUploading(true);
+
+    const newDoc: DriverDocument = {
+      id: `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      type: docType,
+      name: docName.trim() || 'Şoför Evrakı',
+      file_url: selectedFile.dataUrl,
+      file_type: selectedFile.fileType,
+      file_size: selectedFile.fileSize,
+      uploaded_at: new Date().toISOString(),
+      plaka: shipment.plaka,
+    };
+
+    // 1. Plaka hafızasına kaydet (Gelecek tüm sevkiyatlar için kalıcı)
+    const updatedDocs = addDocumentToPlate(shipment.plaka, newDoc, {
+      surucu: shipment.surucu,
+      tel: shipment.tel,
+    });
+
+    setDocuments(updatedDocs);
+
+    // 2. Aktif sevkiyata bağla
+    onSaveDocuments(shipment.id, updatedDocs);
+
+    // Formu temizle
+    setSelectedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+    setIsUploading(false);
+
+    setSuccessToast(
+      `✅ "${newDoc.name}" başarıyla yüklendi ve ${shipment.plaka} plakasına kalıcı olarak bağlandı!`
+    );
+    setTimeout(() => setSuccessToast(null), 4000);
+  };
+
+  const handleDeleteDocument = (docId: string, docName: string) => {
+    if (!confirm(`"${docName}" belgesini silmek istediğinize emin misiniz?`)) return;
+
+    const updated = removeDocumentFromPlate(shipment.plaka, docId);
+    setDocuments(updated);
+    onSaveDocuments(shipment.id, updated);
+  };
+
+  const formatFileSize = (bytes?: number) => {
+    if (!bytes) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const getTypeBadge = (type: DriverDocument['type']) => {
+    switch (type) {
+      case 'ehliyet':
+        return {
+          label: 'Ehliyet',
+          bg: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20',
+        };
+      case 'ruhsat':
+        return {
+          label: 'Ruhsat',
+          bg: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+        };
+      case 'src':
+        return {
+          label: 'SRC Belgesi',
+          bg: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
+        };
+      case 'psikoteknik':
+        return {
+          label: 'Psikoteknik',
+          bg: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
+        };
+      default:
+        return {
+          label: 'Diğer',
+          bg: 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/20',
+        };
+    }
+  };
+
+  const handleShareWhatsApp = (doc: DriverDocument) => {
+    const text = `🚛 *Salke Lojistik - Şoför Evrakı*\nPlaka: *${shipment.plaka}*\nSürücü: ${shipment.surucu || '-'}\nEvrak: *${doc.name}* (${doc.type.toUpperCase()})\nYükleme Tarihi: ${new Date(doc.uploaded_at).toLocaleDateString('tr-TR')}`;
+    const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        {/* Modal Üst Başlık */}
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#162036]/40">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+              <FileCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center space-x-2">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Şoför Evrakları & Ruhsat Yönetimi
+                </h3>
+                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border border-indigo-500/20">
+                  {shipment.plaka}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center space-x-2">
+                <span>Sürücü: <strong>{shipment.surucu || 'Bilinmiyor'}</strong></span>
+                {shipment.tel && (
+                  <span className="flex items-center">
+                    <Phone className="w-3 h-3 mr-1 text-slate-400" /> {shipment.tel}
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Modal Gövde */}
+        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto">
+          {/* Akıllı Plaka Hafızası Bilgi Bandı */}
+          <div className="p-3.5 rounded-xl bg-gradient-to-r from-indigo-500/10 via-sky-500/5 to-emerald-500/10 border border-indigo-500/20 flex items-start space-x-3 text-xs">
+            <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-bold text-indigo-950 dark:text-indigo-200">
+                Otomatik Plaka Arşivi Devrede
+              </p>
+              <p className="text-slate-600 dark:text-slate-400 mt-0.5 text-[11px] leading-relaxed">
+                Bu araca ({shipment.plaka}) yüklediğiniz ehliyet ve ruhsat belgeleri sisteme kalıcı olarak işlenir. Yeni bir sevkiyat açarken bu plaka yazıldığında evraklar ve şoför bilgisi <strong>otomatik olarak yeni kayda aktarılır</strong>.
+              </p>
+            </div>
+          </div>
+
+          {/* Başarı Bildirimi */}
+          {successToast && (
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center space-x-2 animate-fadeIn">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>{successToast}</span>
+            </div>
+          )}
+
+          {/* Yeni Evrak Yükleme Formu */}
+          <form
+            onSubmit={handleAddDocument}
+            className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#162036]/50 space-y-3.5"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center">
+                <Upload className="w-3.5 h-3.5 mr-1.5 text-indigo-500" />
+                Yeni Evrak Ekle
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">
+                JPG, PNG, PDF (Maks. 10MB)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Evrak Türü */}
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Evrak Türü
+                </label>
+                <select
+                  value={docType}
+                  onChange={(e) => handleTypeChange(e.target.value as DriverDocument['type'])}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-indigo-500"
+                >
+                  <option value="ehliyet">🪪 Sürücü Ehliyeti</option>
+                  <option value="ruhsat">📑 Araç Ruhsatı</option>
+                  <option value="src">📋 SRC Belgesi</option>
+                  <option value="psikoteknik">🩺 Psikoteknik Raporu</option>
+                  <option value="diger">📎 Diğer Evrak (K1 vb.)</option>
+                </select>
+              </div>
+
+              {/* Evrak Başlığı */}
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Evrak Adı / Açıklama
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={docName}
+                  onChange={(e) => setDocName(e.target.value)}
+                  placeholder="Örn: Sürücü Ehliyeti Ön Yüz"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              {/* Dosya Seçici */}
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                  Belge Dosyası (Foto / PDF)
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  required
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={handleFileChange}
+                  className="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-slate-700 dark:text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-600 hover:file:bg-indigo-500/20 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            {/* Seçilen dosya önizleme alanı */}
+            {selectedFile && (
+              <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs">
+                <div className="flex items-center space-x-2 min-w-0">
+                  {selectedFile.fileType.startsWith('image/') ? (
+                    <img
+                      src={selectedFile.dataUrl}
+                      alt="Önizleme"
+                      className="w-8 h-8 rounded-lg object-cover border border-indigo-300 dark:border-indigo-700"
+                    />
+                  ) : (
+                    <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                  )}
+                  <div className="truncate">
+                    <p className="font-semibold text-indigo-950 dark:text-indigo-200 truncate">
+                      {selectedFile.fileName}
+                    </p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      {formatFileSize(selectedFile.fileSize)}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isUploading}
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer"
+                >
+                  {isUploading ? 'Yükleniyor...' : 'Evrakı Kaydet'}
+                </button>
+              </div>
+            )}
+          </form>
+
+          {/* Kayıtlı Evraklar Listesi */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center">
+                <FileCheck className="w-3.5 h-3.5 mr-1.5 text-emerald-500" />
+                Kayıtlı Evraklar ({documents.length})
+              </h4>
+              <span className="text-[11px] text-slate-400">
+                Plaka: <strong className="text-slate-700 dark:text-slate-200">{shipment.plaka}</strong>
+              </span>
+            </div>
+
+            {documents.length === 0 ? (
+              <div className="p-8 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#090d16]/40 space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 mx-auto flex items-center justify-center">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Henüz bu araca ait evrak yüklenmemiş
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                  Yukarıdaki formu kullanarak şoförden gelen ehliyet veya ruhsat görselini yükleyebilirsiniz.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {documents.map((doc) => {
+                  const badge = getTypeBadge(doc.type);
+                  const isImage = doc.file_type?.startsWith('image/') || doc.file_url.startsWith('data:image/');
+
+                  return (
+                    <div
+                      key={doc.id}
+                      className="p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#162036] shadow-xs flex flex-col justify-between space-y-3 hover:border-indigo-500/40 transition-colors"
+                    >
+                      <div className="flex items-start space-x-3">
+                        {/* Küçük Önizleme Thumbnail */}
+                        <div
+                          onClick={() => setPreviewDoc(doc)}
+                          className="w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 cursor-pointer group relative"
+                          title="Büyütmek için tıklayın"
+                        >
+                          {isImage ? (
+                            <img
+                              src={doc.file_url}
+                              alt={doc.name}
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform"
+                            />
+                          ) : (
+                            <File className="w-6 h-6 text-indigo-500" />
+                          )}
+                          <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                            <Eye className="w-4 h-4" />
+                          </div>
+                        </div>
+
+                        {/* Evrak Bilgileri */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-1.5 mb-1">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${badge.bg}`}
+                            >
+                              {badge.label}
+                            </span>
+                            <span className="text-[10px] text-slate-400 font-mono">
+                              {formatFileSize(doc.file_size)}
+                            </span>
+                          </div>
+                          <h5
+                            className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400"
+                            onClick={() => setPreviewDoc(doc)}
+                            title={doc.name}
+                          >
+                            {doc.name}
+                          </h5>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            {new Date(doc.uploaded_at).toLocaleDateString('tr-TR', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Alt Aksiyon Butonları */}
+                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDoc(doc)}
+                          className="inline-flex items-center space-x-1 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Görüntüle</span>
+                        </button>
+
+                        <div className="flex items-center space-x-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleShareWhatsApp(doc)}
+                            title="WhatsApp İle İlet"
+                            className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          <a
+                            href={doc.file_url}
+                            download={`${shipment.plaka}_${doc.name.replace(/\s+/g, '_')}`}
+                            title="İndir"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteDocument(doc.id, doc.name)}
+                            title="Sil"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Modal Alt Kısım */}
+        <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#162036]/40">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center">
+            <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" />
+            Evraklar güvenli yerel depolamada saklanır.
+          </p>
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors cursor-pointer"
+          >
+            Kapat
+          </button>
+        </div>
+      </div>
+
+      {/* Tam Boy Görsel / Belge İnceleme Lightbox Modalı */}
+      {previewDoc && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+            <div className="w-full flex items-center justify-between text-white pb-3 px-2">
+              <div>
+                <h4 className="text-sm font-bold">{previewDoc.name}</h4>
+                <p className="text-xs text-slate-300">{shipment.plaka} - {previewDoc.type.toUpperCase()}</p>
+              </div>
+              <div className="flex items-center space-x-2">
+                <a
+                  href={previewDoc.file_url}
+                  download={`${shipment.plaka}_${previewDoc.name}`}
+                  className="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold flex items-center space-x-1"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>İndir</span>
+                </a>
+                <button
+                  onClick={() => setPreviewDoc(null)}
+                  className="p-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-slate-900 rounded-2xl overflow-hidden border border-white/10 max-h-[80vh] flex items-center justify-center">
+              {previewDoc.file_type?.startsWith('image/') || previewDoc.file_url.startsWith('data:image/') ? (
+                <img
+                  src={previewDoc.file_url}
+                  alt={previewDoc.name}
+                  className="max-h-[80vh] max-w-full object-contain"
+                />
+              ) : (
+                <iframe
+                  src={previewDoc.file_url}
+                  title={previewDoc.name}
+                  className="w-[80vw] max-w-3xl h-[75vh]"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
