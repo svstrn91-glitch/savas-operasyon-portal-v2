@@ -46,7 +46,7 @@ export default function ChartsSection({
 }: ChartsSectionProps) {
   const isDark = theme === 'dark';
   const textColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.8)';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.05)';
 
   // 1. Aylık Trend Verisi (Ciro vs Kâr)
   const monthlyChartData = {
@@ -55,15 +55,15 @@ export default function ChartsSection({
       {
         label: 'Ciro (Satış TL)',
         data: monthlyData.map((d) => d.satis),
-        backgroundColor: 'rgba(59, 130, 246, 0.85)',
-        borderRadius: 6,
+        backgroundColor: isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)',
+        borderRadius: 8,
         yAxisID: 'y',
       },
       {
         label: 'Net Kâr (TL)',
         data: monthlyData.map((d) => d.kar),
-        backgroundColor: 'rgba(16, 185, 129, 0.85)',
-        borderRadius: 6,
+        backgroundColor: isDark ? 'rgba(16, 185, 129, 0.85)' : 'rgba(5, 150, 105, 0.85)',
+        borderRadius: 8,
         yAxisID: 'y',
       },
     ],
@@ -75,9 +75,22 @@ export default function ChartsSection({
     plugins: {
       legend: {
         position: 'top' as const,
-        labels: { color: textColor, font: { size: 11 } },
+        labels: {
+          color: textColor,
+          font: { size: 11, family: 'var(--font-sans), Inter, sans-serif' },
+          usePointStyle: true,
+          pointStyle: 'circle',
+          boxWidth: 8,
+        },
       },
       tooltip: {
+        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        titleColor: '#ffffff',
+        bodyColor: '#f8fafc',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 10,
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           label: (context: any) => {
@@ -89,7 +102,7 @@ export default function ChartsSection({
     },
     scales: {
       x: {
-        grid: { color: gridColor },
+        grid: { display: false },
         ticks: { color: textColor, font: { size: 11 } },
       },
       y: {
@@ -113,16 +126,16 @@ export default function ChartsSection({
         label: 'Sevkiyat Adedi',
         data: personnelTop8.map((p) => p.count),
         backgroundColor: [
-          '#2563EB',
-          '#059669',
-          '#D97706',
-          '#DC2626',
-          '#0891B2',
-          '#4F46E5',
-          '#7C3AED',
-          '#16A34A',
+          '#6366F1',
+          '#10B981',
+          '#F59E0B',
+          '#EF4444',
+          '#06B6D4',
+          '#8B5CF6',
+          '#EC4899',
+          '#14B8A6',
         ],
-        borderRadius: 6,
+        borderRadius: 8,
       },
     ],
   };
@@ -133,6 +146,13 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
+        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        titleColor: '#ffffff',
+        bodyColor: '#f8fafc',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 10,
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           title: (items: any) => {
@@ -177,7 +197,7 @@ export default function ChartsSection({
           '#0284C7',
           '#38BDF8',
         ],
-        borderRadius: 6,
+        borderRadius: 8,
       },
     ],
   };
@@ -194,6 +214,13 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
+        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        titleColor: '#ffffff',
+        bodyColor: '#f8fafc',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 10,
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           title: (items: any) => {
@@ -249,8 +276,8 @@ export default function ChartsSection({
       {
         label: 'Sevkiyat Sayısı',
         data: topCompanies.slice(0, 7).map((c) => c.count),
-        backgroundColor: 'rgba(99, 102, 241, 0.85)',
-        borderRadius: 6,
+        backgroundColor: isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)',
+        borderRadius: 8,
       },
     ],
   };
@@ -262,6 +289,13 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
+        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        titleColor: '#ffffff',
+        bodyColor: '#f8fafc',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 10,
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           title: (items: any) => {
@@ -287,6 +321,7 @@ export default function ChartsSection({
 
   // 3b. En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (Net Kâr TL - Yatay Çubuk)
   const topProfitCompanies = (topCompaniesByProfit || []).slice(0, 7);
+
   const topCompaniesProfitChartData = {
     labels: topProfitCompanies.map((c) =>
       c.name.length > 20 ? c.name.slice(0, 18) + '...' : c.name
@@ -295,8 +330,8 @@ export default function ChartsSection({
       {
         label: 'Net Kâr (TL)',
         data: topProfitCompanies.map((c) => c.kar),
-        backgroundColor: 'rgba(16, 185, 129, 0.85)',
-        borderRadius: 6,
+        backgroundColor: isDark ? 'rgba(16, 185, 129, 0.85)' : 'rgba(5, 150, 105, 0.85)',
+        borderRadius: 8,
       },
     ],
   };
@@ -308,6 +343,13 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
+        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        titleColor: '#ffffff',
+        bodyColor: '#f8fafc',
+        borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+        borderWidth: 1,
+        padding: 10,
+        cornerRadius: 10,
         callbacks: {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           title: (items: any) => {
@@ -360,7 +402,7 @@ export default function ChartsSection({
     datasets: [
       {
         data: topRoutes.slice(0, 5).map((r) => r.count),
-        backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'],
+        backgroundColor: ['#6366F1', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4'],
         borderWidth: 2,
         borderColor: isDark ? '#0F172A' : '#FFFFFF',
       },
@@ -373,7 +415,13 @@ export default function ChartsSection({
     plugins: {
       legend: {
         position: 'right' as const,
-        labels: { color: textColor, font: { size: 10 }, boxWidth: 12 },
+        labels: {
+          color: textColor,
+          font: { size: 11, family: 'var(--font-sans), Inter, sans-serif' },
+          boxWidth: 10,
+          usePointStyle: true,
+          pointStyle: 'circle',
+        },
       },
     },
   };
@@ -381,13 +429,14 @@ export default function ChartsSection({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* 1. Aylık Ciro ve Kâr Grafiği (Geniş) */}
-      <div className="lg:col-span-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="lg:col-span-12 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 mr-2" />
               2026 Aylık Ciro ve Kârlılık Trendi
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Ocak - Kasım dönemi satış cirosu ve net kâr karşılaştırması
             </p>
           </div>
@@ -398,13 +447,14 @@ export default function ChartsSection({
       </div>
 
       {/* 2. Operatör Sevkiyat Dağılımı (Adet) */}
-      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+              <span className="w-2 h-2 rounded-full bg-indigo-400 mr-2" />
               Operatör Sevkiyat Dağılımı (Adet)
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Personel bazında tamamlanan toplam iş ve sevkiyat hacmi
             </p>
           </div>
@@ -415,13 +465,14 @@ export default function ChartsSection({
       </div>
 
       {/* 2b. Operatör Kârlılık Dağılımı (Net Kâr TL) */}
-      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 mr-2" />
               Operatör Kârlılık Dağılımı (Net Kâr TL)
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Personel bazında şirkete kazandırılan net kâr tutarı
             </p>
           </div>
@@ -432,13 +483,14 @@ export default function ChartsSection({
       </div>
 
       {/* 3. En Çok Sevkiyat Yapılan Müşteriler (Adet) */}
-      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 mr-2" />
               En Çok Sevkiyat Yapılan İlk 7 Müşteri (Adet)
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Operasyon yoğunluğu ve sefer sayısına göre lider firmalar
             </p>
           </div>
@@ -449,13 +501,14 @@ export default function ChartsSection({
       </div>
 
       {/* 3b. En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (Net Kâr TL) */}
-      <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 mr-2" />
               En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (TL)
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Şirkete en yüksek toplam kârı kazandıran değerli müşteriler
             </p>
           </div>
@@ -466,13 +519,14 @@ export default function ChartsSection({
       </div>
 
       {/* 4. En Yoğun Güzergahlar */}
-      <div className="lg:col-span-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
+      <div className="lg:col-span-12 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
-            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
+              <span className="w-2 h-2 rounded-full bg-cyan-500 mr-2" />
               En Yoğun Sevkiyat Güzergahları
             </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Alınan İl ➔ Teslim İl rota dağılımı
             </p>
           </div>

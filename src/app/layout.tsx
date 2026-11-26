@@ -1,5 +1,12 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import './globals.css';
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-sans',
+});
 
 export const metadata: Metadata = {
   title: 'Salke Lojistik - Operasyon & Sevkiyat Yönetim Portalı',
@@ -32,7 +39,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-500 selection:text-white">
+      <body className={`${inter.variable} font-sans min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-indigo-600 selection:text-white transition-colors duration-200`}>
         {children}
       </body>
     </html>

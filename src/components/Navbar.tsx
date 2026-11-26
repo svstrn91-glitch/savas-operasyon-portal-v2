@@ -60,44 +60,46 @@ export default function Navbar({
   totalFilteredCount,
 }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Sol Kısım: Logo & Başlık & Sekmeler */}
           <div className="flex items-center space-x-4 lg:space-x-6">
             <div
-              className="flex items-center space-x-3 cursor-pointer"
+              className="flex items-center space-x-3 cursor-pointer group"
               onClick={() => onTabChange('dashboard')}
               title="Dashboard'a git"
             >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-                <Truck className="w-5 h-5" />
+              <div className="relative">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 border border-white/20 group-hover:scale-105 transition-transform">
+                  <Truck className="w-5 h-5" />
+                </div>
               </div>
               <div>
-                <div className="flex items-center space-x-2">
-                  <span className="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                <div className="flex items-center space-x-1.5">
+                  <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-indigo-500 dark:from-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">
                     SALKE
                   </span>
-                  <span className="text-lg font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
                     LOJİSTİK
                   </span>
-                  <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300">
+                  <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
                     2026 Operasyon
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 hidden xl:block">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block font-medium">
                   Sevkiyat, Kârlılık ve Filo Takip Portalı
                 </p>
               </div>
             </div>
 
             {/* Masaüstü Sekme Değiştirici */}
-            <div className="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200 dark:border-slate-700/80">
+            <div className="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-[#0f172a] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
               <button
                 onClick={() => onTabChange('dashboard')}
-                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'dashboard'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-white/5'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -107,19 +109,19 @@ export default function Navbar({
 
               <button
                 onClick={() => onTabChange('shipments')}
-                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'shipments'
-                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-white/5'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 <ClipboardList className="w-4 h-4" />
                 <span>Sevkiyat Listesi</span>
                 <span
-                  className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
                     activeTab === 'shipments'
-                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-                      : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300'
+                      ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/50'
+                      : 'bg-slate-200/70 text-slate-700 dark:bg-slate-800 dark:text-slate-400'
                   }`}
                 >
                   {totalFilteredCount}
@@ -129,14 +131,14 @@ export default function Navbar({
           </div>
 
           {/* Sağ Kısım: Aksiyon Butonları & Kullanıcı Profili */}
-          <div className="flex items-center space-x-2 sm:space-x-3">
+          <div className="flex items-center space-x-1.5 sm:space-x-2">
             {/* Supabase Durum Butonu */}
             <button
               onClick={onOpenSupabaseModal}
               title={isSupabaseConnected ? 'Supabase Bağlı (Canlı DB)' : 'Supabase Bağlantısı Yapılandır'}
-              className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0f172a] hover:bg-slate-100 dark:hover:bg-[#162036] text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             >
-              <Database className="w-3.5 h-3.5 text-blue-500" />
+              <Database className="w-3.5 h-3.5 text-indigo-500" />
               <span className="hidden md:inline">Supabase</span>
               <span
                 className={`w-2 h-2 rounded-full ${
@@ -155,7 +157,7 @@ export default function Navbar({
                     ? `Son Sheets Eşitleme: ${lastSyncTime}\nGoogle Sheets (2026 Salke Main List) ile Canlı Eşitle`
                     : 'Google Sheets (2026 Salke Main List) ile Canlı Eşitle'
                 }
-                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/80 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 transition-colors disabled:opacity-60 shadow-sm"
+                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isSyncing ? 'animate-spin' : ''}`} />
                 <span className="hidden md:inline font-semibold">
@@ -168,7 +170,7 @@ export default function Navbar({
                 <button
                   onClick={onOpenWebhookModal}
                   title="Google Sheets Canlı Otomasyon (Webhook) Kurulumunu Aç"
-                  className="p-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg transition-colors border border-emerald-200/80 dark:border-emerald-800/40"
+                  className="p-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-200 hover:bg-emerald-500/10 rounded-xl transition-colors border border-emerald-500/20 cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5" />
                 </button>
@@ -180,7 +182,7 @@ export default function Navbar({
               <button
                 onClick={onOpenTelegramModal}
                 title="Telegram Günlük Yönetici Özeti Botu (@salke_operasyon_bot)"
-                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-sky-200 dark:border-sky-800/60 bg-sky-50/80 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/50 text-sky-700 dark:text-sky-300 transition-colors shadow-sm"
+                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-sky-500/20 bg-sky-500/10 hover:bg-sky-500/15 text-sky-700 dark:text-sky-400 transition-colors shadow-xs cursor-pointer"
               >
                 <Bot className="w-3.5 h-3.5 text-sky-500" />
                 <span className="hidden md:inline">Telegram Bot</span>
@@ -193,7 +195,7 @@ export default function Navbar({
               <button
                 onClick={onOpenReportModal}
                 title="Seçilen dönemin Kurumsal Faaliyet Raporunu (A4 PDF) görüntüle ve yazdır"
-                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/80 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 transition-colors shadow-sm"
+                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-indigo-500/20 bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 transition-colors shadow-xs cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span className="hidden md:inline">Faaliyet Raporu</span>
@@ -204,37 +206,38 @@ export default function Navbar({
             <button
               onClick={onExportExcel}
               title={`${totalFilteredCount} sevkiyatı Excel olarak indir`}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors shadow-sm"
+              className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0f172a] hover:bg-slate-50 dark:hover:bg-[#162036] text-slate-700 dark:text-slate-300 transition-colors shadow-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden md:inline">Excel İndir</span>
+              <span className="hidden md:inline">Excel</span>
             </button>
 
             {/* Yeni Sevkiyat Ekle Butonu */}
             <button
               onClick={onOpenNewShipment}
-              className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-sm shadow-blue-600/30 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:from-indigo-700 active:to-indigo-600 text-white shadow-sm shadow-indigo-600/30 transition-all cursor-pointer"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>Yeni Sevkiyat</span>
+              <span className="hidden sm:inline">Yeni Sevkiyat</span>
+              <span className="sm:hidden">Ekle</span>
             </button>
 
             {/* Tema Butonu */}
             <button
               onClick={onToggleTheme}
-              className="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
               title="Tema Değiştir"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
             </button>
 
             {/* Kullanıcı Profili ve Çıkış */}
             {user ? (
-              <div className="flex items-center pl-2 border-l border-slate-200 dark:border-slate-800 space-x-2">
+              <div className="flex items-center pl-2 border-l border-slate-200/80 dark:border-slate-800 space-x-2">
                 <div className="flex items-center space-x-2">
                   <div
-                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold uppercase shadow-sm"
-                    style={{ backgroundColor: user.avatar_color || '#3B82F6' }}
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold uppercase shadow-xs ring-2 ring-indigo-500/20"
+                    style={{ backgroundColor: user.avatar_color || '#4F46E5' }}
                     title={user.full_name}
                   >
                     {user.username.slice(0, 2)}
@@ -245,7 +248,7 @@ export default function Navbar({
                     </p>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center space-x-1">
                       {user.role === 'admin' ? (
-                        <span className="text-blue-600 dark:text-blue-400 flex items-center font-medium">
+                        <span className="text-indigo-600 dark:text-indigo-400 flex items-center font-medium">
                           <ShieldCheck className="w-2.5 h-2.5 mr-0.5 inline" /> Yönetici
                         </span>
                       ) : (
@@ -260,7 +263,7 @@ export default function Navbar({
                 <button
                   onClick={onLogout}
                   title="Çıkış Yap"
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -271,12 +274,12 @@ export default function Navbar({
 
         {/* Mobil Sekme Değiştirici */}
         <div className="md:hidden flex items-center justify-center pb-2.5 pt-0.5">
-          <div className="flex w-full items-center space-x-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <div className="flex w-full items-center space-x-1 bg-slate-100 dark:bg-[#0f172a] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
             <button
               onClick={() => onTabChange('dashboard')}
-              className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'dashboard'
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -285,15 +288,15 @@ export default function Navbar({
             </button>
             <button
               onClick={() => onTabChange('shipments')}
-              className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'shipments'
-                  ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
               <ClipboardList className="w-3.5 h-3.5" />
               <span>Sevkiyat Listesi</span>
-              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              <span className="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                 {totalFilteredCount}
               </span>
             </button>

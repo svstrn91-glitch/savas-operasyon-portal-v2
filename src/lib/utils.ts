@@ -66,49 +66,49 @@ export function getStatusBadge(status: ShipmentStatus | string): {
   switch (status) {
     case 'FATURA KESİLEBİLİR':
       return {
-        bg: 'bg-emerald-50 dark:bg-emerald-950/40',
-        text: 'text-emerald-700 dark:text-emerald-300',
-        border: 'border-emerald-200 dark:border-emerald-800',
+        bg: 'bg-emerald-500/10',
+        text: 'text-emerald-700 dark:text-emerald-400',
+        border: 'border-emerald-500/25',
         dot: 'bg-emerald-500',
         label: 'Fatura Kesilebilir',
       };
     case 'TESLİM EDİLDİ':
       return {
-        bg: 'bg-blue-50 dark:bg-blue-950/40',
-        text: 'text-blue-700 dark:text-blue-300',
-        border: 'border-blue-200 dark:border-blue-800',
-        dot: 'bg-blue-500',
+        bg: 'bg-indigo-500/10',
+        text: 'text-indigo-700 dark:text-indigo-400',
+        border: 'border-indigo-500/25',
+        dot: 'bg-indigo-500',
         label: 'Teslim Edildi',
       };
     case 'YOLDA':
       return {
-        bg: 'bg-amber-50 dark:bg-amber-950/40',
-        text: 'text-amber-700 dark:text-amber-300',
-        border: 'border-amber-200 dark:border-amber-800',
-        dot: 'bg-amber-500 animate-pulse',
+        bg: 'bg-sky-500/10',
+        text: 'text-sky-700 dark:text-sky-400',
+        border: 'border-sky-500/25',
+        dot: 'bg-sky-500 animate-pulse',
         label: 'Yolda',
       };
     case 'YÜKLEME YERİNDE':
       return {
-        bg: 'bg-purple-50 dark:bg-purple-950/40',
-        text: 'text-purple-700 dark:text-purple-300',
-        border: 'border-purple-200 dark:border-purple-800',
-        dot: 'bg-purple-500',
+        bg: 'bg-amber-500/10',
+        text: 'text-amber-700 dark:text-amber-400',
+        border: 'border-amber-500/25',
+        dot: 'bg-amber-500',
         label: 'Yükleme Yerinde',
       };
     case 'BEKLESİN FATURASI':
       return {
-        bg: 'bg-rose-50 dark:bg-rose-950/40',
-        text: 'text-rose-700 dark:text-rose-300',
-        border: 'border-rose-200 dark:border-rose-800',
+        bg: 'bg-rose-500/10',
+        text: 'text-rose-700 dark:text-rose-400',
+        border: 'border-rose-500/25',
         dot: 'bg-rose-500',
         label: 'Beklesin Faturası',
       };
     default:
       return {
-        bg: 'bg-slate-50 dark:bg-slate-800/40',
+        bg: 'bg-slate-500/10',
         text: 'text-slate-700 dark:text-slate-300',
-        border: 'border-slate-200 dark:border-slate-700',
+        border: 'border-slate-500/20',
         dot: 'bg-slate-400',
         label: status || 'Belirtilmedi',
       };
