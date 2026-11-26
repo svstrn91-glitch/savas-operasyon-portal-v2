@@ -6,11 +6,9 @@ import {
   Copy,
   Check,
   Zap,
-  ExternalLink,
   ShieldCheck,
   Code2,
   Play,
-  Clock,
   Sparkles,
 } from 'lucide-react';
 
@@ -251,7 +249,7 @@ function onSpreadsheetChange(e) {
               <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
                 <div className="font-bold text-blue-600 dark:text-blue-400 flex items-center">
                   <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-950 text-center leading-5 mr-1.5 text-[11px]">1</span>
-                  Apps Script'i Açın
+                  Apps Script&apos;i Açın
                 </div>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px]">
                   Google E-Tablonuzda üst menüden <strong>Uzantılar ➔ Apps Script</strong> seçeneğine tıklayın.

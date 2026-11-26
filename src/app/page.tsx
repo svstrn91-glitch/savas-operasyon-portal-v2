@@ -425,6 +425,46 @@ export default function DashboardPage() {
     return monthNames[filters.ay] || '2026 FAALİYET RAPORU';
   }, [filters.ay]);
 
+  // Dinamik olarak sevkiyat verileriyle genişleyen Müşteri, Personel, İl ve Tedarikçi Listeleri
+  const dynamicPersonnelList = useMemo(() => {
+    const set = new Set<string>(salkeMetadata.personnel || []);
+    for (const s of shipments) {
+      if (s.personel && s.personel.trim()) {
+        set.add(s.personel.trim().toUpperCase());
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+  }, [shipments]);
+
+  const dynamicCompaniesList = useMemo(() => {
+    const set = new Set<string>(salkeMetadata.companies || []);
+    for (const s of shipments) {
+      if (s.firma_ismi && s.firma_ismi.trim()) {
+        set.add(s.firma_ismi.trim());
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+  }, [shipments]);
+
+  const dynamicCitiesList = useMemo(() => {
+    const set = new Set<string>(salkeMetadata.cities || []);
+    for (const s of shipments) {
+      if (s.alinan_il) set.add(s.alinan_il.trim());
+      if (s.teslim_il) set.add(s.teslim_il.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+  }, [shipments]);
+
+  const dynamicSuppliersList = useMemo(() => {
+    const set = new Set<string>(salkeMetadata.suppliers || []);
+    for (const s of shipments) {
+      if (s.tedarikci && s.tedarikci.trim()) {
+        set.add(s.tedarikci.trim());
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
+  }, [shipments]);
+
   // 7. Paginated Shipments
   const paginatedShipments = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -780,7 +820,7 @@ export default function DashboardPage() {
                     className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer transition-all"
                   >
                     <option value="TÜMÜ">Personel: Tümü</option>
-                    {salkeMetadata.personnel.map((p) => (
+                    {dynamicPersonnelList.map((p) => (
                       <option key={p} value={p}>
                         {p} {currentUser?.username.toUpperCase() === p ? '(Siz)' : ''}
                       </option>
@@ -821,9 +861,9 @@ export default function DashboardPage() {
               filters={filters}
               onFilterChange={handleFilterChange}
               onResetFilters={handleResetFilters}
-              personnelList={salkeMetadata.personnel}
-              companiesList={salkeMetadata.companies}
-              citiesList={salkeMetadata.cities}
+              personnelList={dynamicPersonnelList}
+              companiesList={dynamicCompaniesList}
+              citiesList={dynamicCitiesList}
               currentUser={currentUser}
               totalFilteredCount={filteredShipments.length}
             />
@@ -862,10 +902,10 @@ export default function DashboardPage() {
         onSave={handleSaveShipment}
         shipmentToEdit={shipmentToEdit}
         currentUser={currentUser}
-        personnelList={salkeMetadata.personnel}
-        companiesList={salkeMetadata.companies}
-        suppliersList={salkeMetadata.suppliers}
-        citiesList={salkeMetadata.cities}
+        personnelList={dynamicPersonnelList}
+        companiesList={dynamicCompaniesList}
+        suppliersList={dynamicSuppliersList}
+        citiesList={dynamicCitiesList}
       />
 
       <ShipmentDetailModal
