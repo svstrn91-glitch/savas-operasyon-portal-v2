@@ -137,7 +137,60 @@ export default function ChartsSection({
     },
   };
 
-  // 2. Operatör Performans Grafiği (Sevkiyat Adedi)
+  // 2. Operatör Renk Eşleştirmesi (İki grafikte de her personelin rengi birebir aynı olur)
+  const PERSONNEL_PALETTE = [
+    '#6366F1', // Indigo (Cobalt)
+    '#10B981', // Emerald
+    '#F59E0B', // Amber
+    '#06B6D4', // Cyan
+    '#8B5CF6', // Purple
+    '#EC4899', // Pink
+    '#F97316', // Orange
+    '#14B8A6', // Teal
+    '#3B82F6', // Blue
+    '#E11D48', // Rose
+    '#84CC16', // Lime
+    '#D946EF', // Fuchsia
+  ];
+
+  const KNOWN_PERSONNEL_COLORS: Record<string, string> = {
+    'SAVAŞ': '#6366F1',
+    'ŞENOL': '#10B981',
+    'ALİ': '#F59E0B',
+    'CÜNEYT': '#06B6D4',
+    'BERAT': '#8B5CF6',
+    'BETÜL': '#EC4899',
+    'AYTEN': '#F97316',
+    'GÖKHAN': '#14B8A6',
+    'MURAT': '#3B82F6',
+    'KADİR': '#E11D48',
+  };
+
+  const personnelColorMap = React.useMemo(() => {
+    const map: Record<string, string> = { ...KNOWN_PERSONNEL_COLORS };
+    const usedColors = new Set(Object.values(map));
+    const remainingPalette = PERSONNEL_PALETTE.filter((c) => !usedColors.has(c));
+    let fallbackIdx = 0;
+
+    personnelData.forEach((p) => {
+      const key = p.name.toUpperCase().trim();
+      if (!map[key]) {
+        const color =
+          remainingPalette[fallbackIdx % (remainingPalette.length || 1)] ||
+          PERSONNEL_PALETTE[fallbackIdx % PERSONNEL_PALETTE.length];
+        map[key] = color;
+        fallbackIdx++;
+      }
+    });
+
+    return map;
+  }, [personnelData]);
+
+  const getPersonColor = (name: string) => {
+    return personnelColorMap[name.toUpperCase().trim()] || '#6366F1';
+  };
+
+  // 2a. Operatör Performans Grafiği (Sevkiyat Adedi)
   const personnelTop8 = personnelData.slice(0, 8);
   const personnelChartData = {
     labels: personnelTop8.map((p) => (p.name.length > 10 ? p.name.slice(0, 9) + '...' : p.name)),
@@ -145,16 +198,7 @@ export default function ChartsSection({
       {
         label: 'Sevkiyat Adedi',
         data: personnelTop8.map((p) => p.count),
-        backgroundColor: [
-          '#6366F1',
-          '#10B981',
-          '#F59E0B',
-          '#EF4444',
-          '#06B6D4',
-          '#8B5CF6',
-          '#EC4899',
-          '#14B8A6',
-        ],
+        backgroundColor: personnelTop8.map((p) => getPersonColor(p.name)),
         borderRadius: 8,
       },
     ],
@@ -207,16 +251,7 @@ export default function ChartsSection({
       {
         label: 'Net Kâr (TL)',
         data: personnelSortedByProfit.map((p) => p.kar),
-        backgroundColor: [
-          '#059669',
-          '#10B981',
-          '#34D399',
-          '#0D9488',
-          '#14B8A6',
-          '#2DD4BF',
-          '#0284C7',
-          '#38BDF8',
-        ],
+        backgroundColor: personnelSortedByProfit.map((p) => getPersonColor(p.name)),
         borderRadius: 8,
       },
     ],
