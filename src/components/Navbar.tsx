@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { User } from '@/lib/types';
 import {
   Truck,
@@ -18,6 +18,8 @@ import {
   Zap,
   Bot,
   FileText,
+  SlidersHorizontal,
+  ChevronDown,
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -59,8 +61,26 @@ export default function Navbar({
   onToggleTheme,
   totalFilteredCount,
 }: NavbarProps) {
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const toolsRef = useRef<HTMLDivElement>(null);
+
+  // Menü dışına tıklandığında açılır menüyü kapat
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target as Node)) {
+        setIsToolsOpen(false);
+      }
+    };
+    if (isToolsOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isToolsOpen]);
+
   return (
-    <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Sol Kısım: Logo & Başlık & Sekmeler */}
@@ -84,11 +104,11 @@ export default function Navbar({
                     LOJİSTİK
                   </span>
                   <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
-                    2026 Operasyon
+                    2026
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block font-medium">
-                  Sevkiyat, Kârlılık ve Filo Takip Portalı
+                  Operasyon & Sevkiyat Portalı
                 </p>
               </div>
             </div>
@@ -130,89 +150,34 @@ export default function Navbar({
             </div>
           </div>
 
-          {/* Sağ Kısım: Aksiyon Butonları & Kullanıcı Profili */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2">
-            {/* Supabase Durum Butonu */}
+          {/* Sağ Kısım: Aksiyon Butonları & Araçlar & Profil */}
+          <div className="flex items-center space-x-2">
+            {/* 1. Google Sheets Canlı Senkronizasyon Butonu */}
             <button
-              onClick={onOpenSupabaseModal}
-              title={isSupabaseConnected ? 'Supabase Bağlı (Canlı DB)' : 'Supabase Bağlantısı Yapılandır'}
-              className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0f172a] hover:bg-slate-100 dark:hover:bg-[#162036] text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+              onClick={onSyncSheets}
+              disabled={isSyncing}
+              title={
+                lastSyncTime
+                  ? `Son Eşitleme: ${lastSyncTime}\nGoogle Sheets (2026 Salke Main List) ile Canlı Eşitle`
+                  : 'Google Sheets (2026 Salke Main List) ile Canlı Eşitle'
+              }
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border border-emerald-500/25 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
             >
-              <Database className="w-3.5 h-3.5 text-indigo-500" />
-              <span className="hidden md:inline">Supabase</span>
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isSupabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${
+                  isSyncing ? 'animate-spin' : ''
                 }`}
+              />
+              <span className="hidden sm:inline font-semibold">
+                {isSyncing ? 'Eşitleniyor...' : 'Sheets Eşitle'}
+              </span>
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"
+                title="Canlı Veri Hazır"
               />
             </button>
 
-            {/* Google Sheets Canlı Senkronizasyon Butonu & Webhook Rehberi */}
-            <div className="flex items-center space-x-1">
-              <button
-                onClick={onSyncSheets}
-                disabled={isSyncing}
-                title={
-                  lastSyncTime
-                    ? `Son Sheets Eşitleme: ${lastSyncTime}\nGoogle Sheets (2026 Salke Main List) ile Canlı Eşitle`
-                    : 'Google Sheets (2026 Salke Main List) ile Canlı Eşitle'
-                }
-                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-medium rounded-xl border border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isSyncing ? 'animate-spin' : ''}`} />
-                <span className="hidden md:inline font-semibold">
-                  {isSyncing ? 'Eşitleniyor...' : 'Sheets Eşitle'}
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" title="Canlı Otomasyon Aktif" />
-              </button>
-
-              {onOpenWebhookModal && (
-                <button
-                  onClick={onOpenWebhookModal}
-                  title="Google Sheets Canlı Otomasyon (Webhook) Kurulumunu Aç"
-                  className="p-1.5 text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-200 hover:bg-emerald-500/10 rounded-xl transition-colors border border-emerald-500/20 cursor-pointer"
-                >
-                  <Zap className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Telegram Yönetici Özeti Botu Butonu */}
-            {onOpenTelegramModal && (
-              <button
-                onClick={onOpenTelegramModal}
-                title="Telegram Günlük Yönetici Özeti Botu (@salke_operasyon_bot)"
-                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-sky-500/20 bg-sky-500/10 hover:bg-sky-500/15 text-sky-700 dark:text-sky-400 transition-colors shadow-xs cursor-pointer"
-              >
-                <Bot className="w-3.5 h-3.5 text-sky-500" />
-                <span className="hidden md:inline">Telegram Bot</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-              </button>
-            )}
-
-            {/* Faaliyet Raporu (PDF) Butonu */}
-            {onOpenReportModal && (
-              <button
-                onClick={onOpenReportModal}
-                title="Seçilen dönemin Kurumsal Faaliyet Raporunu (A4 PDF) görüntüle ve yazdır"
-                className="inline-flex items-center space-x-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-indigo-500/20 bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 transition-colors shadow-xs cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span className="hidden md:inline">Faaliyet Raporu</span>
-              </button>
-            )}
-
-            {/* Dışa Aktar (Excel / CSV) */}
-            <button
-              onClick={onExportExcel}
-              title={`${totalFilteredCount} sevkiyatı Excel olarak indir`}
-              className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0f172a] hover:bg-slate-50 dark:hover:bg-[#162036] text-slate-700 dark:text-slate-300 transition-colors shadow-xs cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span className="hidden md:inline">Excel</span>
-            </button>
-
-            {/* Yeni Sevkiyat Ekle Butonu */}
+            {/* 2. Yeni Sevkiyat Ekle (Ana CTA) */}
             <button
               onClick={onOpenNewShipment}
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:from-indigo-700 active:to-indigo-600 text-white shadow-sm shadow-indigo-600/30 transition-all cursor-pointer"
@@ -222,16 +187,179 @@ export default function Navbar({
               <span className="sm:hidden">Ekle</span>
             </button>
 
-            {/* Tema Butonu */}
+            {/* 3. Araçlar & Raporlar Açılır Menüsü */}
+            <div className="relative" ref={toolsRef}>
+              <button
+                onClick={() => setIsToolsOpen(!isToolsOpen)}
+                className={`inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                  isToolsOpen
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 shadow-xs'
+                    : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0f172a] hover:bg-slate-100 dark:hover:bg-[#162036] text-slate-700 dark:text-slate-300'
+                }`}
+                title="Raporlama ve Entegrasyon Araçları"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden md:inline">Araçlar</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+                    isToolsOpen ? 'rotate-180 text-indigo-500' : ''
+                  }`}
+                />
+              </button>
+
+              {/* Açılır Menü Penceresi */}
+              {isToolsOpen && (
+                <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-2xl py-2 z-50 animate-fadeIn divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {/* Kategori 1: Raporlar & Dışa Aktar */}
+                  <div className="p-1 space-y-0.5">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Raporlama & Çıktı
+                    </div>
+
+                    {onOpenReportModal && (
+                      <button
+                        onClick={() => {
+                          setIsToolsOpen(false);
+                          onOpenReportModal();
+                        }}
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            Faaliyet Raporu (A4 PDF)
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            Seçili dönemin kârlılık & güzergah çıktısı
+                          </p>
+                        </div>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => {
+                        setIsToolsOpen(false);
+                        onExportExcel();
+                      }}
+                      className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <Download className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+                          <span>Excel Dışa Aktar</span>
+                          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
+                            .xlsx
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {totalFilteredCount} kayıtlı sevkiyatı indir
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+
+                  {/* Kategori 2: Entegrasyonlar & Otomasyon */}
+                  <div className="p-1 space-y-0.5">
+                    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                      Entegrasyonlar & Otomasyon
+                    </div>
+
+                    {onOpenTelegramModal && (
+                      <button
+                        onClick={() => {
+                          setIsToolsOpen(false);
+                          onOpenTelegramModal();
+                        }}
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                          <Bot className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
+                            <span>Telegram Yönetici Botu</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            Günlük ciro ve durum bildirimleri
+                          </p>
+                        </div>
+                      </button>
+                    )}
+
+                    {onOpenWebhookModal && (
+                      <button
+                        onClick={() => {
+                          setIsToolsOpen(false);
+                          onOpenWebhookModal();
+                        }}
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                          <Zap className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            Sheets Webhook Otomasyonu
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            Canlı e-tablo tetikleyici rehberi
+                          </p>
+                        </div>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => {
+                        setIsToolsOpen(false);
+                        onOpenSupabaseModal();
+                      }}
+                      className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                    >
+                      <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <Database className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+                          <span>Supabase Veritabanı</span>
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                              isSupabaseConnected
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                            }`}
+                          >
+                            {isSupabaseConnected ? 'Canlı DB' : 'Yerel Veri'}
+                          </span>
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          Bulut veri bağlantısı ve ayarları
+                        </p>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 4. Tema Butonu */}
             <button
               onClick={onToggleTheme}
               className="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
               title="Tema Değiştir"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-indigo-600" />
+              )}
             </button>
 
-            {/* Kullanıcı Profili ve Çıkış */}
+            {/* 5. Kullanıcı Profili ve Çıkış */}
             {user ? (
               <div className="flex items-center pl-2 border-l border-slate-200/80 dark:border-slate-800 space-x-2">
                 <div className="flex items-center space-x-2">

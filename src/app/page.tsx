@@ -782,22 +782,22 @@ export default function DashboardPage() {
             {/* Dashboard Dönem & Hızlı Filtre Kontrol Çubuğu */}
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4 transition-colors">
               <div className="flex items-center space-x-3">
-                <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
                   <LayoutDashboard className="w-5 h-5" />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center">
-                    Operasyonel & Finansal Performans
+                    Finansal & Operasyonel Özet
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                    Ciro, net kâr, marjlar ve sevkiyat hacim analizleri
+                    2026 yılı ciro, net kâr ve sevkiyat performans analizleri
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Dönem / Ay Seçici */}
-                <div className="relative min-w-[210px]">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                {/* 1. Dönem / Ay Seçici */}
+                <div className="relative min-w-[190px]">
                   <Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
                   <select
                     value={filters.ay || '11'}
@@ -820,7 +820,7 @@ export default function DashboardPage() {
                   <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
                 </div>
 
-                {/* Personel Filtresi */}
+                {/* 2. Personel Filtresi */}
                 <div className="relative min-w-[150px]">
                   <UserCheck className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <select
@@ -828,7 +828,7 @@ export default function DashboardPage() {
                     onChange={(e) => handleFilterChange({ personel: e.target.value })}
                     className={`w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border appearance-none cursor-pointer transition-all ${
                       filters.personel && filters.personel !== 'TÜMÜ'
-                        ? 'border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold'
+                        ? 'border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold shadow-xs'
                         : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium'
                     } focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20`}
                   >
@@ -842,7 +842,7 @@ export default function DashboardPage() {
                   <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
 
-                {/* Firma Filtresi */}
+                {/* 3. Firma Filtresi */}
                 <div className="relative min-w-[190px] max-w-[260px]">
                   <Building2
                     className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
@@ -883,7 +883,7 @@ export default function DashboardPage() {
                   <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
 
-                {/* Filtreleri Sıfırla (Firma veya Personel seçiliyse görünür) */}
+                {/* 4. Filtreleri Sıfırla (Firma veya Personel seçiliyse görünür) */}
                 {(filters.firma !== 'TÜMÜ' || (filters.personel !== 'TÜMÜ' && currentUser?.role !== 'operator')) && (
                   <button
                     onClick={handleResetFilters}
@@ -894,16 +894,6 @@ export default function DashboardPage() {
                     <span className="hidden sm:inline">Sıfırla</span>
                   </button>
                 )}
-
-                {/* Sevkiyat Listesine Geçiş Butonu */}
-                <button
-                  onClick={() => setActiveTab('shipments')}
-                  className="inline-flex items-center space-x-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-[#162036] hover:bg-slate-200 dark:hover:bg-[#1f2c4a] text-slate-700 dark:text-slate-200 transition-colors border border-slate-200/80 dark:border-slate-800 cursor-pointer"
-                >
-                  <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>İş Listesi ({filteredShipments.length})</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                </button>
               </div>
             </div>
 
