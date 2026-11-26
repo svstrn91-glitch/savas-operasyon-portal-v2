@@ -14,8 +14,11 @@ import {
   Calendar,
   ChevronDown,
   UserCheck,
+  Building2,
   FileText,
   ArrowRight,
+  X,
+  RotateCcw,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
@@ -336,8 +339,14 @@ export default function DashboardPage() {
       count: 0,
     }));
 
-    // Aylık trend grafiği her zaman tüm 11 ayın (Ocak - Kasım) genel gidişatını eksiksiz göstersin
+    // Aylık trend grafiği: Filtre (Personel veya Firma) seçilmişse ona göre daralt, yoksa genel toplam
     for (const s of shipments) {
+      if (filters.personel && filters.personel !== 'TÜMÜ') {
+        if (s.personel?.toUpperCase() !== filters.personel.toUpperCase()) continue;
+      }
+      if (filters.firma && filters.firma !== 'TÜMÜ') {
+        if (s.firma_ismi?.toLowerCase() !== filters.firma.toLowerCase()) continue;
+      }
       if (s.ay >= 1 && s.ay <= 12) {
         monthStats[s.ay - 1].satis += s.satis || 0;
         monthStats[s.ay - 1].kar += s.kar || 0;
@@ -345,7 +354,7 @@ export default function DashboardPage() {
       }
     }
     return monthStats.slice(0, 11); // Ocak - Kasım
-  }, [shipments]);
+  }, [shipments, filters.personel, filters.firma]);
 
   const personnelData = useMemo(() => {
     const pMap: Record<string, { name: string; count: number; satis: number; kar: number }> = {};
@@ -812,12 +821,16 @@ export default function DashboardPage() {
                 </div>
 
                 {/* Personel Filtresi */}
-                <div className="relative min-w-[160px]">
+                <div className="relative min-w-[150px]">
                   <UserCheck className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                   <select
                     value={filters.personel}
                     onChange={(e) => handleFilterChange({ personel: e.target.value })}
-                    className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer transition-all"
+                    className={`w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border appearance-none cursor-pointer transition-all ${
+                      filters.personel && filters.personel !== 'TÜMÜ'
+                        ? 'border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold'
+                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium'
+                    } focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20`}
                   >
                     <option value="TÜMÜ">Personel: Tümü</option>
                     {dynamicPersonnelList.map((p) => (
@@ -828,6 +841,59 @@ export default function DashboardPage() {
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
+
+                {/* Firma Filtresi */}
+                <div className="relative min-w-[190px] max-w-[260px]">
+                  <Building2
+                    className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+                      filters.firma && filters.firma !== 'TÜMÜ'
+                        ? 'text-indigo-600 dark:text-indigo-400'
+                        : 'text-slate-400'
+                    }`}
+                  />
+                  <select
+                    value={filters.firma}
+                    onChange={(e) => handleFilterChange({ firma: e.target.value })}
+                    className={`w-full pl-9 ${
+                      filters.firma && filters.firma !== 'TÜMÜ' ? 'pr-12' : 'pr-8'
+                    } py-2 text-xs sm:text-sm rounded-xl border appearance-none cursor-pointer transition-all truncate ${
+                      filters.firma && filters.firma !== 'TÜMÜ'
+                        ? 'border-indigo-500/50 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 font-semibold shadow-xs'
+                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium'
+                    } focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20`}
+                    title={filters.firma && filters.firma !== 'TÜMÜ' ? `Seçili Firma: ${filters.firma}` : 'Müşteri Firma Seçin'}
+                  >
+                    <option value="TÜMÜ">Firma: Tümü ({dynamicCompaniesList.length})</option>
+                    {dynamicCompaniesList.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  {filters.firma && filters.firma !== 'TÜMÜ' && (
+                    <button
+                      type="button"
+                      onClick={() => handleFilterChange({ firma: 'TÜMÜ' })}
+                      title="Firma filtresini temizle"
+                      className="absolute right-7 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-slate-400 hover:text-rose-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                </div>
+
+                {/* Filtreleri Sıfırla (Firma veya Personel seçiliyse görünür) */}
+                {(filters.firma !== 'TÜMÜ' || (filters.personel !== 'TÜMÜ' && currentUser?.role !== 'operator')) && (
+                  <button
+                    onClick={handleResetFilters}
+                    title="Filtreleri Sıfırla"
+                    className="inline-flex items-center space-x-1 px-2.5 py-2 text-xs font-semibold rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Sıfırla</span>
+                  </button>
+                )}
 
                 {/* Sevkiyat Listesine Geçiş Butonu */}
                 <button
