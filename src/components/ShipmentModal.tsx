@@ -14,6 +14,7 @@ import {
   Phone,
   FileCheck,
   TrendingUp,
+  Layers,
 } from 'lucide-react';
 
 interface ShipmentModalProps {
@@ -110,7 +111,6 @@ export default function ShipmentModal({
         }
       );
     } else {
-      // Default new shipment
       setTarih(new Date().toISOString().split('T')[0]);
       setPersonel(currentUser ? currentUser.username.toUpperCase() : 'SAVAŞ');
       setFirmaIsmi('');
@@ -202,39 +202,39 @@ export default function ShipmentModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden animate-fadeIn transition-colors">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
+      <div className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden transition-all">
         {/* Modal Başlığı */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
-          <div className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-sm">
-              <Truck className="w-4 h-4" />
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/60 dark:bg-[#090d16]/60">
+          <div className="flex items-center space-x-3">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 border border-white/20 shrink-0">
+              <Truck className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 {isEditing ? 'Sevkiyatı Düzenle' : 'Yeni Sevkiyat Ekle'}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isEditing ? `Kayıt ID: ${shipmentToEdit?.id}` : '2026 Salke Lojistik Operasyon Listesi'}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
+                {isEditing ? `Kayıt ID: #${shipmentToEdit?.id}` : '2026 Salke Lojistik Operasyon Listesi'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Menüsü */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 px-5 bg-slate-50/30 dark:bg-slate-800/20">
+        <div className="flex border-b border-slate-100 dark:border-slate-800/80 px-5 bg-slate-50/40 dark:bg-[#090d16]/40">
           <button
             type="button"
             onClick={() => setActiveTab('operasyon')}
-            className={`py-2.5 px-4 text-xs font-semibold border-b-2 transition-all flex items-center space-x-1.5 ${
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center space-x-2 cursor-pointer ${
               activeTab === 'operasyon'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5'
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -244,9 +244,9 @@ export default function ShipmentModal({
           <button
             type="button"
             onClick={() => setActiveTab('arac')}
-            className={`py-2.5 px-4 text-xs font-semibold border-b-2 transition-all flex items-center space-x-1.5 ${
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center space-x-2 cursor-pointer ${
               activeTab === 'arac'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5'
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -256,9 +256,9 @@ export default function ShipmentModal({
           <button
             type="button"
             onClick={() => setActiveTab('finans')}
-            className={`py-2.5 px-4 text-xs font-semibold border-b-2 transition-all flex items-center space-x-1.5 ${
+            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center space-x-2 cursor-pointer ${
               activeTab === 'finans'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-indigo-500/5'
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -268,14 +268,14 @@ export default function ShipmentModal({
         </div>
 
         {/* Modal Form İçeriği */}
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 max-h-[72vh] overflow-y-auto">
           {/* TAB 1: OPERASYON & ROTA */}
           {activeTab === 'operasyon' && (
             <div className="space-y-4 animate-fadeIn">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Tarih */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center">
                     <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" /> Sevkiyat Tarihi
                   </label>
                   <input
@@ -283,19 +283,19 @@ export default function ShipmentModal({
                     required
                     value={tarih}
                     onChange={(e) => setTarih(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-medium"
                   />
                 </div>
 
                 {/* Personel (Operatör) */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center">
                     <UserIcon className="w-3.5 h-3.5 mr-1 text-slate-400" /> Operasyon Personeli
                   </label>
                   <select
                     value={personel}
                     onChange={(e) => setPersonel(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-semibold"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-semibold cursor-pointer"
                   >
                     {personnelList.map((p) => (
                       <option key={p} value={p}>
@@ -308,8 +308,8 @@ export default function ShipmentModal({
 
               {/* Müşteri Firma İsmi (Otomatik Tamamlamalı) */}
               <div className="relative">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center">
-                  <Building2 className="w-3.5 h-3.5 mr-1 text-blue-500" /> Müşteri Firma İsmi *
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center">
+                  <Building2 className="w-3.5 h-3.5 mr-1 text-indigo-500" /> Müşteri Firma İsmi *
                 </label>
                 <input
                   type="text"
@@ -321,12 +321,12 @@ export default function ShipmentModal({
                   }}
                   onFocus={() => setShowCompanySuggestions(true)}
                   placeholder="Firma adını yazmaya başlayın..."
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-medium"
                 />
 
                 {/* Öneri Listesi */}
                 {showCompanySuggestions && filteredCompanies.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700">
+                  <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredCompanies.map((c) => (
                       <button
                         key={c}
@@ -335,7 +335,7 @@ export default function ShipmentModal({
                           setFirmaIsmi(c);
                           setShowCompanySuggestions(false);
                         }}
-                        className="w-full text-left px-3.5 py-2 text-xs hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-medium transition-colors"
+                        className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-indigo-50/50 dark:hover:bg-[#162036] text-slate-800 dark:text-slate-200 font-medium transition-colors cursor-pointer"
                       >
                         {c}
                       </button>
@@ -345,18 +345,18 @@ export default function ShipmentModal({
               </div>
 
               {/* Güzergah: Alınan İl/İlçe ve Teslim İl/İlçe */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3.5 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/70 dark:bg-[#090d16]/70 rounded-2xl border border-slate-200/80 dark:border-slate-800">
                 {/* Çıkış */}
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center">
                     <MapPin className="w-3 h-3 mr-1 inline" /> Çıkış Noktası (Alınan)
                   </span>
                   <div>
-                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">İl</label>
+                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">İl</label>
                     <select
                       value={alinanIl}
                       onChange={(e) => setAlinanIl(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
                       {citiesList.map((c) => (
                         <option key={c} value={c}>
@@ -366,13 +366,13 @@ export default function ShipmentModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">İlçe / Bölge</label>
+                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">İlçe / Bölge</label>
                     <input
                       type="text"
                       value={alinanIlce}
                       onChange={(e) => setAlinanIlce(e.target.value)}
                       placeholder="Örn: Beylikdüzü, Hadımköy"
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                 </div>
@@ -383,11 +383,11 @@ export default function ShipmentModal({
                     <MapPin className="w-3 h-3 mr-1 inline" /> Varış Noktası (Teslim)
                   </span>
                   <div>
-                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">İl</label>
+                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">İl</label>
                     <select
                       value={teslimIl}
                       onChange={(e) => setTeslimIl(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
                       {citiesList.map((c) => (
                         <option key={c} value={c}>
@@ -397,13 +397,13 @@ export default function ShipmentModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">İlçe / Bölge</label>
+                    <label className="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">İlçe / Bölge</label>
                     <input
                       type="text"
                       value={teslimIlce}
                       onChange={(e) => setTeslimIlce(e.target.value)}
                       placeholder="Örn: Kazan, Torbalı"
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                 </div>
@@ -412,13 +412,13 @@ export default function ShipmentModal({
               {/* Yük & Araç Tipi */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Yük Tipi
                   </label>
                   <select
                     value={yukTipi}
                     onChange={(e) => setYukTipi(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="KOMPLE">KOMPLE (FTL)</option>
                     <option value="PARSİYEL">PARSİYEL (LTL)</option>
@@ -427,13 +427,13 @@ export default function ShipmentModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Araç Tipi
                   </label>
                   <select
                     value={aracTipi}
                     onChange={(e) => setAracTipi(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="TIR">TIR</option>
                     <option value="KAMYON">KAMYON</option>
@@ -455,7 +455,7 @@ export default function ShipmentModal({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {/* Plaka */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Araç Plakası
                   </label>
                   <input
@@ -463,13 +463,13 @@ export default function ShipmentModal({
                     value={plaka}
                     onChange={(e) => setPlaka(e.target.value)}
                     placeholder="Örn: 34 FRS 097"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white uppercase font-mono font-semibold"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white uppercase font-mono font-bold focus:outline-none focus:border-indigo-500"
                   />
                 </div>
 
                 {/* Sürücü */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Sürücü Adı Soyadı
                   </label>
                   <input
@@ -477,13 +477,13 @@ export default function ShipmentModal({
                     value={surucu}
                     onChange={(e) => setSurucu(e.target.value)}
                     placeholder="Örn: Kadir Can"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
                   />
                 </div>
 
                 {/* Telefon */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center">
                     <Phone className="w-3.5 h-3.5 mr-1 text-slate-400" /> Sürücü Telefonu
                   </label>
                   <input
@@ -491,7 +491,7 @@ export default function ShipmentModal({
                     value={tel}
                     onChange={(e) => setTel(e.target.value)}
                     placeholder="053X XXX XX XX"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
@@ -499,7 +499,7 @@ export default function ShipmentModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Tedarikçi / Alt Taşeron */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Tedarikçi (Nakliyeci / Taşeron)
                   </label>
                   <input
@@ -508,7 +508,7 @@ export default function ShipmentModal({
                     value={tedarikci}
                     onChange={(e) => setTedarikci(e.target.value)}
                     placeholder="Örn: Hüsamettin Göl, Şenol Abi"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
                   />
                   <datalist id="suppliersListDatalist">
                     {suppliersList.map((s) => (
@@ -519,13 +519,13 @@ export default function ShipmentModal({
 
                 {/* Araç Durumu (Statü) */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center">
                     <FileCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" /> Sevkiyat Durumu
                   </label>
                   <select
                     value={aracDurumu}
                     onChange={(e) => setAracDurumu(e.target.value as ShipmentStatus)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white font-bold focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="FATURA KESİLEBİLİR">FATURA KESİLEBİLİR</option>
                     <option value="YOLDA">YOLDA</option>
@@ -538,7 +538,7 @@ export default function ShipmentModal({
 
               {/* İrsaliye & Fatura Detayı */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                   İrsaliye ve Fatura Detay Notu
                 </label>
                 <textarea
@@ -546,7 +546,7 @@ export default function ShipmentModal({
                   value={irsFaturaDetay}
                   onChange={(e) => setIrsFaturaDetay(e.target.value)}
                   placeholder="İrsaliye no, fatura açıklamaları, özel talimatlar..."
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
                 />
               </div>
             </div>
@@ -556,9 +556,9 @@ export default function ShipmentModal({
           {activeTab === 'finans' && (
             <div className="space-y-4 animate-fadeIn">
               {/* Alış & Satış Tutarları */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-3.5 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/70 dark:bg-[#090d16]/70 rounded-2xl border border-slate-200/80 dark:border-slate-800">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     Alış Fiyatı (Maliyet TL) *
                   </label>
                   <input
@@ -568,13 +568,13 @@ export default function ShipmentModal({
                     value={alis || ''}
                     onChange={(e) => setAlis(parseFloat(e.target.value) || 0)}
                     placeholder="0.00"
-                    className="w-full px-3 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full px-3 py-2.5 text-base font-bold rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-900 dark:text-white tabular-nums font-mono focus:outline-none focus:border-indigo-500"
                   />
                   <p className="text-[10px] text-slate-400 mt-1">Taşıyıcıya veya tedarikçiye ödenecek tutar</p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     Satış Fiyatı (Ciro TL) *
                   </label>
                   <input
@@ -584,20 +584,21 @@ export default function ShipmentModal({
                     value={satis || ''}
                     onChange={(e) => setSatis(parseFloat(e.target.value) || 0)}
                     placeholder="0.00"
-                    className="w-full px-3 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400"
+                    className="w-full px-3 py-2.5 text-base font-bold rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 tabular-nums font-mono focus:outline-none focus:border-indigo-500"
                   />
                   <p className="text-[10px] text-slate-400 mt-1">Müşteriye fatura edilecek toplam bedel</p>
                 </div>
               </div>
 
               {/* Komisyon Dağılımı (U - AB Sütunları) */}
-              <div className="p-3.5 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
+              <div className="p-4 border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-2.5 bg-slate-50/40 dark:bg-[#090d16]/40">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center">
+                    <Layers className="w-3.5 h-3.5 mr-1.5 text-indigo-400" />
                     Komisyon / Ek Masraf Dağılımı
                   </span>
-                  <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
-                    Toplam Komisyon: {formatCurrency(totalCommissions)}
+                  <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 tabular-nums font-mono">
+                    Toplam: {formatCurrency(totalCommissions)}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
@@ -618,7 +619,7 @@ export default function ShipmentModal({
                           })
                         }
                         placeholder="0"
-                        className="w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+                        className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 tabular-nums font-mono focus:outline-none focus:border-indigo-500"
                       />
                     </div>
                   ))}
@@ -626,10 +627,10 @@ export default function ShipmentModal({
               </div>
 
               {/* Canlı Kâr ve Marj Özeti Kartı */}
-              <div className="p-4 bg-gradient-to-r from-emerald-500/10 via-blue-500/10 to-indigo-500/10 border border-emerald-500/20 rounded-xl flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-sky-500/10 dark:from-[#090d16] dark:via-[#162036] dark:to-[#090d16] border border-emerald-500/30 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs">
                 <div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Brüt Kâr:</span>
-                  <div className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                  <div className="text-sm font-bold text-slate-800 dark:text-slate-200 tabular-nums font-mono">
                     {formatCurrency(brutKar)}
                   </div>
                 </div>
@@ -638,9 +639,9 @@ export default function ShipmentModal({
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center justify-end">
                     <TrendingUp className="w-3.5 h-3.5 mr-1 text-emerald-500" /> Net Kâr (Komisyon Sonrası):
                   </span>
-                  <div className={`text-xl font-bold ${kar >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                  <div className={`text-xl font-black tabular-nums font-mono ${kar >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                     {formatCurrency(kar)}
-                    <span className="text-xs font-semibold ml-2 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                    <span className="text-xs font-semibold ml-2 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
                       %{(oran * 100).toFixed(1)} Marj
                     </span>
                   </div>
@@ -650,7 +651,7 @@ export default function ShipmentModal({
           )}
 
           {/* Modal Alt Aksiyon Barı */}
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
             <div className="text-xs text-slate-400">
               * İşaretli alanlar zorunludur.
             </div>
@@ -659,7 +660,7 @@ export default function ShipmentModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
               >
                 Vazgeç
               </button>
@@ -667,7 +668,7 @@ export default function ShipmentModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-md shadow-blue-500/20 disabled:opacity-50 transition-all flex items-center space-x-1.5"
+                className="px-5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 disabled:opacity-50 transition-all flex items-center space-x-1.5 cursor-pointer"
               >
                 <span>{isEditing ? 'Değişiklikleri Kaydet' : 'Sevkiyatı Kaydet'}</span>
               </button>

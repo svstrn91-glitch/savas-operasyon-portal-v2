@@ -13,6 +13,9 @@ import {
   ChevronRight,
   FileText,
   User as UserIcon,
+  Copy,
+  Check,
+  MessageSquare,
 } from 'lucide-react';
 
 interface ShipmentTableProps {
@@ -43,6 +46,14 @@ export default function ShipmentTable({
   onPageSizeChange,
 }: ShipmentTableProps) {
   const [activeStatusMenuId, setActiveStatusMenuId] = useState<string | null>(null);
+  const [copiedPlaka, setCopiedPlaka] = useState<string | null>(null);
+
+  const handleCopyPlaka = (plaka: string) => {
+    if (!plaka || plaka === '-') return;
+    navigator.clipboard.writeText(plaka);
+    setCopiedPlaka(plaka);
+    setTimeout(() => setCopiedPlaka(null), 2000);
+  };
 
   const statuses: ShipmentStatus[] = [
     'FATURA KESİLEBİLİR',
@@ -85,10 +96,10 @@ export default function ShipmentTable({
       </div>
 
       {/* Tablo Alanı */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto max-h-[720px] overflow-y-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr className="bg-slate-50/90 dark:bg-[#090d16]/90 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="sticky top-0 z-10 backdrop-blur-md">
+            <tr className="bg-slate-50/95 dark:bg-[#090d16]/95 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px] shadow-xs">
               <th className="py-3 px-3.5 whitespace-nowrap">Tarih</th>
               <th className="py-3 px-3 whitespace-nowrap">Personel</th>
               <th className="py-3 px-3.5 min-w-[200px]">Müşteri Firma</th>
@@ -179,19 +190,56 @@ export default function ShipmentTable({
 
                     {/* Plaka & Sürücü */}
                     <td className="py-3 px-3">
-                      <div className="font-mono font-medium text-slate-800 dark:text-slate-200 truncate max-w-[130px] uppercase">
-                        {s.plaka || '-'}
-                      </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[130px] flex items-center">
-                        {s.surucu || '-'}
-                        {s.tel && (
-                          <a
-                            href={`tel:${s.tel}`}
-                            title={`Ara: ${s.tel}`}
-                            className="ml-1 text-indigo-500 hover:text-indigo-400"
+                      <div className="flex items-center space-x-1">
+                        <span className="font-mono font-medium text-slate-800 dark:text-slate-200 truncate max-w-[105px] uppercase">
+                          {s.plaka || '-'}
+                        </span>
+                        {s.plaka && s.plaka !== '-' && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyPlaka(s.plaka)}
+                            title={copiedPlaka === s.plaka ? 'Plaka kopyalandı!' : 'Plakayı Kopyala'}
+                            className="text-slate-400 hover:text-indigo-500 transition-colors cursor-pointer shrink-0 p-0.5"
                           >
-                            <Phone className="w-2.5 h-2.5 inline" />
-                          </a>
+                            {copiedPlaka === s.plaka ? (
+                              <Check className="w-3 h-3 text-emerald-500" />
+                            ) : (
+                              <Copy className="w-2.5 h-2.5" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[130px] flex items-center mt-0.5">
+                        <span className="truncate">{s.surucu || '-'}</span>
+                        {s.tel && (
+                          <div className="inline-flex items-center space-x-1 ml-1.5 shrink-0">
+                            <a
+                              href={`tel:${s.tel}`}
+                              title={`Ara: ${s.tel}`}
+                              className="text-indigo-500 hover:text-indigo-400"
+                            >
+                              <Phone className="w-2.5 h-2.5 inline" />
+                            </a>
+                            {(() => {
+                              const cleanPhone = s.tel.replace(/\D/g, '');
+                              const waPhone = cleanPhone.startsWith('0')
+                                ? '90' + cleanPhone.slice(1)
+                                : cleanPhone.startsWith('90')
+                                ? cleanPhone
+                                : '90' + cleanPhone;
+                              return (
+                                <a
+                                  href={`https://wa.me/${waPhone}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  title={`WhatsApp ile Yaz: ${s.tel}`}
+                                  className="text-emerald-500 hover:text-emerald-400"
+                                >
+                                  <MessageSquare className="w-2.5 h-2.5 inline" />
+                                </a>
+                              );
+                            })()}
+                          </div>
                         )}
                       </div>
                     </td>

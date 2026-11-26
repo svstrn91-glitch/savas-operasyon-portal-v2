@@ -145,12 +145,14 @@ export default function FilterBar({
               onChange={(e) => onFilterChange({ firma: e.target.value })}
               className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none truncate cursor-pointer transition-all"
             >
-              <option value="TÜMÜ">Firma: Tümü</option>
-              {companiesList.slice(0, 100).map((c) => (
-                <option key={c} value={c}>
-                  {c.length > 25 ? c.slice(0, 25) + '...' : c}
-                </option>
-              ))}
+              <option value="TÜMÜ">Firma: Tümü ({companiesList.length})</option>
+              {[...companiesList]
+                .sort((a, b) => a.localeCompare(b, 'tr'))
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
             </select>
             <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
           </div>

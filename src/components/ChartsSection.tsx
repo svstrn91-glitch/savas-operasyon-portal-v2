@@ -55,14 +55,34 @@ export default function ChartsSection({
       {
         label: 'Ciro (Satış TL)',
         data: monthlyData.map((d) => d.satis),
-        backgroundColor: isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        backgroundColor: (context: any) => {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)';
+          const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+          gradient.addColorStop(0, isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(79, 70, 229, 0.25)');
+          gradient.addColorStop(1, isDark ? 'rgba(99, 102, 241, 0.95)' : 'rgba(79, 70, 229, 0.95)');
+          return gradient;
+        },
+        hoverBackgroundColor: isDark ? '#818cf8' : '#6366f1',
         borderRadius: 8,
         yAxisID: 'y',
       },
       {
         label: 'Net Kâr (TL)',
         data: monthlyData.map((d) => d.kar),
-        backgroundColor: isDark ? 'rgba(16, 185, 129, 0.85)' : 'rgba(5, 150, 105, 0.85)',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        backgroundColor: (context: any) => {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return isDark ? 'rgba(16, 185, 129, 0.85)' : 'rgba(5, 150, 105, 0.85)';
+          const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+          gradient.addColorStop(0, isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(5, 150, 105, 0.25)');
+          gradient.addColorStop(1, isDark ? 'rgba(16, 185, 129, 0.95)' : 'rgba(5, 150, 105, 0.95)');
+          return gradient;
+        },
+        hoverBackgroundColor: isDark ? '#34d399' : '#10b981',
         borderRadius: 8,
         yAxisID: 'y',
       },
@@ -276,7 +296,17 @@ export default function ChartsSection({
       {
         label: 'Sevkiyat Sayısı',
         data: topCompanies.slice(0, 7).map((c) => c.count),
-        backgroundColor: isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        backgroundColor: (context: any) => {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)';
+          const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+          gradient.addColorStop(0, isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(79, 70, 229, 0.25)');
+          gradient.addColorStop(1, isDark ? 'rgba(99, 102, 241, 0.95)' : 'rgba(79, 70, 229, 0.95)');
+          return gradient;
+        },
+        hoverBackgroundColor: isDark ? '#818cf8' : '#6366f1',
         borderRadius: 8,
       },
     ],
@@ -330,7 +360,17 @@ export default function ChartsSection({
       {
         label: 'Net Kâr (TL)',
         data: topProfitCompanies.map((c) => c.kar),
-        backgroundColor: isDark ? 'rgba(16, 185, 129, 0.85)' : 'rgba(5, 150, 105, 0.85)',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        backgroundColor: (context: any) => {
+          const chart = context.chart;
+          const { ctx, chartArea } = chart;
+          if (!chartArea) return isDark ? 'rgba(16, 185, 129, 0.85)' : 'rgba(5, 150, 105, 0.85)';
+          const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+          gradient.addColorStop(0, isDark ? 'rgba(16, 185, 129, 0.25)' : 'rgba(5, 150, 105, 0.25)');
+          gradient.addColorStop(1, isDark ? 'rgba(16, 185, 129, 0.95)' : 'rgba(5, 150, 105, 0.95)');
+          return gradient;
+        },
+        hoverBackgroundColor: isDark ? '#34d399' : '#10b981',
         borderRadius: 8,
       },
     ],

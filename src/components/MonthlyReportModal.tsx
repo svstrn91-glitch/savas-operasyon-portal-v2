@@ -65,19 +65,19 @@ export default function MonthlyReportModal({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md overflow-y-auto">
       {/* Yazdırma ve Kapatma Çubuğu (Yazdırmada Gizlenir) */}
       <div className="fixed top-4 right-4 z-50 flex items-center space-x-2 no-print">
         <button
           onClick={handlePrint}
-          className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-xl shadow-blue-500/30 transition-all cursor-pointer"
+          className="flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-500/25 transition-all cursor-pointer"
         >
           <Printer className="w-4 h-4" />
           <span>PDF Olarak Kaydet / Yazdır</span>
         </button>
         <button
           onClick={onClose}
-          className="p-2.5 rounded-xl bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 shadow-xl transition-all cursor-pointer"
+          className="p-2.5 rounded-xl bg-white/90 dark:bg-[#162036] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#1f2c4a] border border-slate-200/80 dark:border-white/10 shadow-xl transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
