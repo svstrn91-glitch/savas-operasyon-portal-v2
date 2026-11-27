@@ -272,6 +272,7 @@ export default function DashboardPage() {
       if (filters.searchQuery) {
         const q = filters.searchQuery.toLowerCase();
         const match =
+          (s.id && s.id.toLowerCase().includes(q)) ||
           (s.firma_ismi && s.firma_ismi.toLowerCase().includes(q)) ||
           (s.plaka && s.plaka.toLowerCase().includes(q)) ||
           (s.surucu && s.surucu.toLowerCase().includes(q)) ||

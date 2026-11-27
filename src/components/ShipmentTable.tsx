@@ -51,12 +51,21 @@ export default function ShipmentTable({
 }: ShipmentTableProps) {
   const [activeStatusMenuId, setActiveStatusMenuId] = useState<string | null>(null);
   const [copiedPlaka, setCopiedPlaka] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCopyPlaka = (plaka: string) => {
     if (!plaka || plaka === '-') return;
     navigator.clipboard.writeText(plaka);
     setCopiedPlaka(plaka);
     setTimeout(() => setCopiedPlaka(null), 2000);
+  };
+
+  const handleCopyId = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (!id) return;
+    navigator.clipboard.writeText(id);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   const statuses: ShipmentStatus[] = [
@@ -104,7 +113,8 @@ export default function ShipmentTable({
         <table className="w-full text-left text-xs border-collapse">
           <thead className="sticky top-0 z-10 backdrop-blur-md">
             <tr className="bg-slate-50/95 dark:bg-[#090d16]/95 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px] shadow-xs">
-              <th className="py-3 px-3.5 whitespace-nowrap">Tarih</th>
+              <th className="py-3 px-3.5 whitespace-nowrap">Sevkiyat No</th>
+              <th className="py-3 px-3 whitespace-nowrap">Tarih</th>
               <th className="py-3 px-3 whitespace-nowrap">Personel</th>
               <th className="py-3 px-3.5 min-w-[200px]">Müşteri Firma</th>
               <th className="py-3 px-3 min-w-[180px]">Güzergah (Çıkış ➔ Varış)</th>
@@ -120,7 +130,7 @@ export default function ShipmentTable({
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
             {shipments.length === 0 ? (
               <tr>
-                <td colSpan={11} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                <td colSpan={12} className="py-12 text-center text-slate-400 dark:text-slate-500">
                   <div className="flex flex-col items-center justify-center space-y-2">
                     <FileText className="w-8 h-8 text-slate-300 dark:text-slate-600" />
                     <p className="text-sm font-semibold">Seçili kriterlere uygun sevkiyat bulunamadı.</p>
@@ -141,8 +151,36 @@ export default function ShipmentTable({
                     key={s.id}
                     className="hover:bg-indigo-50/25 dark:hover:bg-[#162036]/60 transition-colors group"
                   >
+                    {/* Sevkiyat No */}
+                    <td className="py-3 px-3.5 whitespace-nowrap">
+                      <div className="flex items-center space-x-1">
+                        <button
+                          type="button"
+                          onClick={() => onViewDetail(s)}
+                          className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline cursor-pointer tracking-tight"
+                          title="Sevkiyat detayını görüntüle"
+                        >
+                          {s.id || '-'}
+                        </button>
+                        {s.id && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleCopyId(s.id, e)}
+                            title={copiedId === s.id ? 'Kopyalandı!' : 'Sevkiyat No Kopyala'}
+                            className="text-slate-400 hover:text-indigo-500 transition-colors cursor-pointer shrink-0 p-0.5 opacity-60 hover:opacity-100"
+                          >
+                            {copiedId === s.id ? (
+                              <Check className="w-3 h-3 text-emerald-500" />
+                            ) : (
+                              <Copy className="w-2.5 h-2.5" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+
                     {/* Tarih */}
-                    <td className="py-3 px-3.5 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300 tabular-nums">
+                    <td className="py-3 px-3 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300 tabular-nums">
                       {formatDate(s.tarih)}
                     </td>
 

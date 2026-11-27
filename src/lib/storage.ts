@@ -9,6 +9,28 @@ export interface UploadDocumentResult {
 }
 
 /**
+ * Supabase Storage / S3 key standardına uygun ASCII güvenli metin üretir.
+ * Türkçe karakterleri (İ, Ç, Ş, Ğ, Ü, Ö) ASCII karşılıklarına dönüştürür.
+ */
+export function sanitizeStorageKey(text: string): string {
+  return text
+    .replace(/İ/g, 'I')
+    .replace(/ı/g, 'i')
+    .replace(/Ş/g, 'S')
+    .replace(/ş/g, 's')
+    .replace(/Ğ/g, 'G')
+    .replace(/ğ/g, 'g')
+    .replace(/Ü/g, 'U')
+    .replace(/ü/g, 'u')
+    .replace(/Ö/g, 'O')
+    .replace(/ö/g, 'o')
+    .replace(/Ç/g, 'C')
+    .replace(/ç/g, 'c')
+    .replace(/[^A-Za-z0-9_-]/g, '_')
+    .replace(/_+/g, '_');
+}
+
+/**
  * Dosyayı Supabase Storage 'driver-documents' bucket'ına yükler.
  * Supabase bağlı değilse veya bucket henüz hazır değilse güvenli fallback olarak Base64 döner.
  */
@@ -16,13 +38,13 @@ export async function uploadDriverDocument(
   file: File,
   plate: string
 ): Promise<UploadDocumentResult> {
-  const normPlate = normalizePlate(plate) || 'GENEL';
-  const extension = file.name.split('.').pop() || 'dat';
-  const cleanBaseName = file.name
-    .replace(/\.[^/.]+$/, '')
-    .replace(/[^a-zA-Z0-9_-]/g, '_');
+  const rawPlate = normalizePlate(plate) || 'GENEL';
+  const normPlate = sanitizeStorageKey(rawPlate) || 'GENEL';
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'dat';
+  const cleanBaseName = sanitizeStorageKey(file.name.replace(/\.[^/.]+$/, '')) || 'belge';
   const fileName = `${Date.now()}_${cleanBaseName}.${extension}`;
   const filePath = `${normPlate}/${fileName}`;
+  const contentType = file.type || (extension === 'pdf' ? 'application/pdf' : 'image/jpeg');
 
   try {
     const supabase = getSupabase();
@@ -32,7 +54,7 @@ export async function uploadDriverDocument(
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: true,
-          contentType: file.type || 'application/octet-stream',
+          contentType,
         });
 
       if (!error && data) {
@@ -44,7 +66,7 @@ export async function uploadDriverDocument(
           return {
             url: publicUrlData.publicUrl,
             size: file.size,
-            type: file.type || 'application/octet-stream',
+            type: contentType,
             storage: 'supabase',
           };
         }
@@ -61,7 +83,7 @@ export async function uploadDriverDocument(
   return {
     url: dataUrl,
     size: file.size,
-    type: file.type || 'application/octet-stream',
+    type: contentType,
     storage: 'base64',
   };
 }

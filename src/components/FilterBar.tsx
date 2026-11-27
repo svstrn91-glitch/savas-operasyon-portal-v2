@@ -77,7 +77,7 @@ export default function FilterBar({
             type="text"
             value={filters.searchQuery}
             onChange={(e) => onFilterChange({ searchQuery: e.target.value })}
-            placeholder="Plaka, sürücü, firma ara..."
+            placeholder="Sevkiyat No, plaka, sürücü, firma ara..."
             className="w-full pl-9.5 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium"
           />
           {filters.searchQuery && (
