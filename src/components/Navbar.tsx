@@ -31,6 +31,7 @@ interface NavbarProps {
   onOpenWebhookModal?: () => void;
   onOpenTelegramModal?: () => void;
   onOpenReportModal?: () => void;
+  onOpenVehicleFormatterModal?: () => void;
   onSyncSheets?: () => void;
   isSyncing?: boolean;
   lastSyncTime?: string | null;
@@ -51,6 +52,7 @@ export default function Navbar({
   onOpenWebhookModal,
   onOpenTelegramModal,
   onOpenReportModal,
+  onOpenVehicleFormatterModal,
   onSyncSheets,
   isSyncing = false,
   lastSyncTime = null,
@@ -265,8 +267,33 @@ export default function Navbar({
                   {/* Kategori 2: Entegrasyonlar & Otomasyon */}
                   <div className="p-1 space-y-0.5">
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                      Entegrasyonlar & Otomasyon
+                      Operasyon & Otomasyon
                     </div>
+
+                    {onOpenVehicleFormatterModal && (
+                      <button
+                        onClick={() => {
+                          setIsToolsOpen(false);
+                          onOpenVehicleFormatterModal();
+                        }}
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                          <Truck className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
+                            <span>Araç & Şoför Düzenleyici</span>
+                            <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded">
+                              Hızlı
+                            </span>
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            WhatsApp metnini ayıkla & kopyala
+                          </p>
+                        </div>
+                      </button>
+                    )}
 
                     {onOpenTelegramModal && (
                       <button

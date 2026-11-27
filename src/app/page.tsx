@@ -33,6 +33,7 @@ import SupabaseModal from '@/components/SupabaseModal';
 import SyncWebhookModal from '@/components/SyncWebhookModal';
 import TelegramModal from '@/components/TelegramModal';
 import MonthlyReportModal from '@/components/MonthlyReportModal';
+import VehicleFormatterModal from '@/components/VehicleFormatterModal';
 import { savePlateEntry } from '@/lib/documents';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import allShipments from '@/data/all-shipments.json';
@@ -78,6 +79,7 @@ export default function DashboardPage() {
   const [isWebhookModalOpen, setIsWebhookModalOpen] = useState(false);
   const [isTelegramModalOpen, setIsTelegramModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [isVehicleFormatterOpen, setIsVehicleFormatterOpen] = useState(false);
   const [syncToast, setSyncToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   // Data State - İlk açılışta 10.351 sevkiyatın tümüyle anında hazır başlat
@@ -803,6 +805,7 @@ export default function DashboardPage() {
         onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
         onOpenTelegramModal={() => setIsTelegramModalOpen(true)}
         onOpenReportModal={() => setIsReportModalOpen(true)}
+        onOpenVehicleFormatterModal={() => setIsVehicleFormatterOpen(true)}
         onSyncSheets={handleSyncSheets}
         isSyncing={isSyncingSheets}
         lastSyncTime={lastSyncTime}
@@ -1053,6 +1056,11 @@ export default function DashboardPage() {
         stats={stats}
         personnelData={personnelData}
         topCompanies={topCompanies}
+      />
+
+      <VehicleFormatterModal
+        isOpen={isVehicleFormatterOpen}
+        onClose={() => setIsVehicleFormatterOpen(false)}
       />
 
       {/* Google Sheets Bildirim Toasty */}
