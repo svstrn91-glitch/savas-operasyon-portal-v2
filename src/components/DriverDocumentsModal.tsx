@@ -7,6 +7,7 @@ import {
   savePlateEntry,
   addDocumentToPlate,
   removeDocumentFromPlate,
+  normalizePlate,
 } from '@/lib/documents';
 import {
   X,
@@ -35,6 +36,7 @@ interface DriverDocumentsModalProps {
   onClose: () => void;
   shipment: Shipment | null;
   onSaveDocuments: (shipmentId: string, documents: DriverDocument[]) => void;
+  plateDocumentsMap?: Map<string, DriverDocument[]>;
 }
 
 export default function DriverDocumentsModal({
@@ -42,6 +44,7 @@ export default function DriverDocumentsModal({
   onClose,
   shipment,
   onSaveDocuments,
+  plateDocumentsMap,
 }: DriverDocumentsModalProps) {
   const [documents, setDocuments] = useState<DriverDocument[]>([]);
   const [docType, setDocType] = useState<DriverDocument['type']>('ehliyet');
@@ -63,11 +66,14 @@ export default function DriverDocumentsModal({
   useEffect(() => {
     if (!isOpen || !shipment) return;
 
+    const norm = normalizePlate(shipment.plaka);
+    const globalDocs = (norm && plateDocumentsMap?.get(norm)) || [];
     const plateDocs = getDocumentsForPlate(shipment.plaka);
     const shipmentDocs = shipment.evraklar || [];
 
     // Birleştir ve tekil id'lere göre harmanla
     const combinedMap = new Map<string, DriverDocument>();
+    for (const d of globalDocs) combinedMap.set(d.id, d);
     for (const d of shipmentDocs) combinedMap.set(d.id, d);
     for (const d of plateDocs) combinedMap.set(d.id, d);
 
@@ -76,7 +82,7 @@ export default function DriverDocumentsModal({
 
     // Tip değiştikçe varsayılan ismi güncelle
     updateDefaultDocName(docType);
-  }, [isOpen, shipment]);
+  }, [isOpen, shipment, plateDocumentsMap]);
 
   if (!isOpen || !shipment) return null;
 

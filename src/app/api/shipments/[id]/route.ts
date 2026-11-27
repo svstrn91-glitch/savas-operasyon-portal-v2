@@ -51,6 +51,17 @@ export async function PUT(
           .single();
 
         if (!error && data) {
+          // Eğer evraklar güncellendiyse ve plaka mevcutsa, aynı plakaya sahip tüm işlerin evraklarını da bulutta eşitle
+          if (updates.evraklar !== undefined) {
+            const plate = updates.plaka || data.plaka;
+            if (plate && typeof plate === 'string' && plate.trim()) {
+              await supabase
+                .from('shipments')
+                .update({ evraklar: updates.evraklar })
+                .ilike('plaka', plate.trim());
+            }
+          }
+
           return NextResponse.json({ success: true, shipment: data, source: 'supabase' });
         }
       }

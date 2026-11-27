@@ -20,13 +20,15 @@ import {
   FileCheck,
   FileText,
 } from 'lucide-react';
-import { getDocumentsForPlate } from '@/lib/documents';
+import { getDocumentsForPlate, normalizePlate } from '@/lib/documents';
+import { DriverDocument } from '@/lib/types';
 
 interface ShipmentDetailModalProps {
   shipment: Shipment | null;
   onClose: () => void;
   onEdit: (shipment: Shipment) => void;
   onManageDocuments?: (shipment: Shipment) => void;
+  plateDocumentsMap?: Map<string, DriverDocument[]>;
 }
 
 export default function ShipmentDetailModal({
@@ -34,15 +36,15 @@ export default function ShipmentDetailModal({
   onClose,
   onEdit,
   onManageDocuments,
+  plateDocumentsMap,
 }: ShipmentDetailModalProps) {
   const [copied, setCopied] = useState(false);
 
   if (!shipment) return null;
 
   const badge = getStatusBadge(shipment.arac_durumu);
-  const docs = (shipment.evraklar && shipment.evraklar.length > 0)
-    ? shipment.evraklar
-    : getDocumentsForPlate(shipment.plaka);
+  const normPlate = normalizePlate(shipment.plaka);
+  const docs = (normPlate && plateDocumentsMap?.get(normPlate)) || (shipment.evraklar && shipment.evraklar.length > 0 ? shipment.evraklar : getDocumentsForPlate(shipment.plaka));
 
   const cleanPhone = shipment.tel ? shipment.tel.replace(/\D/g, '') : '';
   const waPhone = cleanPhone.startsWith('0')

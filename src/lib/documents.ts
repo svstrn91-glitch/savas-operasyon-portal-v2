@@ -83,6 +83,54 @@ export function findPlateInfoFromShipments(
 }
 
 /**
+ * Tüm sevkiyat kayıtlarını tarayarak her plaka için kayıtlı en güncel evrakları haritalandırır.
+ * Bu sayede aynı plakaya sahip 100 farklı iş olsa dahi, tek bir işe eklenen evrak
+ * o plakaya sahip tüm diğer işlerde de otomatik olarak görünür.
+ */
+export function buildPlateDocumentsMap(
+  shipments?: { plaka?: string; evraklar?: DriverDocument[] }[]
+): Map<string, DriverDocument[]> {
+  const map = new Map<string, DriverDocument[]>();
+  if (!shipments || shipments.length === 0) return map;
+
+  for (const s of shipments) {
+    const norm = normalizePlate(s.plaka);
+    if (!norm) continue;
+
+    if (s.evraklar && s.evraklar.length > 0) {
+      const existing = map.get(norm) || [];
+      const combined = new Map<string, DriverDocument>();
+      for (const d of existing) combined.set(d.id, d);
+      for (const d of s.evraklar) combined.set(d.id, d);
+      map.set(norm, Array.from(combined.values()));
+    }
+  }
+
+  return map;
+}
+
+/**
+ * Belirli bir plakanın evraklarını önce sevkiyat hafızasından, yoksa yerel depolamadan döner.
+ */
+export function getDocumentsForPlateUnified(
+  plate: string | null | undefined,
+  plateDocsMap?: Map<string, DriverDocument[]>
+): DriverDocument[] {
+  const norm = normalizePlate(plate);
+  if (!norm) return [];
+
+  // 1. Önce merkezi sevkiyat haritasından bak (tüm cihazlarla senkron)
+  if (plateDocsMap && plateDocsMap.has(norm)) {
+    const docs = plateDocsMap.get(norm);
+    if (docs && docs.length > 0) return docs;
+  }
+
+  // 2. Yoksa yerel hafızaya bak
+  const localEntry = getPlateEntry(plate);
+  return localEntry?.documents || [];
+}
+
+/**
  * Bir plakaya ait evrakları ve şoför bilgilerini hafızaya kaydeder.
  */
 export function savePlateEntry(

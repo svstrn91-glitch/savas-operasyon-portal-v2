@@ -18,7 +18,8 @@ import {
   Check,
   MessageSquare,
 } from 'lucide-react';
-import { getDocumentsForPlate } from '@/lib/documents';
+import { getDocumentsForPlate, normalizePlate } from '@/lib/documents';
+import { DriverDocument } from '@/lib/types';
 
 interface ShipmentTableProps {
   shipments: Shipment[];
@@ -33,6 +34,7 @@ interface ShipmentTableProps {
   totalCount: number;
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+  plateDocumentsMap?: Map<string, DriverDocument[]>;
 }
 
 export default function ShipmentTable({
@@ -48,6 +50,7 @@ export default function ShipmentTable({
   totalCount,
   onPageChange,
   onPageSizeChange,
+  plateDocumentsMap,
 }: ShipmentTableProps) {
   const [activeStatusMenuId, setActiveStatusMenuId] = useState<string | null>(null);
   const [copiedPlaka, setCopiedPlaka] = useState<string | null>(null);
@@ -143,8 +146,9 @@ export default function ShipmentTable({
                 const badge = getStatusBadge(s.arac_durumu);
                 const isOwner = currentUser?.username.toUpperCase() === s.personel.toUpperCase();
                 const canModify = isAdmin || isOwner;
-                const plateDocs = getDocumentsForPlate(s.plaka);
-                const docCount = (s.evraklar?.length || 0) > 0 ? (s.evraklar?.length || 0) : plateDocs.length;
+                const normPlate = normalizePlate(s.plaka);
+                const plateDocs = (normPlate && plateDocumentsMap?.get(normPlate)) || (s.evraklar && s.evraklar.length > 0 ? s.evraklar : getDocumentsForPlate(s.plaka));
+                const docCount = plateDocs.length;
 
                 return (
                   <tr

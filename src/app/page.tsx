@@ -34,7 +34,7 @@ import SyncWebhookModal from '@/components/SyncWebhookModal';
 import TelegramModal from '@/components/TelegramModal';
 import MonthlyReportModal from '@/components/MonthlyReportModal';
 import VehicleFormatterModal from '@/components/VehicleFormatterModal';
-import { savePlateEntry } from '@/lib/documents';
+import { savePlateEntry, buildPlateDocumentsMap, normalizePlate } from '@/lib/documents';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
@@ -87,6 +87,11 @@ export default function DashboardPage() {
     ((allShipments && allShipments.length > 0 ? allShipments : initialShipments) as Shipment[])
   );
   const [isLoading, setIsLoading] = useState(false);
+
+  // Merkezi plaka-evrak haritası (tüm sevkiyatlardaki evrakları plakalarla eşler)
+  const plateDocumentsMap = useMemo(() => {
+    return buildPlateDocumentsMap(shipments);
+  }, [shipments]);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -580,25 +585,33 @@ export default function DashboardPage() {
 
   const handleSaveDocuments = async (shipmentId: string, documents: DriverDocument[]) => {
     try {
-      // 1. Optimistic state güncellemesi
+      const target = shipments.find((s) => s.id === shipmentId);
+      const targetPlate = target?.plaka;
+      const normPlate = normalizePlate(targetPlate);
+
+      // 1. Optimistic state güncellemesi: Aynı plakaya sahip TÜM sevkiyatları güncelle
       setShipments((prev) =>
-        prev.map((s) => (s.id === shipmentId ? { ...s, evraklar: documents } : s))
+        prev.map((s) => {
+          if (s.id === shipmentId || (normPlate && normalizePlate(s.plaka) === normPlate)) {
+            return { ...s, evraklar: documents };
+          }
+          return s;
+        })
       );
 
       // Seçili detay veya modal açık ise onu da güncelle
-      if (selectedShipmentDetail && selectedShipmentDetail.id === shipmentId) {
-        setSelectedShipmentDetail((prev) => prev ? { ...prev, evraklar: documents } : null);
+      if (selectedShipmentDetail) {
+        setSelectedShipmentDetail((prev) => (prev ? { ...prev, evraklar: documents } : null));
       }
-      if (selectedShipmentForDocs && selectedShipmentForDocs.id === shipmentId) {
-        setSelectedShipmentForDocs((prev) => prev ? { ...prev, evraklar: documents } : null);
+      if (selectedShipmentForDocs) {
+        setSelectedShipmentForDocs((prev) => (prev ? { ...prev, evraklar: documents } : null));
       }
 
       // 2. Plaka kayıt hafızasına da kaydet
-      const target = shipments.find((s) => s.id === shipmentId);
-      if (target && target.plaka) {
-        savePlateEntry(target.plaka, documents, {
-          surucu: target.surucu,
-          tel: target.tel,
+      if (targetPlate) {
+        savePlateEntry(targetPlate, documents, {
+          surucu: target?.surucu,
+          tel: target?.tel,
         });
       }
 
@@ -606,7 +619,7 @@ export default function DashboardPage() {
       await fetch(`/api/shipments/${shipmentId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ evraklar: documents }),
+        body: JSON.stringify({ evraklar: documents, plaka: targetPlate }),
       });
     } catch (err) {
       console.error('Evraklar güncellenirken hata oluştu:', err);
@@ -987,6 +1000,7 @@ export default function DashboardPage() {
                 setPageSize(size);
                 setCurrentPage(1);
               }}
+              plateDocumentsMap={plateDocumentsMap}
             />
           </div>
         )}
@@ -1018,6 +1032,7 @@ export default function DashboardPage() {
           setIsModalOpen(true);
         }}
         onManageDocuments={(s) => setSelectedShipmentForDocs(s)}
+        plateDocumentsMap={plateDocumentsMap}
       />
 
       <DriverDocumentsModal
@@ -1025,6 +1040,7 @@ export default function DashboardPage() {
         onClose={() => setSelectedShipmentForDocs(null)}
         shipment={selectedShipmentForDocs}
         onSaveDocuments={handleSaveDocuments}
+        plateDocumentsMap={plateDocumentsMap}
       />
 
       <SupabaseModal
