@@ -56,6 +56,33 @@ export function getDocumentsForPlate(plate: string | null | undefined): DriverDo
 }
 
 /**
+ * Verilen plakaya ait geçmiş sevkiyat kayıtlarından evrak ve şoför bilgilerini bulur.
+ * Bu sayede farklı bilgisayar veya cihazlardan giriş yapıldığında bile ortak veritabanından
+ * otomatik doldurma ve evrak eşleşmesi sağlanır.
+ */
+export function findPlateInfoFromShipments(
+  plate: string | null | undefined,
+  shipments?: { plaka?: string; surucu?: string; tel?: string; evraklar?: DriverDocument[] }[]
+): { documents: DriverDocument[]; driver: string; phone: string } | null {
+  const norm = normalizePlate(plate);
+  if (!norm || !shipments || shipments.length === 0) return null;
+
+  for (const s of shipments) {
+    if (normalizePlate(s.plaka) === norm) {
+      if ((s.evraklar && s.evraklar.length > 0) || s.surucu || s.tel) {
+        return {
+          documents: s.evraklar || [],
+          driver: s.surucu || '',
+          phone: s.tel || '',
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
  * Bir plakaya ait evrakları ve şoför bilgilerini hafızaya kaydeder.
  */
 export function savePlateEntry(

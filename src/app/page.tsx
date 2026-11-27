@@ -1005,6 +1005,7 @@ export default function DashboardPage() {
         companiesList={dynamicCompaniesList}
         suppliersList={dynamicSuppliersList}
         citiesList={dynamicCitiesList}
+        existingShipments={shipments}
       />
 
       <ShipmentDetailModal

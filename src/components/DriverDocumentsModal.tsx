@@ -25,7 +25,10 @@ import {
   AlertCircle,
   File,
   Image as ImageIcon,
+  Cloud,
+  CloudUpload,
 } from 'lucide-react';
+import { uploadDriverDocument, deleteDriverDocumentFromStorage } from '@/lib/storage';
 
 interface DriverDocumentsModalProps {
   isOpen: boolean;
@@ -44,6 +47,7 @@ export default function DriverDocumentsModal({
   const [docType, setDocType] = useState<DriverDocument['type']>('ehliyet');
   const [docName, setDocName] = useState('Sürücü Ehliyeti');
   const [selectedFile, setSelectedFile] = useState<{
+    file: File;
     dataUrl: string;
     fileType: string;
     fileSize: number;
@@ -113,6 +117,7 @@ export default function DriverDocumentsModal({
     const reader = new FileReader();
     reader.onload = () => {
       setSelectedFile({
+        file,
         dataUrl: reader.result as string,
         fileType: file.type,
         fileSize: file.size,
@@ -122,7 +127,7 @@ export default function DriverDocumentsModal({
     reader.readAsDataURL(file);
   };
 
-  const handleAddDocument = (e: React.FormEvent) => {
+  const handleAddDocument = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
       alert('Lütfen bir evrak dosyası (resim veya PDF) seçin.');
@@ -131,41 +136,60 @@ export default function DriverDocumentsModal({
 
     setIsUploading(true);
 
-    const newDoc: DriverDocument = {
-      id: `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      type: docType,
-      name: docName.trim() || 'Şoför Evrakı',
-      file_url: selectedFile.dataUrl,
-      file_type: selectedFile.fileType,
-      file_size: selectedFile.fileSize,
-      uploaded_at: new Date().toISOString(),
-      plaka: shipment.plaka,
-    };
+    try {
+      // 1. Buluta (Supabase Storage) yükle - başarısız olursa güvenli fallback olarak base64
+      const uploadRes = await uploadDriverDocument(selectedFile.file, shipment.plaka);
 
-    // 1. Plaka hafızasına kaydet (Gelecek tüm sevkiyatlar için kalıcı)
-    const updatedDocs = addDocumentToPlate(shipment.plaka, newDoc, {
-      surucu: shipment.surucu,
-      tel: shipment.tel,
-    });
+      const newDoc: DriverDocument = {
+        id: `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        type: docType,
+        name: docName.trim() || 'Şoför Evrakı',
+        file_url: uploadRes.url,
+        file_type: uploadRes.type || selectedFile.fileType,
+        file_size: uploadRes.size || selectedFile.fileSize,
+        uploaded_at: new Date().toISOString(),
+        plaka: shipment.plaka,
+      };
 
-    setDocuments(updatedDocs);
+      // 2. Plaka hafızasına kaydet (Gelecek tüm sevkiyatlar için)
+      const updatedDocs = addDocumentToPlate(shipment.plaka, newDoc, {
+        surucu: shipment.surucu,
+        tel: shipment.tel,
+      });
 
-    // 2. Aktif sevkiyata bağla
-    onSaveDocuments(shipment.id, updatedDocs);
+      setDocuments(updatedDocs);
 
-    // Formu temizle
-    setSelectedFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-    setIsUploading(false);
+      // 3. Aktif sevkiyata bağla ve Supabase DB'ye kaydet
+      onSaveDocuments(shipment.id, updatedDocs);
 
-    setSuccessToast(
-      `✅ "${newDoc.name}" başarıyla yüklendi ve ${shipment.plaka} plakasına kalıcı olarak bağlandı!`
-    );
-    setTimeout(() => setSuccessToast(null), 4000);
+      // Formu temizle
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+
+      const storageTypeLabel =
+        uploadRes.storage === 'supabase'
+          ? '☁️ Bulut Depolamaya yüklendi (Tüm cihazlardan erişilebilir)'
+          : 'Yerel olarak kaydedildi';
+
+      setSuccessToast(
+        `✅ "${newDoc.name}" ${storageTypeLabel} ve ${shipment.plaka} plakasına bağlandı!`
+      );
+      setTimeout(() => setSuccessToast(null), 4500);
+    } catch (err) {
+      console.error('Evrak yükleme hatası:', err);
+      alert('Evrak kaydedilirken bir hata oluştu.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
-  const handleDeleteDocument = (docId: string, docName: string) => {
+  const handleDeleteDocument = async (docId: string, docName: string) => {
     if (!confirm(`"${docName}" belgesini silmek istediğinize emin misiniz?`)) return;
+
+    const docToDelete = documents.find((d) => d.id === docId);
+    if (docToDelete?.file_url) {
+      await deleteDriverDocumentFromStorage(docToDelete.file_url);
+    }
 
     const updated = removeDocumentFromPlate(shipment.plaka, docId);
     setDocuments(updated);
@@ -210,7 +234,11 @@ export default function DriverDocumentsModal({
   };
 
   const handleShareWhatsApp = (doc: DriverDocument) => {
-    const text = `🚛 *Salke Lojistik - Şoför Evrakı*\nPlaka: *${shipment.plaka}*\nSürücü: ${shipment.surucu || '-'}\nEvrak: *${doc.name}* (${doc.type.toUpperCase()})\nYükleme Tarihi: ${new Date(doc.uploaded_at).toLocaleDateString('tr-TR')}`;
+    const isCloud = doc.file_url && !doc.file_url.startsWith('data:');
+    let text = `🚛 *Salke Lojistik - Şoför Evrakı*\nPlaka: *${shipment.plaka}*\nSürücü: ${shipment.surucu || '-'}\nEvrak: *${doc.name}* (${doc.type.toUpperCase()})\nYükleme Tarihi: ${new Date(doc.uploaded_at).toLocaleDateString('tr-TR')}`;
+    if (isCloud) {
+      text += `\n\n📄 Belgeyi Görüntüle / İndir:\n${doc.file_url}`;
+    }
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
   };
@@ -366,9 +394,16 @@ export default function DriverDocumentsModal({
                 <button
                   type="submit"
                   disabled={isUploading}
-                  className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer"
+                  className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed flex items-center space-x-1.5"
                 >
-                  {isUploading ? 'Yükleniyor...' : 'Evrakı Kaydet'}
+                  {isUploading ? (
+                    <>
+                      <CloudUpload className="w-3.5 h-3.5 animate-bounce" />
+                      <span>Buluta Yükleniyor...</span>
+                    </>
+                  ) : (
+                    <span>Evrakı Kaydet</span>
+                  )}
                 </button>
               </div>
             )}
@@ -441,6 +476,14 @@ export default function DriverDocumentsModal({
                             <span className="text-[10px] text-slate-400 font-mono">
                               {formatFileSize(doc.file_size)}
                             </span>
+                            {doc.file_url && !doc.file_url.startsWith('data:') && (
+                              <span
+                                className="inline-flex items-center text-[10px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 px-1.5 py-0.2 rounded border border-sky-200 dark:border-sky-800"
+                                title="Bulut Depolama (Tüm cihazlardan erişilebilir)"
+                              >
+                                <Cloud className="w-2.5 h-2.5 mr-0.5" /> Bulut
+                              </span>
+                            )}
                           </div>
                           <h5
                             className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400"

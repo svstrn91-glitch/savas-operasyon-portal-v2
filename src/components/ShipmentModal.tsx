@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Shipment, ShipmentStatus, User, Commissions, DriverDocument } from '@/lib/types';
 import { calculateProfit, formatCurrency } from '@/lib/utils';
-import { getPlateEntry, savePlateEntry } from '@/lib/documents';
+import { getPlateEntry, savePlateEntry, findPlateInfoFromShipments } from '@/lib/documents';
 import {
   X,
   Truck,
@@ -31,6 +31,7 @@ interface ShipmentModalProps {
   companiesList: string[];
   suppliersList: string[];
   citiesList: string[];
+  existingShipments?: Shipment[];
 }
 
 export default function ShipmentModal({
@@ -43,6 +44,7 @@ export default function ShipmentModal({
   companiesList,
   suppliersList,
   citiesList,
+  existingShipments,
 }: ShipmentModalProps) {
   const isEditing = Boolean(shipmentToEdit);
 
@@ -164,7 +166,28 @@ export default function ShipmentModal({
     setPlaka(upperVal);
 
     if (upperVal.trim().length >= 3) {
-      const entry = getPlateEntry(upperVal);
+      // 1. Önce yerel hafızaya bak
+      let entry = getPlateEntry(upperVal);
+
+      // 2. Yerel hafızada yoksa veya evrakı yoksa tüm geçmiş sevkiyatlar içinden bul (cihazlar arası bulut hafızası)
+      if ((!entry || !entry.documents || entry.documents.length === 0) && existingShipments && existingShipments.length > 0) {
+        const fromShipments = findPlateInfoFromShipments(upperVal, existingShipments);
+        if (fromShipments) {
+          entry = {
+            plate: upperVal,
+            documents: fromShipments.documents,
+            driver: fromShipments.driver || entry?.driver,
+            phone: fromShipments.phone || entry?.phone,
+            updatedAt: new Date().toISOString(),
+          };
+          // Yerel önbelleğe de senkronize et
+          savePlateEntry(upperVal, fromShipments.documents, {
+            surucu: fromShipments.driver,
+            tel: fromShipments.phone,
+          });
+        }
+      }
+
       if (entry) {
         let hasDocs = false;
         if (entry.documents && entry.documents.length > 0) {

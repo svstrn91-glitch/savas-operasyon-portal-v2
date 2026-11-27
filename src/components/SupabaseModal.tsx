@@ -115,9 +115,12 @@ CREATE TABLE IF NOT EXISTS public.shipments (
     oran NUMERIC(8,4) DEFAULT 0.0000,
     arac_durumu TEXT DEFAULT 'FATURA KESİLEBİLİR',
     komisyonlar JSONB DEFAULT '{"ali":0,"senol":0,"berat":0,"cuneyt":0,"betul":0,"ayten":0,"gokhan":0,"murat":0}'::jsonb,
+    evraklar JSONB DEFAULT '[]'::jsonb,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS evraklar JSONB DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS idx_shipments_tarih ON public.shipments (tarih DESC);
 CREATE INDEX IF NOT EXISTS idx_shipments_personel ON public.shipments (personel);
@@ -125,10 +128,62 @@ CREATE INDEX IF NOT EXISTS idx_shipments_firma ON public.shipments (firma_ismi);
 CREATE INDEX IF NOT EXISTS idx_shipments_durum ON public.shipments (arac_durumu);
 
 ALTER TABLE public.shipments ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations for anon" ON public.shipments;
 CREATE POLICY "Allow all operations for anon" ON public.shipments FOR ALL USING (true) WITH CHECK (true);
+
+-- Storage Bucket ve İzinler (Şoför Evrakları İçin)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'driver-documents',
+    'driver-documents',
+    true,
+    10485760,
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "Public Select driver-documents" ON storage.objects;
+DROP POLICY IF EXISTS "Public Insert driver-documents" ON storage.objects;
+DROP POLICY IF EXISTS "Public Update driver-documents" ON storage.objects;
+DROP POLICY IF EXISTS "Public Delete driver-documents" ON storage.objects;
+
+CREATE POLICY "Public Select driver-documents" ON storage.objects FOR SELECT USING (bucket_id = 'driver-documents');
+CREATE POLICY "Public Insert driver-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'driver-documents');
+CREATE POLICY "Public Update driver-documents" ON storage.objects FOR UPDATE USING (bucket_id = 'driver-documents');
+CREATE POLICY "Public Delete driver-documents" ON storage.objects FOR DELETE USING (bucket_id = 'driver-documents');
 `;
     navigator.clipboard.writeText(sql);
     alert('Supabase SQL Şeması panoya kopyalandı! Supabase panelinde SQL Editor sekmesine yapıştırıp "RUN" diyebilirsiniz.');
+  };
+
+  const handleCopyStorageSql = () => {
+    const sql = `-- =========================================================================
+-- SALKE LOJİSTİK - EVRAKLAR & BULUT DEPOLAMA GÜNCELLEMESİ (SQL)
+-- =========================================================================
+ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS evraklar JSONB DEFAULT '[]'::jsonb;
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+    'driver-documents',
+    'driver-documents',
+    true,
+    10485760,
+    ARRAY['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "Public Select driver-documents" ON storage.objects;
+DROP POLICY IF EXISTS "Public Insert driver-documents" ON storage.objects;
+DROP POLICY IF EXISTS "Public Update driver-documents" ON storage.objects;
+DROP POLICY IF EXISTS "Public Delete driver-documents" ON storage.objects;
+
+CREATE POLICY "Public Select driver-documents" ON storage.objects FOR SELECT USING (bucket_id = 'driver-documents');
+CREATE POLICY "Public Insert driver-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'driver-documents');
+CREATE POLICY "Public Update driver-documents" ON storage.objects FOR UPDATE USING (bucket_id = 'driver-documents');
+CREATE POLICY "Public Delete driver-documents" ON storage.objects FOR DELETE USING (bucket_id = 'driver-documents');
+`;
+    navigator.clipboard.writeText(sql);
+    alert('Evrak & Bulut Depolama SQL güncellemesi panoya kopyalandı! Supabase panelinde SQL Editor sekmesine yapıştırıp "RUN" butonuna basınız.');
   };
 
   if (!isOpen) return null;
@@ -230,10 +285,32 @@ CREATE POLICY "Allow all operations for anon" ON public.shipments FOR ALL USING 
             </div>
             <button
               onClick={handleCopySql}
-              className="inline-flex items-center space-x-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 dark:bg-slate-700 text-white hover:bg-slate-700 dark:hover:bg-slate-600 shadow-sm transition-colors"
+              className="inline-flex items-center space-x-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 dark:bg-slate-700 text-white hover:bg-slate-700 dark:hover:bg-slate-600 shadow-sm transition-colors cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>SQL&apos;i Kopyala</span>
+            </button>
+          </div>
+
+          {/* Evrak & Bulut Depolama Güncellemesi Butonu */}
+          <div className="flex items-center justify-between p-3 bg-gradient-to-r from-sky-500/10 via-indigo-500/5 to-transparent rounded-xl border border-sky-500/20">
+            <div>
+              <span className="font-bold text-sky-900 dark:text-sky-200 block text-xs flex items-center gap-1.5">
+                <span>☁️ Evrak & Bulut Depolama Güncellemesi (SQL)</span>
+                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-sky-500/20 text-sky-600 dark:text-sky-300">
+                  Önemli
+                </span>
+              </span>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Evrakları Supabase Storage bulutunda tutup tüm cihazlardan erişmek için tek tıkla güncelleyin
+              </p>
+            </div>
+            <button
+              onClick={handleCopyStorageSql}
+              className="inline-flex items-center space-x-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition-colors cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Evrak SQL Kopyala</span>
             </button>
           </div>
 
