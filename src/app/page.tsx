@@ -500,7 +500,7 @@ export default function DashboardPage() {
 
   const handleResetFilters = () => {
     setFilters({
-      ay: '11',
+      ay: '12',
       personel: currentUser?.role === 'operator' ? currentUser.username.toUpperCase() : 'TÜMÜ',
       firma: 'TÜMÜ',
       durum: 'TÜMÜ',

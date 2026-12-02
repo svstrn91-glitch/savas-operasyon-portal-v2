@@ -56,7 +56,7 @@ export default function FilterBar({
   ];
 
   const hasActiveFilters =
-    (filters.ay && filters.ay !== '11') ||
+    (filters.ay && filters.ay !== '12') ||
     (filters.personel && filters.personel !== 'TÜMÜ') ||
     (filters.firma && filters.firma !== 'TÜMÜ') ||
     (filters.durum && filters.durum !== 'TÜMÜ') ||
@@ -95,11 +95,12 @@ export default function FilterBar({
           <div className="relative">
             <Calendar className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
             <select
-              value={filters.ay || '11'}
+              value={filters.ay || '12'}
               onChange={(e) => onFilterChange({ ay: e.target.value })}
               className="w-full pl-9.5 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-indigo-500/30 dark:border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-950 dark:text-indigo-200 font-bold focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer transition-all shadow-xs"
             >
-              <option value="11">Dönem: KASIM 2026 (Aktif)</option>
+              <option value="12">Dönem: ARALIK 2026 (Aktif)</option>
+              <option value="11">Dönem: KASIM 2026</option>
               <option value="10">Dönem: EKİM 2026</option>
               <option value="9">Dönem: EYLÜL 2026</option>
               <option value="8">Dönem: AĞUSTOS 2026</option>
