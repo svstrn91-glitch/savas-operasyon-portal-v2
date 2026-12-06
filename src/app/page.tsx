@@ -707,6 +707,7 @@ export default function DashboardPage() {
         success?: boolean;
         error?: string;
         totalRows?: number;
+        deletedRows?: number;
         durationMs?: number;
       } = await res.json();
 
@@ -718,7 +719,7 @@ export default function DashboardPage() {
       const duration = Math.round((data.durationMs ?? 0) / 1000);
       setLastSyncTime(new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
       setSyncToast({
-        message: `✅ Google Sheets ile eşitlendi: Toplam ${count} sevkiyat güncellendi! (${duration > 0 ? `${duration}s` : 'Tamamlandı'})`,
+        message: `✅ Google Sheets eşitlendi: ${count} kayıt güncellendi, ${data.deletedRows ?? 0} silinen kayıt portaldan kaldırıldı. (${duration > 0 ? `${duration}s` : 'Tamamlandı'})`,
         type: 'success',
       });
       await fetchShipments(filters.ay);

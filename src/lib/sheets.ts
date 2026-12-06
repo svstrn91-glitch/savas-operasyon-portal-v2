@@ -88,6 +88,7 @@ export interface SyncResult {
   success: boolean;
   totalRows: number;
   importedToSupabase: number;
+  deletedRows: number;
   durationMs: number;
   timestamp: string;
   error?: string;
@@ -157,6 +158,7 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
     }
 
     let importedCount = 0;
+    let deletedCount = 0;
     const supabase = getSupabase();
     if (process.env.VERCEL && !supabase) {
       throw new Error('Sheets verisini kalıcı kaydetmek için Vercel Production Supabase ayarları eksik.');
@@ -183,6 +185,44 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
         );
         importedCount += results.reduce((acc, count) => acc + count, 0);
       }
+
+      const sheetIds = new Set(shipments.map((shipment) => shipment.id));
+      const existingIds: string[] = [];
+      for (let offset = 0; ; offset += CHUNK_SIZE) {
+        const { data, error } = await supabase
+          .from('shipments')
+          .select('id')
+          .order('id', { ascending: true })
+          .range(offset, offset + CHUNK_SIZE - 1);
+        if (error) {
+          throw new Error(`Supabase kayıtları kontrol edilemedi: ${error.message}`);
+        }
+
+        existingIds.push(...(data || []).map((row) => String(row.id)));
+        if (!data || data.length < CHUNK_SIZE) break;
+      }
+
+      const staleIds = existingIds.filter((id) => !sheetIds.has(id));
+      for (let offset = 0; offset < staleIds.length; offset += CHUNK_SIZE) {
+        const idChunk = staleIds.slice(offset, offset + CHUNK_SIZE);
+        const { data, error } = await supabase
+          .from('shipments')
+          .delete()
+          .in('id', idChunk)
+          .select('id');
+        if (error) {
+          throw new Error(`Sheets’te olmayan kayıtlar silinemedi: ${error.message}`);
+        }
+        if (!data || data.length !== idChunk.length) {
+          throw new Error(`Sheets’te olmayan kayıtların tamamı silinemedi (${data?.length || 0}/${idChunk.length}).`);
+        }
+        deletedCount += data.length;
+      }
+    } else if (typeof global !== 'undefined') {
+      const sheetIds = new Set(shipments.map((shipment) => shipment.id));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const previousShipments = (global as any).__memoryShipments as Shipment[] | undefined;
+      deletedCount = (previousShipments || []).filter((shipment) => !sheetIds.has(shipment.id)).length;
     }
 
     if (typeof global !== 'undefined') {
@@ -199,6 +239,7 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       success: true,
       totalRows: shipments.length,
       importedToSupabase: importedCount,
+      deletedRows: deletedCount,
       durationMs,
       timestamp: new Date().toISOString(),
     };
@@ -213,6 +254,7 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       success: false,
       totalRows: 0,
       importedToSupabase: 0,
+      deletedRows: 0,
       durationMs: Date.now() - startTime,
       timestamp: new Date().toISOString(),
       error: err instanceof Error ? err.message : String(err),
