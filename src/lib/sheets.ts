@@ -1,4 +1,4 @@
-import { getSupabase, isSupabaseConfigured } from './supabase';
+import { getSupabase } from './supabase';
 import { Shipment, Commissions, ShipmentStatus } from './types';
 
 export const DEFAULT_SHEETS_SCRIPT_URL =
@@ -152,40 +152,46 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       }
     }
 
-    // Update global in-memory store if present
-    if (typeof global !== 'undefined') {
-      const reversed = [...shipments].reverse();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (global as any).__memoryShipments = reversed;
+    if (shipments.length === 0) {
+      throw new Error('Google Sheets verisinde geçerli sevkiyat kaydı bulunamadı.');
     }
 
     let importedCount = 0;
-    if (isSupabaseConfigured()) {
-      const supabase = getSupabase();
-      if (supabase) {
-        const CHUNK_SIZE = 1000;
-        const chunks: Shipment[][] = [];
-        for (let i = 0; i < shipments.length; i += CHUNK_SIZE) {
-          chunks.push(shipments.slice(i, i + CHUNK_SIZE));
-        }
+    const supabase = getSupabase();
+    if (process.env.VERCEL && !supabase) {
+      throw new Error('Sheets verisini kalıcı kaydetmek için Vercel Production Supabase ayarları eksik.');
+    }
 
-        // Supabase bağlantısını hızlandırmak için 4'erli paralel paketler halinde yükle
-        const CONCURRENCY = 4;
-        for (let i = 0; i < chunks.length; i += CONCURRENCY) {
-          const batch = chunks.slice(i, i + CONCURRENCY);
-          const results = await Promise.all(
-            batch.map(async (chunk, bIdx) => {
-              const { error } = await supabase.from('shipments').upsert(chunk, { onConflict: 'id' });
-              if (error) {
-                console.error(`Supabase sync chunk (${i + bIdx}) hatası:`, error.message);
-                return 0;
-              }
-              return chunk.length;
-            })
-          );
-          importedCount += results.reduce((acc, count) => acc + count, 0);
-        }
+    if (supabase) {
+      const CHUNK_SIZE = 1000;
+      const chunks: Shipment[][] = [];
+      for (let i = 0; i < shipments.length; i += CHUNK_SIZE) {
+        chunks.push(shipments.slice(i, i + CHUNK_SIZE));
       }
+
+      const CONCURRENCY = 4;
+      for (let i = 0; i < chunks.length; i += CONCURRENCY) {
+        const batch = chunks.slice(i, i + CONCURRENCY);
+        const results = await Promise.all(
+          batch.map(async (chunk, bIdx) => {
+            const { error } = await supabase.from('shipments').upsert(chunk, { onConflict: 'id' });
+            if (error) {
+              throw new Error(`Supabase eşitleme paketi ${i + bIdx + 1} başarısız: ${error.message}`);
+            }
+            return chunk.length;
+          })
+        );
+        importedCount += results.reduce((acc, count) => acc + count, 0);
+      }
+    }
+
+    if (typeof global !== 'undefined') {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (global as any).__memoryShipments = [...shipments].reverse();
+    }
+
+    if (supabase && importedCount !== shipments.length) {
+      throw new Error(`Sheets verisinin tamamı kaydedilemedi (${importedCount}/${shipments.length}).`);
     }
 
     const durationMs = Date.now() - startTime;
@@ -201,7 +207,7 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       lastSyncResult: finalResult,
     });
     return finalResult;
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Google Sheets Sync Hatası:', err);
     const errorResult: SyncResult = {
       success: false,
@@ -209,7 +215,7 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       importedToSupabase: 0,
       durationMs: Date.now() - startTime,
       timestamp: new Date().toISOString(),
-      error: err?.message || String(err),
+      error: err instanceof Error ? err.message : String(err),
     };
     setSyncState({
       isSyncInProgress: false,
