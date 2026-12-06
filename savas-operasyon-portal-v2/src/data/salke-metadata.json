@@ -1,0 +1,1808 @@
+{
+  "total_shipments": 10351,
+  "total_alis": 116274214.47,
+  "total_satis": 141176082.92,
+  "total_kar": 23305291.45,
+  "overall_margin": 0.2004,
+  "companies": [
+    "ABC ANALİTİK BİYOTEKNOLOJİ VE ÇEVRE LABORATUAR CİHAZLARI SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ABS POLİÜRETAN VE TEKSTİL DIŞ TİCARET ANONİM ŞİRKETİ",
+    "ACL PLASTİK AMBALAJ GIDA KİMYA MAKİNA SAN. VE TİC. LTD. ŞTİ.",
+    "ADA İLERİ TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ADATECH GLOBAL LOJİSTİK LİMİTED ŞİRKETİ",
+    "AEC KİMYA SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "AGK YER KAPLAMALARI PAZARLAMA İNŞAAT VE SANAYİ LİMİTED ŞİRKETİ",
+    "AGL GLOBAL LOJİSTİK VE DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "AGY MUTFAK EŞYALARI SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "AHMET AYDENİZ İNŞAAT GIDA TURİZM TİCARET A.Ş.- GÜLERMAK AĞIR SANAYİ İNŞAAT VE TAAH A.Ş. İŞ ORTAKLIĞI",
+    "AIR CONTROL MÜH. ISITMA SOĞUTMA HAV. SAN.TİC.LTD.ŞTİ.",
+    "AKCA LOJİSTİK HİZMETLERİ VE TİCARETANONİM ŞİRKETİ",
+    "AKRİKEM KİMYA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "AKSA AFYON DOGAL GAZ DAGITIM ANONIM ŞİRKETİ",
+    "AKSA ANKARA MAKİNA SATIŞ VE SERVİS ANONİM ŞİRKETİ",
+    "AKSA BALIKESİR DOĞALGAZ DAĞITIM A.Ş.",
+    "AKSA BANDIRMA DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA BİLECİK BOLU DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA DÜZCE EREĞLİ DOGAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA ENERJİ ÜRETİM ANONİM ŞİRKETİ",
+    "AKSA GEMLİK DOĞAL GAZ DAGITIM ANONİM ŞİRKETİ",
+    "AKSA GÖYNÜK ENERJİ ÜRETİM ANONİM ŞİRKETİ",
+    "AKSA JENERATÖR SANAYİ ANONİM ŞİRKETİ",
+    "AKSA KARADENIZ DOĞAL GAZ DAGITIM ANONIM ŞİRKETİ",
+    "AKSA MALATYA DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA MANİSA DOĞALGAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA MUSTAFAKEMALPAŞA SUSURLUK KARACABEY DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA MÜŞTERİ ÇÖZÜMLERİ A.Ş.",
+    "AKSA ORDU GİRESUN DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA TOKAT AMASYA DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA VAN DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA ÇANAKKALE DOĞAL GAZ ANONİM ŞİRKETİ",
+    "AKSA ÇUKUROVA DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSA ŞANLIURFA DOĞALGAZ DAĞITIM ANONİM ŞİRKETİ",
+    "AKSAN KOZMETİK SAN. VE TİC A.Ş.",
+    "AKTA YAPI MAKİNA İNŞAAT PETROL NAKLİYE MAD.OTO.İTH.İHR.SAN.TİC.A.Ş.",
+    "AKYÜZ İŞ AYAKKABILARI SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "AKÇALI BOYA VE KİMYA SAN.TİC.A.Ş.",
+    "ALBARS GIDA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "ALIŞAN LOJİSTİK ANONİM ŞİRKETİ",
+    "ALPA ENDÜSTRİYEL KİMYA SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ALPEDO GIDA SAN.VE TİC.A.Ş",
+    "ALPSO İÇ VE DIŞ TİCARET SOĞUTMA MAKİNE İMALAT İNŞAAT TAAHHÜT LİMİTED ŞİRKETİ",
+    "ALPTEK TEKNOLOJİK SİSTEMLER VE MÜHENDİSLİK ANONİM ŞİRKETİ",
+    "ALPTEKİNDYES BOYA VE KİMYA SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "ALTERNATİF TAS.MÜH.İNŞ.MAD.TE.SAĞ.TUR.NAK.PAZ.SAN.TİC.LTD.STİ.",
+    "ALİ ÇELİKTEPE",
+    "ANATORA KİMYEVİ MADDELER TİCARET VE SANAYİ LİMİTED ŞİRKETİ",
+    "ANT GLOBAL MÜTEAHHİTLİK İNŞAAT VE TİCARET LİMİTED ŞİRKETİ",
+    "ANTALYA HASAT PLASTIK SANAYİ VE TİCARET ANONIM ŞİRKETİ",
+    "ARD TEDARİK DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "AREM AYAKKABICILIK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ARK GRUP TASARIM İNŞAAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ARZU KORU",
+    "ASAV LOJİSTİK HİZMETLERİ A.Ş.",
+    "ASLAN ER METAL SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ATLASBİL İÇ VE DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "AVA PROSES TEKNOLOJİLERİ SAN. VE TİC. LTD. ŞTİ.",
+    "AVANTAJ ETİKET BARKOD ÜRETİM SİS. SAN. VE TİC. LTD. ŞTİ.",
+    "AVD TARIM ÜRÜNLERİ VE İNŞAAT SANAYİ TİCARET LTD. ŞTİ.",
+    "AVL TR MÜHENDİSLİK VE TEST SİSTEMLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "AY PAS METAL SOĞUTMA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "AYSEL KARAKIŞ",
+    "AYSUN ŞAHİN",
+    "AYTU GIDA PAZARLAMA VE İNŞAAT LİMİTED ŞİRKETİ",
+    "Acran Boğaziçi Kimya A.Ş.",
+    "B.A.G AMBALAJ SAN.VE TİC.AŞ.",
+    "BALOĞLU İNŞAAT TİCARET SAN.LTD.ŞTİ.",
+    "BALTUR İNŞAAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "BARLAS TRANS SERVİS HİZMETLERİ TAMİR BAKIM TEKSTİL ULUSLARARASI NAKLİYAT SANAYİ VE TİCARET",
+    "BATI GIDA SAN. TİC. LTD. ŞTİ.",
+    "BAŞARAN KURU MEYVE ORGANİK TARIM ÜRÜNLERİ SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "BEHÇET EKİNCİ",
+    "BESA KİMYEVİ MADDELER SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "BEYBİ PLASTİK FABRİKASI SANAYİ ANONİM ŞİRKETİ",
+    "BEYZA GIDA TİC. SAN. LTD. ŞTİ",
+    "BEŞAS AYAKKABICILIK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "BOR BİYOKÜTLE ENERJİ YATIRIM ANONİM ŞİRKETİ",
+    "BOREX SOĞUTMA SİSTEMLERİ İMALAT SANAYİ VE DIŞ TİCARET LTD. ŞTİ.",
+    "BORK HEALTH İLAÇ KOZMETİK MAKİNE ÜRETİM SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "BOY PANEL YAPI SİSTEMLERİ MÜHENDİSLİK MÜŞAVİRLİK İTHALAT İHRACAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "BPW OTOMOTİV ANONİM ŞİRKETİ",
+    "BT WOOD MOBİLYA SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "BTE KİMYA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "BURAK AMBALAJ SAN TİC AŞ",
+    "Bentcam Kompozit Mobilya Sanayi ve Tic. A.Ş",
+    "Birtürk Gıda İhtiyaç İht. Mad. Teks. Paz. Dağ. İth. İhr. Ltd. Şti.",
+    "BİAS MÜHENDİSLİK LTD.ŞTİ",
+    "BİBUS ENDÜSTRİYEL ÜRÜNLERİ SAN. VE TİC. A.Ş.",
+    "BİGADİÇ BELEDİYESİ İŞLETME VE İŞTİRAKLER MÜDÜRLÜĞÜ",
+    "BİLAL BAKIŞ",
+    "BİLGE LOJİSTİK TURİZM TAŞIMACILIK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "BİLKAY GLOBAL LOJİSTİK ANONİM ŞİRKETİ",
+    "BİOBEKA STERİL KİMYA SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "BİVAŞ AMBALAJ SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "CAS LOJİSTİK LTD.ŞTİ.",
+    "CASTLE GROUP GIDA TARIM KİMYA SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "CEVA ETA ELEKTRONIK TASIMACILIK AGI TASIMACILIK VE TICARET ANONIM SIRKETI",
+    "CEVTAŞ MADENCİLİK İNŞAAT NAKLİYAT TARIM VE GIDA ÜRÜNLERİ TURİZM SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "CLYDE BERGEMANN TR ENERJİ SERVİS A.Ş.",
+    "COMEFRİ FAN SİSTEMLERİ",
+    "COMEFRİ FAN SİSTEMLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "CONTURK SHIPPING LOJİSTİK HİZMETLERİ LİMİTED ŞİRKETİ",
+    "COOKCASE KARDEŞLER ZÜCCACİYE TOPTAN PERAKENDE SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "CORİN YAPI GEREÇLERİ SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "COSMA GLOBAL DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "COSMESA KOZMETİK SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "COZAS İTHALAT VE İHRACAT ANONİM ŞİRKETİ",
+    "DAREN LOJ.TAŞ.PET.İNŞ.TAR.HAY.GIDA SAN.VE TİC.A.Ş",
+    "DAVET OTOMOTİV SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "DECONART YAPI A.Ş.",
+    "DENİZ SEBASTİAN TÜRKMEN",
+    "DENİZCİ OTO. TUR.GIDA LOJ.SAN.TİC.LTD.ŞT",
+    "DEPPOT BANYO EKİPMANLARI SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "DORE TENTE PERGOLA SİSTEMLERİ LİMİTED ŞİRKETİ",
+    "DORUK ULAŞTIRMA LOJİSTİK HİZMETLERİ İÇ VE DIŞ TİCARET ANONİM ŞİRKETİ",
+    "DORUK ULUSLARARASI LOJİSTİK DIŞ.TİC.LTD.ŞTİ.",
+    "DOĞRU İŞ OTOMOTİV VETİC.LTD.ŞTİ.",
+    "DTİ TOZSUZLAŞTIRMA TEKNOLOJİLERİ SAN. VE TİC. A.Ş.",
+    "DİNÇ YALITIM VE YAPI MALZEMELERI ITHALAT IHRACAT SANAYI TICARET LIMITED SIRKETI",
+    "DİNÇER LOJİSTİK ANONİM ŞİRKETİ",
+    "DİSC MUSİC PRODÜKSİYON TEKNİK HİZMETLER SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "DİVİGER YAPI TEKNOLOJİ A.Ş.",
+    "ECO COOLER HAVALANDIRMA VE SAGLIK ÜRÜNLERI INSAAT DIS TICARET LIMITED SIRKETI",
+    "ECOTAB TEMİZLİK MALZEMELERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "EFS FİLTRE MAKİNA TİC.LTD.ŞTİ.",
+    "EGE YAT HİZMETLERİ TURİZM SANAYİ VE TİCARET A.Ş.",
+    "EGEBORU PLASTİK SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "EGEDEN GIDA TEMZ. MAD. MALZ. KOZM. ÜRÜNLERİ PAZ. SAN. VE TİC. A.Ş.",
+    "EKERSAN PETROL VE AKIŞKAN TEK.SAN.TİC.LTD.ŞTİ.",
+    "EKREM KESKİN ORT",
+    "EKSEN ULUS.LOJİSTİK VE TAŞ. HİZ. İÇ VE DIŞ TİC.LTD.ŞTİ",
+    "EKİNGEN ELEKTRONİK PAZARLAMA İTHALAT İHRACAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "EMKA PACK AMBALAJ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "EMRE AĞAÇ ZEYTİN ZEYTİNYAĞI GIDA ÜRETİM PAZARLAMA DIŞ TİCARET VE SANAYİ LİMİTED ŞİRKETİ",
+    "EMRE BÜLBÜL",
+    "EMİN GÜNEŞ BOĞAZİÇİ BOTANİK",
+    "ENELSA END.ELK.İNŞ.TAAH.SAN.TİC.LTD.ŞTİ",
+    "ENTA MÜHENDİSLİK ARITMA TAAHHÜT SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "ENTEGRO ENERJİ SİSTEMLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "EPOZEM ZEMİN TEKN. VE YAPI KİMY. İNŞ. SAN. TİC. LTD. ŞTİ.",
+    "ERAŞ YAPI İNŞAAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ERCE YÖNETİM HİZMETLERİ SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "EREN RAF İNŞ.TAAHHÜTTİCARET VE SAN. A.Ş.",
+    "ERHAN REKLAM VE MATBAACILIK TANITIM HİZMETLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ERLER GLOBAL LOJİSTİK VE GÜMRÜK MÜŞAVİRLİĞİ ANONİM ŞİRKETİ",
+    "ERTEK BİLİŞİM TEKNOLOJİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ERÇETİN İŞ MAKİNALARI YEDEK PARÇALARI İNŞAAT VE DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "ESAS İŞ GÜVENLİĞİ EKİPMANLARI SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "EUROPOLYMER DIŞ TİCRET LİMİTED ŞİRKETİ",
+    "EXTREME AUDIO MÜZİK VE GÖRÜNTÜ SİSTEMLERİ LİMİTED ŞİRKETİ",
+    "Erbil computer inş. Turz. San . Tic. Ltd. Şti.",
+    "FELİX ORMAN ÜRÜNLERI SANAYI VE TICARET LIMITED ŞİRKETİ",
+    "FERAH PAZARLAMA İTH İHR TİC LTD ŞTİ",
+    "FHS KİMYA MADENİ YAĞ OTOMOTİV İNŞAAT NAKLİYAT GIDA SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "FLS MIDTH MEKANİK SİSTEMLER SATIŞ VE BAKIM LİMİTED ŞİRKETİ",
+    "FMD AŞI İLAÇ SAN. TİC. LTD. ŞTİ.",
+    "FONTANA PIETRO KALIPSAN VE TİC A.Ş",
+    "FORA SWEETS GIDA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "FPS TURKEY AMBALAJ SANAYİ VE TİCARET AN ONİM ŞİRKETİ",
+    "FULPA KOZMETİK PAZ. CEMAL KARAPANCAR",
+    "Fuller Technologies Turkey Mekanik Sistemler Satış Limited Şirketi",
+    "Fulya Islak Mendil İmalat Ve Paz. Ltd. Şti.",
+    "GEBZE KAPI PENCERE SİSTEMLERİ SANAYİ VE TİCARET LTD.ŞTİ.",
+    "GEMAK GIDA ENDÜSTRİ MAKİNALARI VE TİCARET ANONİM ŞİRKETİ",
+    "GNR ALTYAPI İNŞAAT A.Ş. AON MÜTEAHHİTLİK İNŞAAT SAN.TİC.A.Ş. İŞ ORTAKLIĞI",
+    "GOLF INTERNATIONAL TURIZM İNŞAAT TARIM VE TİCARET LİMİTED ŞİRKETİ",
+    "GRAND BETON YAPI MALZEMELERİ LTD.ŞTİ.",
+    "GRANDSTRAP ENDÜSTRİYEL AMBALAJ ANONİM ŞİRKETİ",
+    "GROYYA BOYA PLASTİK SAN. VE TİC. LTD. ŞTİ",
+    "GÖKHAN BOYA SAN.VE TİC.LTD.ŞTİ.",
+    "GÖKHAN İNCİ",
+    "GÖNENLİ SÜT VE SÜT ÜRÜNLERİ GIDA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "GÜL İNŞAAT ENERJİ VE TİCARET ANONİM ŞİRKETİ",
+    "GÜNAYDIN TOPTAN GIDA PAZARLAMA VE TİC LTD ŞTİ",
+    "GÜNEŞ LOG LOJİSTİK TELEKOMÜNIKASYON ILETISIM HIZMETLERI TICARET LIMITED SIRKETI",
+    "GÜZEL TAAHHÜT YAPI SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "HAKAN SAMHILI",
+    "HOERBIGER KOMPRESYON TEKNOLOJİLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "HOROZ LOJİSTİK KARGO HİZMETLERİ VE TİCARET ANONİM ŞİRKETİ",
+    "HÜNKAR ECZA VE MEDİKAL SAN.VE TİC.LTD.ŞTİ",
+    "HİLAL OTOMOTİV SANAYİ VE TİCARET A.Ş",
+    "IHI DALGAKIRAN MAKİNA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "JMS ULUSLARARASI TAŞIMACILIK ORGANİZASYON TİCARET ANONİM ŞİRKETİ",
+    "KAF KESİCİ TAKIMLAR SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "KAF TRANS ULUSLARARASI TAŞIMACILIK VE TİC.A.Ş.",
+    "KALE CARE CHEMICALS KİMYEVİ MADDELER ANONİM ŞİRKETİ",
+    "KAR-SU SOGUTMA SANAYİ VE TİCARET ANONIM ŞİRKETİ",
+    "KARACANLAR TEKSTİL GİYİM GIDA SAN.VETİC.LTD.ŞTİ.",
+    "KARDEM MEŞRUBAT GIDA OTOMOTİV VE TURİZM ANONİM ŞİRKETİ",
+    "KARFO KARACASULU DIŞ TİCARET A.Ş",
+    "KARGOTUR DIŞ TİCARET NAKLİYAT TURİZM LTD.ŞTİ.",
+    "KARINCA LOJİSTİK A. Ş.",
+    "KARTONART KARTON STANT AMBALAJ REKLAMCILIK TASARIM SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "KEMİTEKS KİMYA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "KON-TEK KONTROL TEKNOLOJİLERİ VE OTOMASYON SAN TİC.A.Ş.",
+    "KONUK ISI MAKİNA SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "KONVOY LOJİSTİK DAĞITIM DEPOLAMA TAŞIMA HİZMETLERİ TİC.LTD.ŞTİ.",
+    "KONİ TEKNİK MÜHENDİSLİK ANONİM ŞİRKETİ",
+    "KONİ İNŞAAT SANAYİ ANONİM ŞİRKETİ",
+    "KORTAŞ OTOMOTİV SAN. VE TİC. LTD. ŞTİ.",
+    "KOÇBEY SU VE MEŞRUBAT PAZARLAMA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "KOÇYİĞİT DEK.MİM.OFİS MOB.İNŞ.TUR.SAN.VE TİC.LTD.ŞTİ.",
+    "KURAL METAL ALÜMINYUM SANAYİ VE TİCARET ANONIM ŞİRKETİ",
+    "Kamyonda Pos",
+    "KİMO TEKSTİL KONFEKSİYON SANAYİ VE TİCARET AŞ",
+    "KİMTEKS KİMYA TEKSTİL ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ",
+    "LOGİST NAKLİYAT VE LOJİSTİK HİZMETLERİ A.Ş.",
+    "LUNAGREEN TARIM TİCARET LİMİTED ŞİRKETİ",
+    "LİCHTGİTTER IZGARA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "LİMER GLOBAL LOJİSTİK VE DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "MADIRLI ENDÜSTRİYEL MUTFAK SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "MAHMUT SERCAN CEBECİ",
+    "MAKRO HİDROLİK PNÖMATİK MAKİNE ELEKTRİK ELEKTRONİK KİMYA MEDİKAL SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "MAKSİPAK AMBALAJ SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "MARMARA ECZA VE KİMYEVİ MADDELER SANAYİ VE TİC.A.Ş",
+    "MARMARA PET LEVHA VE PLASTİK SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "MASTERCAT EVCİL HAYVAN ÜRÜNLERİ DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "ME-GA YAPI ÜRÜNLERİ SAN.VE TİC.LTD.ŞTİ.",
+    "MEBA DANIŞMANLIK LOJİSTİK GIDA SANAYİ TİCARET LIMITED SIRKETI",
+    "MEGA YALITIM PAZ. VE DIŞ TİC. A.Ş",
+    "MEHMET ERDEMOĞLU",
+    "MENGERLER TİC. TÜRK A. Ş.",
+    "MENTOR GÜMRÜK MÜŞAVİRLİĞİ LTD. ŞTİ.",
+    "MERKS YAPI KİMYASALLARI SAN.VE TİC.A.Ş.",
+    "MERKÜR İTHALAT İHRACAT BOYA VE ENERJİ SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "MERTPAR OTOMOTİV SAN. TİC. LTD ŞTİ.",
+    "MERVE GÜLSUN",
+    "MET KAĞITÇILIK SAN.VE TİC.A.Ş.",
+    "MGT LOJİSTİK ANONİM ŞİRKETİ",
+    "MOMENTUM KİMYA VE YAPI MALZEMELERİ İTHALAT İHRACAT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "MOSEF BOYA VE KİMYA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "MOVİN LOJİSTİK GIDA İNŞAAT AKSESUAR İTHALAT VE İHRACAT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "MSB AMBALAJ TEMİZLİK KOZMETİK GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "MUHAMMED TAŞDEMİR",
+    "MURAT AVCILAR",
+    "MURAT ZOR",
+    "MİMARSİNAN MUTFAK EŞYALARI İML.SAN.İÇ VE DIŞ TİC.LTD.ŞTİ.",
+    "MİMPACK AMBALAJ SİS.VE EKİPMANLARI SAN.TİC.LTD.ŞTİ.",
+    "MİRKA TÜRKİYE ZIMPARA LTD. ŞTİ.",
+    "MİSS TRANSPORT SAN.TİC.LTD.ŞTİ",
+    "NAKIŞ METAL SAN.VE TİC.A.Ş.",
+    "NATEK ENERJİ EKİPMANLARI SAN. VE TİC. A.Ş.",
+    "NECMİ OKUR",
+    "NERA DIŞ TİCARET A.Ş.",
+    "NOGA CHEMICAL KİMYASAL DIŞ TİCARET ANONİM ŞİRKETİ",
+    "NOGEEN KİMYA ANONİM ŞİRKETİ",
+    "NOVERA FORMA GIDA KATKI MADDELERİ LİMİTED ŞİRKETİ",
+    "NOVVA ELEKTRONİK TİCARET ANONİM ŞİRKETİ",
+    "Nur-Par Oto Yedek Parça Pazarlama Sanayi ve Ticaret Limited Şirketi",
+    "NİRAS BİLİŞİM VE SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "OMSAN LOJİSTİK A.Ş.",
+    "ONUR İNAN",
+    "ONURSAN AMBALAJ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "OPTİMUM LOJİSTİK VE TİCARET ANONİM ŞİRKETİ",
+    "ORGANİZE NAKLİYAT DAĞITIM TUR.TAAH.TİCARET LTD.ŞTİ.",
+    "ORMANİKA AĞAÇ PALET VE ENERJİ SANAYİ ANONİM ŞİRKETİ",
+    "ORTHOGEN İLAÇ SAĞLIK HİZM SAN VE TİC LTD ŞTİ",
+    "ORÇELİK OFİS MOBİLYALARI MAK. SAN. VE TİC. A.Ş.",
+    "OTO İSMAİL OTOM.SAN.TİC.LTD.ŞTİ.",
+    "OYLUM SÜT MAMÜLLERİ-HASAN ŞENOL",
+    "PANSE TURİZM İNŞAAT GIDA ENERJİ VE ULAŞTIRMA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "PARSON OTOMOTİV SANAYİ DIŞ TİCARET ANONİM ŞİRKETİ",
+    "PAŞA ZİRAAT VE SANAYİ DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "PELİKAN KİMYA SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "PETEK KALIP AMBALAJ MAKİNELERİ PLASTİK SANAYİ VE TİCARET ANONİ",
+    "PINAR ATEŞ",
+    "PLEKSAN PLASTİK EŞYA KALIP SAN A.Ş.",
+    "PREMİUM GOLD YAPI İNŞAAT MALZEMELERİ İMALAT NAKLİYAT SANAYİ TİCARET İTHALAT İHRACAT LİMİTED ŞİRKETİ",
+    "PROFF MÜHENDİSLİK DANIŞMANLIK TAAHHÜT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "PROTAN TURKEY YALITIM SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "PROTEK ISI VE SU YALITIM KİMYASALLARI ANONİM ŞİRKETİ",
+    "PRİMA DERİ SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "PRİME SOLUTİON TAHIL DEPOLAMA SİSTEMLERİ SANAYİ VE DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "PRİMESTRAP ENDÜSTRIYEL AMBALAJ ANONIM ŞİRKETİ",
+    "Paksel Kimya Sanayi ve Ticaret A.Ş.",
+    "QFE MAKİNE SANAYİ VE TİCARET A.Ş.",
+    "RAFSO AHŞAP VE METAL RAF SISTEMLERI SANAYİ DIS TİCARET LİMİTED ŞİRKETİ",
+    "RAW KIMYA IÇ VE DIS TİCARET LİMİTED ŞİRKETİ",
+    "REEL TUZ KİM.GID.MADİNŞ.TAR.ÜR.OTO.TAŞ.TUR.PAZ.SAN.TİC.LTD.ŞTİ",
+    "RESIM OFSET MATBAACILIK AMBALAJ SANAYİ VE TİCARET ANONIM ŞİRKETİ",
+    "ROSTİ İSTANBUL PLASTİK SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "S.İ.F.F. ELEKTROMEKANİK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "SABİT ÇETİN",
+    "SALKE ÖZEL İŞ",
+    "SAMİ ÇAYIR VE OĞULLARI ÇAYIR KOLLEKTİF ŞİRKETİ",
+    "SANTİS LOJİSTİK VE DEPOLAMA ANONİM ŞİRKETİ",
+    "SARBUZ Isı Transfer Cihazları San. ve Tic. A.Ş.",
+    "SARGLASS CAM MÜHENDİSLİK İNŞ. SAN. VE TİC. LTD. ŞTİ.",
+    "SARIDEMİR TUR. TAŞ. GIDA VE TEM. MAD. SAN. TİC. LTD. ŞTİ.",
+    "SAVRONİK ELEKTRONİK SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "SAĞAY NAKLİYE VE LOJİSTİK HİZMETLERİ TİCARET LİMİTED ŞİRKETİ",
+    "SAİT DEMİR",
+    "SEMPOLY YAPI KİMYASALLARI VE ZEMİN TEKNOLOJİLERİ SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "SENFONİ AYAKKABI SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "SERKİM REÇİNE KİMYA SANAYİ TİC. İTH. İHR. LTD. ŞTİ.",
+    "SESA FİLTRE VE PLASTİK SAN. TİC. LTD. ŞTİ",
+    "SET PARFÜMERİ KOZMETİK SAN.TİC.LTD.ŞTİ.",
+    "SEÇKİN BÜRO MOBİLYA GRUPLARI VE İNŞ. TİC. LTD. ŞTİ.",
+    "SEÇSAN GIDA PAZARLAMA TURİZM BİLGİSAYAR İNŞAAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "SINIRLI SORUMLU BALAT İŞLEYEN ELLER KADIN GİRİŞİMİ VE İŞLETME KOOPERATİFİ",
+    "SMARTTECH OTOMOTİV VE TEKNOLOJİ ANONİM ŞİRKETİ",
+    "SPRİNG POLİMER SANAYİ VE DIŞ TİCARET ANONİM ŞİRKETİ",
+    "STEEL LOJİSTİK DEPOLAMA OTOMOTİV İNŞAAT PETROL SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "SYMRISE KIMYA SANAYI TIC LTD STI",
+    "SÖZ KOZMETİK GIDA SAN. VE TİC. LTD. ŞTİ",
+    "SİFF ELEKTRONİK",
+    "SİLİVRİ AMBALAJ TİCARET VE SANAYİ ANONİM ŞİRKETİ",
+    "SİMEKS TIBBİ SİSTEMLER SANAYİ VE TİCARET A.Ş.",
+    "SİNAN YÜRÜK",
+    "SİVKA GIDA A.Ş.",
+    "T.R.I.O ELEKTRONIK MÜZIK VE GÖRÜNTÜ SISTEMLERI BILGISAYAR SANAYI VE TICARET LIMITED SIRKETI",
+    "TALAY LOJİSTİK ANONİM ŞİRKETİ",
+    "TALYUM GLOBAL LOJİSTİK HİZMETLERİ TİCARET LİMİTED ŞİRKETİ",
+    "TARDIGRADE YAPI KİMYASALLARI SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "TEBOSAN OTOMOTİV YAN SANAYİ İNŞ. VE TİC. A.Ş. .",
+    "TECHNOBAG TEKNOLOJİ LİMİTED ŞİRKETİ",
+    "TEKNOMAÇ BORU YAĞ GAZ ÇELİK VE MÜH.UYG.SAN.TİC.LTD",
+    "TEKPAR KİMYEVİ MADDELER SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "TEKSER AKARYAKIT İSTASYONLARI ORG.SAN.VE TİC.A.Ş.",
+    "TOPALOĞLU OTOMOTİV SANAYİ TURİZM İNŞAATTE.TA.VE TİC.LTD ŞTİ",
+    "TOSLOG GRUP LOJİSTİK VE GIDA HİZ.TİC.LTD.ŞTİ.",
+    "TRATEK YAPI MÜHENDİSLİK TİCARET LİMİTED ŞİRKETİ",
+    "TREND KAĞITÇILIK ÜRÜNLERİ İÇ VE DIŞ TİC.PAZ.LTD.ŞTİ.",
+    "TUNA BOYA VE KİMYA SANAYİ TİCARET ANONİM ŞİRKETİ",
+    "TUNFER ENDÜSTRİ TEKNOLOJİ SANAYİ VE DIŞ TİCARET LİMİTED ŞİRKETİ",
+    "TURKNET İLETİŞİM HİZMETLERİ A.Ş",
+    "TURKUAZ SAĞLIK HİZMETLERİ MEDİKAL TEM. KIM. ÜRÜN. SAN. VE TIC. A.Ş.",
+    "TUTKU DIŞ TİC.VE KOZMETİK SAN.LTD.ŞTİ.",
+    "Turgut Melih Aktaş",
+    "TÜRMAR CAM TEKSTİL GIDA PLASTiK MADDELERI PAZARLAMA SANAYİ VE DIS TİCARET LİMİTED ŞİRKETİ",
+    "UMAR MAKİNA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "UREL KİMYA KİMYEVİ MADDELER SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "URGAN AYAKKABICILIK SANAYİ TİCARET A.Ş.",
+    "UYUMPLAST AMBALAJ SANAYİ TİCARET LİMİTEDŞİRKETİ",
+    "Ustek RFID Elektronik Yazılım A.Ş.",
+    "UĞUR GIDA TOPTAN GIDA VE İTH. MAD. - UĞUR SÜRMEN",
+    "VATBUZ AKILLI İKLİMLENDİRME SİSTEMLERİ ANONİM ŞİRKETİ",
+    "VAV SU ARITMA SİSTEMLERİ SAN. TİC. LTD. ŞTİ.",
+    "VERATEKS BOYA KİMYA TEKSTİL SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "VESER KİMYEVİ MAD. A.Ş.",
+    "VETRANS LOJİSTİK SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "VOLKAN TURAN",
+    "VONA GLOBAL LOJISTIK DIS TICARET LIMITED SIRKETI",
+    "VİP AHMET EV VE MUTFAK GEREÇLERİ İTHALAT İHRACAT ANONİM ŞİRKETİ",
+    "VİSYS MAKİNE SANAYİVE DIŞ TİCARET LTD.ŞTİ.",
+    "YAVUZ ALUMİNYUM SAN TİC Ş.",
+    "YEDİTEPE ORGANİK TARIM GIDA TEKSTİL OTOMOTİV SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "YILDIZ ÇELİK TİC.VESAN.LTD.ŞTİ.",
+    "YUDA YURTİÇİ DAĞITIM VE TAŞIMA HİZMETLERİ LTD.ŞTİ.",
+    "YUNUS TEKNİK HIRDAVAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "YURTOĞULLARI ORMAN ÜRÜNLERİ İNŞAAT MOBİLYA OTO GALERİ EMLAK NAKLİYE SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "YUSEN İNCİ LOJİSTİK VE TİCARET A.Ş.",
+    "YÖMSER AMBALAJ SANAYİ TİCARET VE PAZARLAMA ANONİM ŞİRKETİ",
+    "YÖN AYAKKABI MALZEMELERİ SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "YİĞİTOĞLU KİMYA AŞ.",
+    "ZÜMRÜT SEKER GIDA İNŞAAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ.",
+    "ZİNGAL GIDA YATIRIMLARI A.Ş.",
+    "ÇAMLICA AMBALAJ SAN. TİC. LTD. ŞTİ.",
+    "ÇAYCI GIDA - GIDA SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ÇAĞLAYAN GÜÇLENDİRME TEKNİK YAPI KİMYASALLARI SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "ÖMER TOPATAN MTT",
+    "ÖZAŞ OTOMOTİV SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ÖZTİRYAKİLER MADENİ EŞYA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+    "ÖZTİRYAKİLER SAVUNMA EKİPMANLARI SAN.VE TIC A.S",
+    "ÖZÇETE OTOMOTİV TAŞIMACILIK İNŞAAT SANAYİ VE TİCARET A.Ş.",
+    "ÜN-SA OTOMOTİV SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "ÜNALDI MİMARLIK VE İNŞAAT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "İBRAHİM KAMBER ALTINDAĞ",
+    "İDİSPLAY Görüntüleme Teknolojileri A.Ş.",
+    "İKONYA GLOBAL MÜHENDİSLİK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "İLHAN PLASTİK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "İLKERLER ENDÜSTRİ SATIŞ VE PAZARLAMA ANONİM ŞİRKETİ",
+    "İMUNEKS FARMA İLAÇ SAN.VE TİC.A.Ş.",
+    "İNTER İZOLASYON YAPI TEKNİK LİMİTED ŞİRKETİ",
+    "İNTERMOBİL OTOMOTİV MÜMESSİLLİK VE TİCARET ANONİM ŞİRKETİ",
+    "İSTEK İTHALAT - İHRACAT - TURİZM TİC. ve SAN. LTD. ŞTİ",
+    "İZERSAN YAPI MALZEMELERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+    "İZOKİM ENDÜSTRİYEL ZEMİN YALITIM TİCARET LİMİTED ŞİRKETİ",
+    "İŞTEK İNŞAAT TAAHHÜT İTHALAT İHRACAT SANAYİ TİCARET LİMİTED ŞİRKETİ",
+    "ŞAHİN KARDEŞLER LOJİSTLİK TAŞIMACILIK TURİZM GIDA ORGANİZASYON İNŞAAT TEKSTİL SAN VE TİC.LTD.ŞTİ",
+    "ŞENOL DAĞITIM PAZARLAMA VE TİCARET LİMİTED ŞİRKETİ",
+    "ŞENOL KOLSUZ"
+  ],
+  "top_companies": [
+    {
+      "name": "SANTİS LOJİSTİK VE DEPOLAMA ANONİM ŞİRKETİ",
+      "count": 1244
+    },
+    {
+      "name": "SYMRISE KIMYA SANAYI TIC LTD STI",
+      "count": 1126
+    },
+    {
+      "name": "AKÇALI BOYA VE KİMYA SAN.TİC.A.Ş.",
+      "count": 569
+    },
+    {
+      "name": "KONİ TEKNİK MÜHENDİSLİK ANONİM ŞİRKETİ",
+      "count": 556
+    },
+    {
+      "name": "AKSA JENERATÖR SANAYİ ANONİM ŞİRKETİ",
+      "count": 554
+    },
+    {
+      "name": "ROSTİ İSTANBUL PLASTİK SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 541
+    },
+    {
+      "name": "AKSAN KOZMETİK SAN. VE TİC A.Ş.",
+      "count": 513
+    },
+    {
+      "name": "FPS TURKEY AMBALAJ SANAYİ VE TİCARET AN ONİM ŞİRKETİ",
+      "count": 316
+    },
+    {
+      "name": "COMEFRİ FAN SİSTEMLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+      "count": 311
+    },
+    {
+      "name": "FONTANA PIETRO KALIPSAN VE TİC A.Ş",
+      "count": 207
+    },
+    {
+      "name": "YUSEN İNCİ LOJİSTİK VE TİCARET A.Ş.",
+      "count": 186
+    },
+    {
+      "name": "MARMARA ECZA VE KİMYEVİ MADDELER SANAYİ VE TİC.A.Ş",
+      "count": 171
+    },
+    {
+      "name": "GROYYA BOYA PLASTİK SAN. VE TİC. LTD. ŞTİ",
+      "count": 158
+    },
+    {
+      "name": "ÖZTİRYAKİLER MADENİ EŞYA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 157
+    },
+    {
+      "name": "KARFO KARACASULU DIŞ TİCARET A.Ş",
+      "count": 150
+    },
+    {
+      "name": "TALYUM GLOBAL LOJİSTİK HİZMETLERİ TİCARET LİMİTED ŞİRKETİ",
+      "count": 127
+    },
+    {
+      "name": "PLEKSAN PLASTİK EŞYA KALIP SAN A.Ş.",
+      "count": 122
+    },
+    {
+      "name": "FORA SWEETS GIDA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 115
+    },
+    {
+      "name": "AKRİKEM KİMYA SANAYİ TİCARET ANONİM ŞİRKETİ",
+      "count": 112
+    },
+    {
+      "name": "BİBUS ENDÜSTRİYEL ÜRÜNLERİ SAN. VE TİC. A.Ş.",
+      "count": 110
+    },
+    {
+      "name": "ÖZAŞ OTOMOTİV SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+      "count": 99
+    },
+    {
+      "name": "KALE CARE CHEMICALS KİMYEVİ MADDELER ANONİM ŞİRKETİ",
+      "count": 86
+    },
+    {
+      "name": "KEMİTEKS KİMYA SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 85
+    },
+    {
+      "name": "PROTAN TURKEY YALITIM SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 81
+    },
+    {
+      "name": "ZÜMRÜT SEKER GIDA İNŞAAT SANAYİ VE TİCARET LİMİTED ŞİRKETİ.",
+      "count": 75
+    },
+    {
+      "name": "Erbil computer inş. Turz. San . Tic. Ltd. Şti.",
+      "count": 70
+    },
+    {
+      "name": "SEMPOLY YAPI KİMYASALLARI VE ZEMİN TEKNOLOJİLERİ SANAYİ TİCARET LİMİTED ŞİRKETİ",
+      "count": 69
+    },
+    {
+      "name": "MİRKA TÜRKİYE ZIMPARA LTD. ŞTİ.",
+      "count": 69
+    },
+    {
+      "name": "DORUK ULAŞTIRMA LOJİSTİK HİZMETLERİ İÇ VE DIŞ TİCARET ANONİM ŞİRKETİ",
+      "count": 63
+    },
+    {
+      "name": "HOERBIGER KOMPRESYON TEKNOLOJİLERİ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+      "count": 61
+    },
+    {
+      "name": "AKSA DOĞAL GAZ DAĞITIM ANONİM ŞİRKETİ",
+      "count": 58
+    },
+    {
+      "name": "TURKNET İLETİŞİM HİZMETLERİ A.Ş",
+      "count": 56
+    },
+    {
+      "name": "PRİMESTRAP ENDÜSTRIYEL AMBALAJ ANONIM ŞİRKETİ",
+      "count": 52
+    },
+    {
+      "name": "KİMTEKS KİMYA TEKSTİL ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ",
+      "count": 44
+    },
+    {
+      "name": "UREL KİMYA KİMYEVİ MADDELER SANAYİ TİCARET LİMİTED ŞİRKETİ",
+      "count": 41
+    },
+    {
+      "name": "NOVERA FORMA GIDA KATKI MADDELERİ LİMİTED ŞİRKETİ",
+      "count": 39
+    },
+    {
+      "name": "AKSA ENERJİ ÜRETİM ANONİM ŞİRKETİ",
+      "count": 38
+    },
+    {
+      "name": "URGAN AYAKKABICILIK SANAYİ TİCARET A.Ş.",
+      "count": 36
+    },
+    {
+      "name": "BARLAS TRANS SERVİS HİZMETLERİ TAMİR BAKIM TEKSTİL ULUSLARARASI NAKLİYAT SANAYİ VE TİCARET",
+      "count": 36
+    },
+    {
+      "name": "ANT GLOBAL MÜTEAHHİTLİK İNŞAAT VE TİCARET LİMİTED ŞİRKETİ",
+      "count": 36
+    },
+    {
+      "name": "MAKSİPAK AMBALAJ SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 35
+    },
+    {
+      "name": "EMRE BÜLBÜL",
+      "count": 33
+    },
+    {
+      "name": "BEŞAS AYAKKABICILIK SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+      "count": 33
+    },
+    {
+      "name": "ACL PLASTİK AMBALAJ GIDA KİMYA MAKİNA SAN. VE TİC. LTD. ŞTİ.",
+      "count": 31
+    },
+    {
+      "name": "VESER KİMYEVİ MAD. A.Ş.",
+      "count": 30
+    },
+    {
+      "name": "GRAND BETON YAPI MALZEMELERİ LTD.ŞTİ.",
+      "count": 30
+    },
+    {
+      "name": "DAVET OTOMOTİV SANAYİ VE TİCARET ANONİM ŞİRKETİ",
+      "count": 30
+    },
+    {
+      "name": "SEÇKİN BÜRO MOBİLYA GRUPLARI VE İNŞ. TİC. LTD. ŞTİ.",
+      "count": 30
+    },
+    {
+      "name": "EMKA PACK AMBALAJ SANAYİ VE TİCARET LİMİTED ŞİRKETİ",
+      "count": 29
+    },
+    {
+      "name": "SERKİM REÇİNE KİMYA SANAYİ TİC. İTH. İHR. LTD. ŞTİ.",
+      "count": 29
+    }
+  ],
+  "suppliers": [
+    "ADEM KÜLLÜ",
+    "AHMET KIZILBAKIR",
+    "ALİ POLAT",
+    "ALİ SANALDI",
+    "ALİ ÖZKAYNAK",
+    "AMATİ KONTEYNER",
+    "ASLAN ÖZDİL",
+    "ATAKAN ANKARA",
+    "BURAK ATAKLI",
+    "CUMALİ KAYSERİ",
+    "DAVUT DENİZ - SAKARYA",
+    "DÜZCE SİSTEM NAKLİYAT",
+    "EMEK ESKİŞEHİR",
+    "EMRAH MALATYA",
+    "HALİL BOZER",
+    "HALİT İZMİR",
+    "HAMZA BALIKÇI",
+    "HASAN EMER",
+    "HASAN GÜMÜŞ",
+    "HÜSAMETTİN GÖL",
+    "HÜSEYİN YILDIZ BİLECİK",
+    "HÜSEYİN ÇETİN",
+    "KADİR ATAR",
+    "KARATAŞ-ANTEP",
+    "KAYHAN",
+    "MEHMET SABIR",
+    "MEHMET TOPATAN",
+    "MERT FENERCİ",
+    "MURAT KOCAKOÇ - FRİGO",
+    "MURAT ÖZALP",
+    "MUSTAFA SAMSUN",
+    "NECMETTİN ARİF KISAOĞLU",
+    "NURETTİN ESKİŞEHİR",
+    "ONUR HATİP GEBZE",
+    "RAMAZAN ALTUN",
+    "RAMAZAN GÜLGELDİ",
+    "SAVAŞ AKAKÇA",
+    "SEKMAN NAKLİYAT",
+    "SELİM LOWBED",
+    "SEMİH",
+    "SÜLEYMAN KARA",
+    "TAYFUN BARIŞ",
+    "TEKİN ESKİŞEHİR ŞOFÖR",
+    "TUĞBA KONTEYNER",
+    "YASİN KONYA",
+    "YILMAZ NAKLİYAT (RAHİME)",
+    "YILMAZ NİĞDE",
+    "ZAKİR UKUŞLU",
+    "ÖMER ABİ",
+    "ÖZMAL KAMYONET",
+    "ÖZMAL TIR",
+    "İHSAN ADANA",
+    "ŞAFAK",
+    "ŞENOL ABİ",
+    "ŞENOL KOLSUZ"
+  ],
+  "personnel": [
+    "ALİ",
+    "AYTEN",
+    "BERKAY",
+    "BUCAK",
+    "CÜNEYT",
+    "HASAN",
+    "MUSTAFA",
+    "SAVAŞ",
+    "ÖMER",
+    "ÖZGÜR",
+    "ŞENOL"
+  ],
+  "personnel_stats": [
+    {
+      "name": "SAVAŞ",
+      "count": 3269,
+      "satis": 42193230,
+      "alis": 33924824.33,
+      "kar": 8249405.67,
+      "margin": 24.32
+    },
+    {
+      "name": "BUCAK",
+      "count": 2764,
+      "satis": 47623350,
+      "alis": 39480628,
+      "kar": 8119722,
+      "margin": 20.57
+    },
+    {
+      "name": "MUSTAFA",
+      "count": 2079,
+      "satis": 17553912.5,
+      "alis": 14596466.5,
+      "kar": 2808871,
+      "margin": 19.24
+    },
+    {
+      "name": "BERKAY",
+      "count": 1144,
+      "satis": 16198877.42,
+      "alis": 12635525.64,
+      "kar": 3396776.7800000003,
+      "margin": 26.88
+    },
+    {
+      "name": "AYTEN",
+      "count": 365,
+      "satis": 4567250,
+      "alis": 3890800,
+      "kar": 346728,
+      "margin": 8.91
+    },
+    {
+      "name": "ŞENOL",
+      "count": 342,
+      "satis": 4501300,
+      "alis": 3353544,
+      "kar": 456036,
+      "margin": 13.6
+    },
+    {
+      "name": "HASAN",
+      "count": 119,
+      "satis": 3011913,
+      "alis": 3970677,
+      "kar": -958764,
+      "margin": -24.15
+    },
+    {
+      "name": "ÖMER",
+      "count": 75,
+      "satis": 934500,
+      "alis": 828500,
+      "kar": 53000,
+      "margin": 6.4
+    },
+    {
+      "name": "ÖZGÜR",
+      "count": 47,
+      "satis": 1718200,
+      "alis": 1174500,
+      "kar": 414250,
+      "margin": 35.27
+    },
+    {
+      "name": "CÜNEYT",
+      "count": 35,
+      "satis": 669500,
+      "alis": 608500,
+      "kar": 18525,
+      "margin": 3.04
+    },
+    {
+      "name": "ALİ",
+      "count": 6,
+      "satis": 51500,
+      "alis": 36000,
+      "kar": 6650,
+      "margin": 18.47
+    }
+  ],
+  "vehicle_types": [
+    "1 PALET",
+    "20 DC",
+    "40 DC",
+    "ADR",
+    "ATEGO",
+    "AÇIK KAMYON",
+    "AÇIK TIR",
+    "DEPOLAMA",
+    "DOBLO",
+    "FRİGO",
+    "GİDİŞ-GELİŞ",
+    "GİDİŞ-GELİŞ KAMYONET",
+    "KAMYOENT",
+    "KAMYON",
+    "KAMYONET",
+    "KIRKAYAK",
+    "LOWBED",
+    "LİFTLİ",
+    "LİFTLİ KAMYON",
+    "LİFTLİ KAMYONET",
+    "LİFTLİ ORTABOY",
+    "ORTABOY",
+    "PANELVAN",
+    "PARSİYEL",
+    "PARSİYELİ",
+    "PARÇA",
+    "SALKE ÖZMAL",
+    "TIR",
+    "tır",
+    "ÖZMAL TIR"
+  ],
+  "cargo_types": [
+    "AMBAR",
+    "DEPOLAMA",
+    "KOMMPLE",
+    "KOMPL",
+    "KOMPL3",
+    "KOMPLE",
+    "KOMPLW",
+    "KOPLE",
+    "KOPMPLE",
+    "PARSİYEL",
+    "PARSİYELİ",
+    "PARÇA",
+    "komple"
+  ],
+  "statuses": [
+    "BEKLESİN FATURASI",
+    "FATURA KESİLEBİLİR",
+    "TESLİM EDİLDİ",
+    "YÜKLEME YERİNDE"
+  ],
+  "cities": [
+    "ADANA",
+    "ADIYAMAN",
+    "AFYONKARAHİSAR",
+    "AKSARAY",
+    "AMASYA",
+    "AMBARLI",
+    "ANKARA",
+    "ANTALYA",
+    "AYDIN",
+    "AĞRI",
+    "BALIKESİR",
+    "BATMAN",
+    "BOLU",
+    "BURDUR",
+    "BURSA",
+    "BİLECİK",
+    "BİNGÖL",
+    "BİTLİS",
+    "DENİZLİ",
+    "DEPOLAMA",
+    "DÜZCE",
+    "DİYARBAKIR",
+    "EDİRNE",
+    "ELAZIĞ",
+    "ERZURUM",
+    "ERZİNCAN",
+    "ESKİŞEHİR",
+    "GAZİANTEP",
+    "GÜMÜŞHANE",
+    "GİRESUN",
+    "HATAY",
+    "ISPARTA",
+    "KAHRAMANMARAŞ",
+    "KARABÜK",
+    "KARAMAN",
+    "KARS",
+    "KASTAMONU",
+    "KAYSERİ",
+    "KIRIKKALE",
+    "KIRKARELİ",
+    "KIRKLARELİ",
+    "KIRŞEHİR",
+    "KOCAELİ",
+    "KOCAELİ+SAKARYA",
+    "KOCAELİ+İSTANBUL",
+    "KONYA",
+    "KÜTAHYA",
+    "KİLİS",
+    "MALATYA",
+    "MANİSA",
+    "MARDİN",
+    "MERSİN",
+    "MUĞLA",
+    "MUŞ",
+    "NEVŞEHİR",
+    "NİĞDE",
+    "ORDU",
+    "OSMANİYE",
+    "RİZE",
+    "SAKARYA",
+    "SAMSUN",
+    "SEYİTGAZİ",
+    "SYMRISE KIMYA SANAYI TIC LTD STI",
+    "SİNOP",
+    "SİVAS",
+    "SİİRT",
+    "TEKİRDAĞ",
+    "TOKAT",
+    "TRABZON",
+    "TUNCELİ",
+    "UŞAK",
+    "VAN",
+    "YALOVA",
+    "YOZGAT",
+    "ZONGULDAK",
+    "tekirdağ+kırklareli",
+    "yalova+ bursa+balıkesir",
+    "ÇANAKKALE",
+    "ÇANKIRI",
+    "ÇORUM",
+    "çaycuma+düzce",
+    "İSTANBUL",
+    "İSTANBUL(AND)",
+    "İSTANBUL(AVR)",
+    "İSTANBUL+KOCAELİ+SAKARYA",
+    "İSTANBUL+SAKARYA",
+    "İSTANBUL+TEKİRDAP",
+    "İSTANBUL+TEKİRDAĞ",
+    "İZMİR",
+    "ŞANLIURFA",
+    "ŞIRNAK"
+  ],
+  "districts_by_city": {
+    "İSTANBUL(AVR)": [
+      "212 OUTLET",
+      "212 OUTLET AWM",
+      "AKBATI",
+      "ALİBEYKÖY",
+      "AMBARLI",
+      "ARNAVUTKÖY",
+      "ATAŞEHİR",
+      "ATLAS PARK AWM",
+      "AVCILAR",
+      "BAHÇELİEVLER",
+      "BAHÇEŞEHİR",
+      "BAKIRKÖY",
+      "BAYRAMPAŞA",
+      "BAĞCILAR",
+      "BAŞAKŞEHİR",
+      "BAŞAKŞEHİR ARTERİUM",
+      "BEYKOZ",
+      "BEYLİKDÜZÜ",
+      "BEYOĞLU",
+      "BEŞİKTAŞ",
+      "BOSTANCI",
+      "BUYAKA AWM",
+      "BÜYÜKÇEKMECE",
+      "CANPARK AWM",
+      "DUDULLU",
+      "ELMADAĞ",
+      "ERÇAĞ-TUZLA",
+      "ESENLER",
+      "ESENYURT",
+      "EYÜP",
+      "FATİH",
+      "FORUM İSTANBUL",
+      "FORUM İSTANBUL AWM",
+      "GAZİOSMANPAŞA",
+      "GEBZE",
+      "GELİBOLU",
+      "HADIMKÖY",
+      "HALKALI",
+      "HARAMİDERE",
+      "HÜRSAN",
+      "INTERNET",
+      "KALE CENTER",
+      "KARTAL",
+      "KAĞITHANE",
+      "KUMBURGAZ",
+      "KÜÇÜKKÖY",
+      "KÜÇÜKÇEKMECE",
+      "KÜÇÜKÇEKMECE (İNTERNET)",
+      "LEVENT",
+      "LİMAN",
+      "MALL OF İSTANBUL",
+      "MALL OF İSTANBUL AWM",
+      "MALTEPE",
+      "MALTEPE PİAZZA AWM",
+      "MERKEZ",
+      "MERTER",
+      "METROGARDEN AWM",
+      "MURATBEY",
+      "NAUTİLUS AWM",
+      "NEOMARİN AWM",
+      "OLİVİUM AWM",
+      "PASHADOR AWM",
+      "PENDİK",
+      "SANCAKTEPE",
+      "SARIYER",
+      "SELİMPAŞA",
+      "SEYHAN",
+      "SULTANBEYLİ",
+      "SULTANGAZİ",
+      "SİLİVRİ",
+      "SİLİVRİ KİPA",
+      "SİLİVRİ KİPA AWM",
+      "SİRKECİ",
+      "TOPKAPI",
+      "TUZLA",
+      "VİALAND AWM",
+      "YENİBOSNA",
+      "YEŞİLKÖY",
+      "ZEYTİNBURNU",
+      "airplus+ventas çekmeköy+çatalca",
+      "ÇATALCA",
+      "ÇEKMEKÖY",
+      "ÇERKEZKÖY",
+      "ÇORLU",
+      "ÇORLU+LÜLEBURGAZ BİM",
+      "ÜMRANİYE",
+      "İGA",
+      "İKİTELLİ",
+      "İNEGÖL",
+      "İNTERNET",
+      "İSTWEST",
+      "ŞİŞLİ",
+      "ŞİŞLİ PERPA"
+    ],
+    "TEKİRDAĞ": [
+      "ASB",
+      "ERGENE",
+      "HAYRABOLU",
+      "MERKEZ",
+      "MURATLI",
+      "TEKİRA AWM",
+      "VELİMEŞE",
+      "ÇERKEZKÖY",
+      "ÇERKEZKÖY-BOREAS",
+      "ÇORLU"
+    ],
+    "İZMİR": [
+      "(ENEKO+ATC+FORM+DOĞU)",
+      "(KLAS+ATC+ENEKO)",
+      "ALDAĞ+FORM+DOĞU",
+      "ALDAĞ+KLAS+ATC+ENEKO",
+      "ALİAĞA",
+      "BALÇOVA",
+      "BORNOVA",
+      "BUCA",
+      "DOĞU",
+      "DOĞU+ATC+ALDAĞ",
+      "DOĞU+ATC+FORM",
+      "DOĞU+ENEKO",
+      "DOĞU+FORM",
+      "DOĞU+FORM+",
+      "DOĞU+FORM+KLAS+ALDAĞ",
+      "DOĞU+KLAS+ATC+FORM+ALDAĞ",
+      "DOĞU+KLAS+ATC+FORM+ENEKO",
+      "DOĞU+KLAS+ENEKO+FORM^+ATC",
+      "DOĞU+KLAS+FORM",
+      "DOĞU-MENDERES",
+      "ENEKO",
+      "FORM+ATC+DOĞU+KLAS",
+      "FORM+KLAS+ALDAĞ+DOĞU",
+      "GAZİEMİR",
+      "KARABAĞLAR",
+      "KARŞIYAKA",
+      "KEMALPAŞA",
+      "KINIK",
+      "KLAS+DOĞU",
+      "KLAS+DOĞU+ALDAĞ",
+      "KLAS+DOĞU+ALDAĞ+ATC+FORM",
+      "KLAS+DOĞU+ALDAĞ+ENEKO",
+      "KLAS+DOĞU+ALDAĞ+ENEKO+ATC",
+      "KLAS+DOĞU+ALDAĞ+ENEKO+FORM",
+      "KLAS+DOĞU+ALDAĞ+FORM",
+      "KLAS+DOĞU+ATC",
+      "KLAS+DOĞU+ATC+FORM",
+      "KLAS+DOĞU+ATC+FORM+ALDAĞ",
+      "KLAS+DOĞU+ENEKO",
+      "KLAS+DOĞU+ENEKO+ATC",
+      "KLAS+DOĞU+ENEKO+FORM",
+      "KLAS+DOĞU+ENEKO+FORM+ALDAĞ",
+      "KLAS+DOĞU+FORM",
+      "KLAS+DOĞU+FORM+ALDAĞ",
+      "KLAS+DOĞU+FORM+ATC",
+      "KLAS+ENEKO+DOĞU+ATC",
+      "KLAS+FORM+DOĞU+ALDAĞ",
+      "KLAS-ÇİĞLİ",
+      "MAVİŞEHİR",
+      "MENDERES",
+      "MENDERES-DOĞU İKLİMLENDİRME",
+      "MENEMEN",
+      "MERKEZ",
+      "OPTİMUM AVM",
+      "OPTİMUM AWM",
+      "PALMİYE AWM",
+      "TORBALI",
+      "TORBALI-ATC",
+      "TİRE",
+      "atc+doğu+form+klas+aldağ",
+      "ÇANKAYA",
+      "ÇEŞME",
+      "ÇİĞLİ",
+      "ÇİĞLİ+MENDERES (KLAS+DOĞU)",
+      "ÇİĞLİ-ENEKO İADE",
+      "ÇİĞLİ-KLAS",
+      "ÖDEMİŞ",
+      "İZMİR"
+    ],
+    "İSTANBUL(AND)": [
+      "ATAŞEHİR",
+      "BEYKOZ",
+      "BOSTANCI",
+      "BUYAKA AWM",
+      "CANPARK AWM",
+      "DUDULLU",
+      "ESENLER",
+      "ESENYURT",
+      "GEBZE",
+      "HADIMKÖY",
+      "KADIKÖY",
+      "KARTAL",
+      "KAYIŞDAĞ",
+      "KURTKÖY",
+      "MALTEPE",
+      "MALTEPE PİAZZA AWM",
+      "MERKEZ",
+      "NEOMARİN AWM",
+      "PENDİK",
+      "SAMANDIRA",
+      "SANCAKTEPE",
+      "SULTANBEYLİ",
+      "SULTANGAZİ",
+      "TEPEÖREN",
+      "TUZLA",
+      "anadolu yakası 6 nokta",
+      "ÇATALCA",
+      "ÇEKMEKÖY",
+      "ÜMRANİYE",
+      "ÜSKÜDAR",
+      "ŞİŞLİ"
+    ],
+    "ADANA": [
+      "01 AVM",
+      "01 AWM",
+      "BULVAR",
+      "CEYHAN",
+      "ESKİŞEHİR",
+      "M1 AVM",
+      "M1 AWM",
+      "MERKEZ",
+      "NİLÜFER",
+      "OPTİMUM AVM",
+      "OPTİMUM AWM",
+      "SARIÇAM",
+      "SEYHAN",
+      "YUMURTALIK",
+      "YÜREĞİR",
+      "ÇUKUROVA",
+      "ŞEHİRİÇİ"
+    ],
+    "ANKARA": [
+      "AKYURT",
+      "ALTINDAĞ",
+      "ANKAMALL",
+      "ANKAMALL AVM",
+      "ANKAMALL AWM",
+      "BATIKENT",
+      "CEPA AVM",
+      "ELMADAĞ",
+      "ERYAMAN",
+      "FORUM ANKARA",
+      "GORDİON AVM",
+      "GORDİON AWM",
+      "GÖLBAŞI",
+      "KAZAN",
+      "KAZAN-GENKA KLİMA",
+      "KEÇİÖREN",
+      "KUZU AWM",
+      "LALAHAN",
+      "MERKEZ",
+      "NETA VEGA",
+      "NETA VEGA AVM",
+      "NETA VEGA AWM",
+      "OSTİM",
+      "PODİUM",
+      "PODİUM AVM",
+      "PODİUM AWM",
+      "POLATLI",
+      "SÖĞÜTÖZÜ",
+      "SİNCAN",
+      "YENİMAHALLE",
+      "ÇANKAYA"
+    ],
+    "BURSA": [
+      "ANATOLİUM AVM",
+      "ANATOLİUM AWM",
+      "AS MERKEZ",
+      "AS OUTLET AWM",
+      "GEMLİK",
+      "KARACABEY",
+      "KEMALPAŞA",
+      "KENT AVM",
+      "KENT AWM",
+      "KESTEL",
+      "KORUPARK AVM",
+      "KORUPARK AWM",
+      "MERKEZ",
+      "MUSTAFAKEMALPAŞA",
+      "NİLÜFER",
+      "NİLÜFER-ELSİSAN",
+      "OSMANGAZİ",
+      "YILDIRIM",
+      "İNEGÖL"
+    ],
+    "GİRESUN": [
+      "MERKEZ"
+    ],
+    "SİİRT": [
+      "MERKEZ"
+    ],
+    "MANİSA": [
+      "AKHİSAR",
+      "AKHİSAR-",
+      "KULA",
+      "MERKEZ",
+      "SALİHLİ",
+      "SİLİFKE",
+      "TURGUTLU",
+      "YUNUSEMRE",
+      "YUNUSEMRE-ÖZGÜL DİZAYN"
+    ],
+    "KOCAELİ": [
+      "ALARKO+ALDAĞ+VENTAS +BOREAS",
+      "ALARKO-GEBZE",
+      "ALİKAHYA",
+      "BALÇIK",
+      "BAŞİSKELE",
+      "BELDEPORT",
+      "DARICA",
+      "DATAGATE",
+      "DERİNCE",
+      "DERİNCE-TULPAR GİDİŞ DÖNÜŞ",
+      "DLOVASI",
+      "DPWORLD",
+      "DİLOVASI",
+      "DİLOVASI ANKA STELL+MERSAN",
+      "DİLOVASI(AYKAN KUMLAMA)",
+      "DİLOVASI+GEBZE",
+      "DİLOVASI-AYKAN +COMEFRİ",
+      "DİLOVASI-AYKAN KUMLAMA",
+      "DİLOVASI-COMEFRİ",
+      "DİLOVASI-DAMLA BORU",
+      "DİLOVASI-MERSAN",
+      "DİLOVASI-SENA RAF",
+      "DİLOVASI-ÖZGÜN KUMLAMA",
+      "DİLOVASI-ÖZİMEKS",
+      "DŞLOVASI",
+      "ETA BOYA-ÇAYIROVA",
+      "ETA BOYA-ÇAYIROVA (BEKLETMELİ)",
+      "ETA-ÇAYIROVA",
+      "ETA-ÇAYIROVA DÖNÜŞ",
+      "ETA-ÇAYIROVA GİDİŞ-DÖNÜŞ",
+      "EVYAP",
+      "GEBZE",
+      "GEBZE (TON BOYA)",
+      "GEBZE -ALARKO",
+      "GEBZE 2 YER",
+      "GEBZE(ALARKO)",
+      "GEBZE(EKOL-ABB)",
+      "GEBZE(TON BOYADAN)",
+      "GEBZE(YUSUFOĞULLARI)",
+      "GEBZE-ALARKO",
+      "GEBZE-ALARKO DÖNÜŞ",
+      "GEBZE-BARSAN",
+      "GEBZE-EKOL",
+      "GEBZE-ERÇAĞ",
+      "GEBZE-TON BOYA",
+      "GEBZE-YUSUFOĞULLARI",
+      "Gebze Alarko",
+      "KARTEPE",
+      "KÖRFEZ",
+      "KÖSEKÖY",
+      "LÜLEBURGAZ",
+      "LİMAN",
+      "MERKEZ",
+      "MERSAN-DİLOVASI",
+      "PELİTLİ",
+      "SAFIPORT",
+      "SANCAKTEPE",
+      "SENA RAF+MERSAN -DİLOVASI",
+      "TAVŞANLI",
+      "TON BOYA-GEBZE",
+      "TUZLA",
+      "UMUTTEPE-TIP FAKÜLTESİ",
+      "YARIMCA",
+      "YUSUFOĞULLARI+ANKA STELL",
+      "YUSUFOĞULLARI+MERSAN",
+      "ÇAYIROVA",
+      "ÇAYIROVA(ETA)",
+      "ÇAYIROVA-ETA",
+      "ÇAYIROVA-ETA BOYA",
+      "ÇAYIROVA-MONART ANTR",
+      "ÇAYIROVA-TON BOYA",
+      "ÇAYIROVA-YUSUFOĞULLARI",
+      "ÖZGÜN KUMLAMA",
+      "ÖZGÜN KUMLAMA-DİLOVASI",
+      "ÖZÜER AWM",
+      "ÖZÜRER AWM",
+      "İZMİT",
+      "İZMİT-TULPAR",
+      "ŞEKERPINAR"
+    ],
+    "KAHRAMANMARAŞ": [
+      "AFŞİN",
+      "MERKEZ",
+      "PİAZZA AWM"
+    ],
+    "SİVAS": [
+      "MERKEZ"
+    ],
+    "GAZİANTEP": [
+      "FORUM AVM",
+      "FORUM AWM",
+      "GAZİMUHTAR",
+      "MERKEZ",
+      "PRİME MALL AVM",
+      "PRİME MALL AWM",
+      "SANKO PARK AVM",
+      "SANKO PARK AWM",
+      "ŞAHİNBEY",
+      "ŞEHİTKAMİL"
+    ],
+    "SAKARYA": [
+      "ADAPAZARI",
+      "AKYAZI",
+      "AKYAZI+ERENLER",
+      "ARİFİYE",
+      "ERENLER",
+      "ERENLER-ÇOKAY AMBALAJ",
+      "GEYVE",
+      "HENDEK",
+      "HENDEK-DAİKİN",
+      "KARTEPE",
+      "MERKEZ",
+      "SAPANCA",
+      "SERDİVAN"
+    ],
+    "ERZURUM": [
+      "MERKEZ",
+      "PASİNLER",
+      "YUMURTALIK",
+      "İSPİR"
+    ],
+    "VAN": [
+      "MERKEZ",
+      "VAN BİM"
+    ],
+    "ANTALYA": [
+      "ALANYA",
+      "BELEK",
+      "DÖŞEMEALTI",
+      "KEPEZ",
+      "KONYAALTI",
+      "LARA",
+      "MALL OF",
+      "MALL OF AVM",
+      "MALL OF AWM",
+      "MANAVGAT",
+      "MERKEZ",
+      "MURATPALA",
+      "MURATPAŞA",
+      "ÖZDİLEK",
+      "ÖZDİLEK AVM",
+      "ÖZDİLEK AWM"
+    ],
+    "AKSARAY": [
+      "MERKEZ"
+    ],
+    "SAMSUN": [
+      "ADALET DEPO",
+      "KAVAK",
+      "MERKEZ",
+      "PİAZZA AVM",
+      "TEKKEKÖY",
+      "İLKADIM"
+    ],
+    "KIRKLARELİ": [
+      "BABAESKİ",
+      "LÜLEBURGAZ",
+      "LÜLEBURGAZ BİM",
+      "MERKEZ",
+      "NİLÜFER",
+      "ÇORLU BİM",
+      "ÇORLU+LÜLEBURGAZ BİM"
+    ],
+    "MERSİN": [
+      "AKDENİZ",
+      "MERKEZ",
+      "TARSU AVM",
+      "TARSU AWM",
+      "TARSUS"
+    ],
+    "KONYA": [
+      "EREĞLİ",
+      "KARATAY",
+      "KENT PLAZA AVM",
+      "KENT PLAZA AWM",
+      "MERKEZ",
+      "SELÇUKER AVM",
+      "SELÇUKER AWM",
+      "SELÇUKLU",
+      "ÇUMRA"
+    ],
+    "DENİZLİ": [
+      "ACIPAYAM",
+      "MERKEZ",
+      "MERKEZEFENDİ",
+      "TERAS PARK AWM",
+      "YENİŞEHİR"
+    ],
+    "AFYONKARAHİSAR": [
+      "MERKEZ"
+    ],
+    "NİĞDE": [
+      "MERKEZ"
+    ],
+    "KAYSERİ": [
+      "BELSİN",
+      "MERKEZ",
+      "TUNA LİFE AVM",
+      "TUNA LİFE AWM",
+      "İNCESU",
+      "İPEKSARAY AVM",
+      "İPEKSARAY AWM"
+    ],
+    "BOLU": [
+      "GEMLİK",
+      "GÖYNÜK",
+      "HİGHWAY AWM",
+      "MERKEZ"
+    ],
+    "BALIKESİR": [
+      "10 BURDA AVM",
+      "10 BURDA AWM",
+      "AYVALIK",
+      "BANDIRMA",
+      "BURHANİYE",
+      "DURSUNBEY",
+      "EDREMİT",
+      "GÖNEN",
+      "MERKEZ",
+      "PARAGON AWM"
+    ],
+    "DİYARBAKIR": [
+      "CEYLAN KARAVİL PARK",
+      "CEYLAN KARAVİL PARK AVM",
+      "KAYAPINAR",
+      "MERKEZ",
+      "YENİŞEHİR"
+    ],
+    "DÜZCE": [
+      "AKÇAKOCA",
+      "KAYNAŞLI",
+      "KM PARK AVM",
+      "KREM PARK AWM",
+      "MERKEZ"
+    ],
+    "ESKİŞEHİR": [
+      "MERKEZ",
+      "ODUNPAZARI",
+      "TEPEBAŞI"
+    ],
+    "KIRŞEHİR": [
+      "MERKEZ"
+    ],
+    "ŞANLIURFA": [
+      "HALİLİYE",
+      "KARAKÖPRÜ",
+      "MERKEZ",
+      "PİAZZA AWM"
+    ],
+    "KÜTAHYA": [
+      "MERKEZ"
+    ],
+    "TOKAT": [
+      "MERKEZ"
+    ],
+    "HATAY": [
+      "ANTAKYA",
+      "DÖRTYOL",
+      "ESAS 67 BURDA AVM",
+      "KIRIKHAN",
+      "LİMAN",
+      "MERKEZ",
+      "PAYAS",
+      "PRİME MALL AWM",
+      "İSKENDERUN",
+      "İSKENDERUN - PRİME MALL AWM"
+    ],
+    "OSMANİYE": [
+      "MERKEZ"
+    ],
+    "BİLECİK": [
+      "MERKEZ",
+      "OSMANELİ"
+    ],
+    "AYDIN": [
+      "DİDİM",
+      "EFELER",
+      "KUŞADASI",
+      "MERKEZ",
+      "NAZİLLİ"
+    ],
+    "SYMRISE KIMYA SANAYI TIC LTD STI": [
+      "MALTEPE"
+    ],
+    "TRABZON": [
+      "MERKEZ"
+    ],
+    "BATMAN": [
+      "MERKEZ",
+      "PETROLCİTY AVM",
+      "PETROLCİTY AWM",
+      "YENİMAHALLE"
+    ],
+    "YALOVA": [
+      "ALTINOVA",
+      "MERKEZ"
+    ],
+    "ELAZIĞ": [
+      "MERKEZ"
+    ],
+    "İSTANBUL": [
+      "ALDAĞ+VENTAS+VENTAS",
+      "ARNAVUTKÖY",
+      "ATAŞEHİR",
+      "AVCILAR-AMBARLI",
+      "BAŞAKŞEHİR+ŞEKERPINAR",
+      "BEYLİKDÜZÜ",
+      "BEYOĞLU",
+      "ERÇAĞ-TUZLA",
+      "ERÇAĞDAN GELEN ARAÇ",
+      "ESENYURT",
+      "ESENYURT+ZEYTİNBURNU",
+      "ESENYURT-MERCEDES",
+      "FATİH-ADA GROUP",
+      "KAPITHANE-OSMANLI",
+      "KARAKÖY",
+      "KARTAL+ÇEKMEKÖY (ALDAĞ+AİRPLUS)",
+      "KARTAL-ALDAĞ",
+      "PENDİK",
+      "PENDİK-ALTEKMA",
+      "PENDİK-TEKNİK SİLİNDİR",
+      "SANCAKTEPE",
+      "SULTANBEYLİ",
+      "SİLİVRİ-FİTA",
+      "TUZLA",
+      "TUZLA(ERÇAĞ)",
+      "TUZLA(OPTİBELT)",
+      "TUZLA-OPTİBELT",
+      "VENTAS",
+      "ÇATALCA",
+      "ÇATALCA+SİLİVRİ",
+      "ÇATALCA-VENTAS",
+      "ÇATALCA-VENTAS GERİ DÖNÜŞ",
+      "ÇEKMEKÖY",
+      "ÇEKMEKÖY-AİRPLUS",
+      "ÜMRANİYE",
+      "İKİTELLİ"
+    ],
+    "ISPARTA": [
+      "EĞİRDİR",
+      "GÖNEN",
+      "IYAŞ PARK AVM",
+      "MERKEZ"
+    ],
+    "İSTANBUL+TEKİRDAĞ": [
+      "ALDAĞ+BOREAS (KARTAL+ÇERKEZKÖY)",
+      "AİRPLUS+VENTAS+BOREAS",
+      "KARTAL+ÇERKEZKÖY",
+      "SİLİVRİ+ÇATALCA+ÇERKEZKÖY (VENTAS+FİTA+BOREAS",
+      "VENTAS+BOREAS",
+      "ÇATALCA+ÇERKEZKÖY(VENTAS+BOREAS)",
+      "ÇEKMEKÖY+ÇATALCA+ÇERKEZKÖY"
+    ],
+    "MUĞLA": [
+      "BODRUM",
+      "ERASTA AWM",
+      "FETHİYE",
+      "MARMARİS",
+      "MENTEŞE",
+      "MERKEZ",
+      "YATAĞAN"
+    ],
+    "ORDU": [
+      "FATSA",
+      "FATİH",
+      "MERKEZ"
+    ],
+    "KARS": [
+      "DİGOR",
+      "MERKEZ"
+    ],
+    "MARDİN": [
+      "MARDİAN MALL AVM",
+      "MARDİAN MALL AWM",
+      "MERKEZ"
+    ],
+    "MALATYA": [
+      "MALATYA PARK AWM",
+      "MERKEZ",
+      "YEŞİLYURT"
+    ],
+    "KARABÜK": [
+      "MERKEZ",
+      "ONEL AWM"
+    ],
+    "AMASYA": [
+      "MERKEZ"
+    ],
+    "ZONGULDAK": [
+      "EREĞLİ",
+      "ESAS 67 BURDA AVM",
+      "ESAS 67 BURDA AWM",
+      "MERKEZ",
+      "ÇAYCUMA",
+      "İKİTELLİ"
+    ],
+    "KARAMAN": [
+      "MERKEZ"
+    ],
+    "EDİRNE": [
+      "ENEZ",
+      "ERASTA AWM",
+      "HAVSA",
+      "MERKEZ"
+    ],
+    "GÜMÜŞHANE": [
+      "MERKEZ"
+    ],
+    "ÇANAKKALE": [
+      "AYVACIK",
+      "AYVALIK",
+      "BAYRAMİÇ",
+      "EZİNE",
+      "MERKEZ",
+      "TROYPARK AVM"
+    ],
+    "ÇANKIRI": [
+      "MERKEZ"
+    ],
+    "NEVŞEHİR": [
+      "AVANOS",
+      "FORUM KAPADOKYA AVM",
+      "FORUM KAPADOKYA AWM",
+      "MERKEZ",
+      "ÜRGÜP"
+    ],
+    "AĞRI": [
+      "DOĞUBEYAZIT",
+      "MERKEZ"
+    ],
+    "KIRIKKALE": [
+      "HACILAR",
+      "MERKEZ",
+      "PODİUM AVM",
+      "PODİUM AWM"
+    ],
+    "RİZE": [
+      "MERKEZ"
+    ],
+    "MUŞ": [
+      "MERKEZ",
+      "VARTO"
+    ],
+    "BİTLİS": [
+      "MERKEZ"
+    ],
+    "SİNOP": [
+      "MERKEZ"
+    ],
+    "UŞAK": [
+      "BANAZ",
+      "MERKEZ"
+    ],
+    "BURDUR": [
+      "MERKEZ"
+    ],
+    "ŞIRNAK": [
+      "MERKEZ"
+    ],
+    "KASTAMONU": [
+      "BARUTÇUOĞLU AVM",
+      "BARUTÇUOĞLU AWM",
+      "CİDE",
+      "MERKEZ"
+    ],
+    "ÇORUM": [
+      "MERKEZ"
+    ],
+    "ERZİNCAN": [
+      "MERKEZ"
+    ],
+    "TUNCELİ": [
+      "MERKEZ"
+    ],
+    "ADIYAMAN": [
+      "MERKEZ"
+    ],
+    "YOZGAT": [
+      "MERKEZ"
+    ],
+    "KIRKARELİ": [
+      "VİZE"
+    ],
+    "SEYİTGAZİ": [
+      "KIRKA"
+    ],
+    "İSTANBUL+TEKİRDAP": [
+      "ÇATALCA+ÇERKEZKÖY(VENTAS+BOREAS)"
+    ],
+    "KİLİS": [
+      "MERKEZ"
+    ],
+    "İSTANBUL+SAKARYA": [
+      "TUZLA+ERENLER"
+    ],
+    "BİNGÖL": [
+      "MERKEZ"
+    ],
+    "KOCAELİ+İSTANBUL": [
+      "GEBZE+KARTAL"
+    ],
+    "AMBARLI": [
+      "HÜRSAN"
+    ],
+    "DEPOLAMA": [
+      "DEPOLAMA"
+    ],
+    "KOCAELİ+SAKARYA": [
+      "GEBZE+ERENLER"
+    ],
+    "İSTANBUL+KOCAELİ+SAKARYA": [
+      "TUZLA+GEBZE+ERENLER"
+    ],
+    "yalova+ bursa+balıkesir": [
+      "merkez+kestel+bandırma"
+    ],
+    "tekirdağ+kırklareli": [
+      "çorlu+baaeski"
+    ],
+    "çaycuma+düzce": [
+      "MERKEZ"
+    ]
+  },
+  "top_routes": [
+    {
+      "route": "İSTANBUL(AVR) -> İSTANBUL(AVR)",
+      "count": 1465
+    },
+    {
+      "route": "KOCAELİ -> KOCAELİ",
+      "count": 600
+    },
+    {
+      "route": "İSTANBUL(AND) -> İSTANBUL(AVR)",
+      "count": 473
+    },
+    {
+      "route": "İSTANBUL(AVR) -> KOCAELİ",
+      "count": 368
+    },
+    {
+      "route": "İSTANBUL(AND) -> İSTANBUL(AND)",
+      "count": 340
+    },
+    {
+      "route": "İSTANBUL(AVR) -> TEKİRDAĞ",
+      "count": 328
+    },
+    {
+      "route": "İSTANBUL(AND) -> KOCAELİ",
+      "count": 294
+    },
+    {
+      "route": "İSTANBUL(AVR) -> ANKARA",
+      "count": 277
+    },
+    {
+      "route": "İSTANBUL(AVR) -> İSTANBUL(AND)",
+      "count": 261
+    },
+    {
+      "route": "KOCAELİ -> İSTANBUL(AVR)",
+      "count": 253
+    },
+    {
+      "route": "İSTANBUL(AVR) -> İZMİR",
+      "count": 249
+    },
+    {
+      "route": "TEKİRDAĞ -> İSTANBUL(AVR)",
+      "count": 226
+    },
+    {
+      "route": "KOCAELİ -> İSTANBUL(AND)",
+      "count": 226
+    },
+    {
+      "route": "İSTANBUL(AVR) -> BURSA",
+      "count": 183
+    },
+    {
+      "route": "KOCAELİ -> İZMİR",
+      "count": 150
+    },
+    {
+      "route": "İSTANBUL(AND) -> TEKİRDAĞ",
+      "count": 127
+    },
+    {
+      "route": "İSTANBUL(AND) -> İZMİR",
+      "count": 123
+    },
+    {
+      "route": "İSTANBUL(AND) -> SAKARYA",
+      "count": 108
+    },
+    {
+      "route": "İSTANBUL(AVR) -> MANİSA",
+      "count": 106
+    },
+    {
+      "route": "İSTANBUL(AVR) -> KIRKLARELİ",
+      "count": 102
+    }
+  ]
+}
