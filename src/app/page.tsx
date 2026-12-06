@@ -99,7 +99,7 @@ export default function DashboardPage() {
 
   // Filter State
   const [filters, setFilters] = useState<FilterState>({
-    ay: 'all', // Varsayılan: TÜM YIL (Ocak - Aralık dönemi genel toplamı ve trendleri)
+    ay: '12',
     personel: 'TÜMÜ',
     firma: 'TÜMÜ',
     durum: 'TÜMÜ',
