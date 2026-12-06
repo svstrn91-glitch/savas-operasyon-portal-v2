@@ -512,7 +512,7 @@ export default function ChartsSection({
               2026 Aylık Ciro ve Kârlılık Trendi
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-              Ocak - Kasım dönemi satış cirosu ve net kâr karşılaştırması
+              Ocak - Aralık dönemi satış cirosu ve net kâr karşılaştırması
             </p>
           </div>
         </div>

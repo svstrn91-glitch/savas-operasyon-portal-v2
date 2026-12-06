@@ -99,7 +99,7 @@ export default function DashboardPage() {
 
   // Filter State
   const [filters, setFilters] = useState<FilterState>({
-    ay: 'all', // Varsayılan: TÜM YIL (Ocak - Kasım tüm 11 ayın genel toplamı ve trendleri)
+    ay: 'all', // Varsayılan: TÜM YIL (Ocak - Aralık dönemi genel toplamı ve trendleri)
     personel: 'TÜMÜ',
     firma: 'TÜMÜ',
     durum: 'TÜMÜ',
@@ -365,7 +365,7 @@ export default function DashboardPage() {
         monthStats[s.ay - 1].count++;
       }
     }
-    return monthStats.slice(0, 11); // Ocak - Kasım
+    return monthStats;
   }, [shipments, filters.personel, filters.firma]);
 
   const personnelData = useMemo(() => {
@@ -860,7 +860,8 @@ export default function DashboardPage() {
                     onChange={(e) => handleFilterChange({ ay: e.target.value })}
                     className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-950 dark:text-indigo-200 font-bold focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer transition-all shadow-xs"
                   >
-                    <option value="11">Dönem: KASIM 2026 (Aktif)</option>
+                    <option value="12">Dönem: ARALIK 2026 (Aktif)</option>
+                    <option value="11">Dönem: KASIM 2026</option>
                     <option value="10">Dönem: EKİM 2026</option>
                     <option value="9">Dönem: EYLÜL 2026</option>
                     <option value="8">Dönem: AĞUSTOS 2026</option>
