@@ -584,45 +584,39 @@ export default function DashboardPage() {
   };
 
   const handleSaveDocuments = async (shipmentId: string, documents: DriverDocument[]) => {
-    try {
-      const target = shipments.find((s) => s.id === shipmentId);
-      const targetPlate = target?.plaka;
-      const normPlate = normalizePlate(targetPlate);
+    const target = shipments.find((shipment) => shipment.id === shipmentId);
+    const targetPlate = target?.plaka;
+    const response = await fetch(`/api/shipments/${shipmentId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ evraklar: documents, plaka: targetPlate }),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || 'Evraklar veritabanına kaydedilemedi.');
+    }
 
-      // 1. Optimistic state güncellemesi: Aynı plakaya sahip TÜM sevkiyatları güncelle
-      setShipments((prev) =>
-        prev.map((s) => {
-          if (s.id === shipmentId || (normPlate && normalizePlate(s.plaka) === normPlate)) {
-            return { ...s, evraklar: documents };
-          }
-          return s;
-        })
-      );
+    const normPlate = normalizePlate(targetPlate);
+    setShipments((prev) =>
+      prev.map((shipment) =>
+        shipment.id === shipmentId || (normPlate && normalizePlate(shipment.plaka) === normPlate)
+          ? { ...shipment, evraklar: documents }
+          : shipment
+      )
+    );
 
-      // Seçili detay veya modal açık ise onu da güncelle
-      if (selectedShipmentDetail) {
-        setSelectedShipmentDetail((prev) => (prev ? { ...prev, evraklar: documents } : null));
-      }
-      if (selectedShipmentForDocs) {
-        setSelectedShipmentForDocs((prev) => (prev ? { ...prev, evraklar: documents } : null));
-      }
+    if (selectedShipmentDetail) {
+      setSelectedShipmentDetail((prev) => (prev ? { ...prev, evraklar: documents } : null));
+    }
+    if (selectedShipmentForDocs) {
+      setSelectedShipmentForDocs((prev) => (prev ? { ...prev, evraklar: documents } : null));
+    }
 
-      // 2. Plaka kayıt hafızasına da kaydet
-      if (targetPlate) {
-        savePlateEntry(targetPlate, documents, {
-          surucu: target?.surucu,
-          tel: target?.tel,
-        });
-      }
-
-      // 3. API / Supabase kalıcı kaydet
-      await fetch(`/api/shipments/${shipmentId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ evraklar: documents, plaka: targetPlate }),
+    if (targetPlate) {
+      savePlateEntry(targetPlate, documents, {
+        surucu: target?.surucu,
+        tel: target?.tel,
       });
-    } catch (err) {
-      console.error('Evraklar güncellenirken hata oluştu:', err);
     }
   };
 

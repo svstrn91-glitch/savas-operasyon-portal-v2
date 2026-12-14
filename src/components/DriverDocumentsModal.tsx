@@ -5,8 +5,6 @@ import { Shipment, DriverDocument } from '@/lib/types';
 import {
   getDocumentsForPlate,
   savePlateEntry,
-  addDocumentToPlate,
-  removeDocumentFromPlate,
   normalizePlate,
 } from '@/lib/documents';
 import {
@@ -35,7 +33,7 @@ interface DriverDocumentsModalProps {
   isOpen: boolean;
   onClose: () => void;
   shipment: Shipment | null;
-  onSaveDocuments: (shipmentId: string, documents: DriverDocument[]) => void;
+  onSaveDocuments: (shipmentId: string, documents: DriverDocument[]) => Promise<void>;
   plateDocumentsMap?: Map<string, DriverDocument[]>;
 }
 
@@ -57,34 +55,15 @@ export default function DriverDocumentsModal({
     fileName: string;
   } | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [loadedDocumentsForShipmentId, setLoadedDocumentsForShipmentId] = useState<string | null>(null);
+  const [documentsError, setDocumentsError] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<DriverDocument | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Modal açıldığında evrakları yükle (Sevkiyattaki evraklar + Plaka hafızasındaki evraklar)
-  useEffect(() => {
-    if (!isOpen || !shipment) return;
-
-    const norm = normalizePlate(shipment.plaka);
-    const globalDocs = (norm && plateDocumentsMap?.get(norm)) || [];
-    const plateDocs = getDocumentsForPlate(shipment.plaka);
-    const shipmentDocs = shipment.evraklar || [];
-
-    // Birleştir ve tekil id'lere göre harmanla
-    const combinedMap = new Map<string, DriverDocument>();
-    for (const d of globalDocs) combinedMap.set(d.id, d);
-    for (const d of shipmentDocs) combinedMap.set(d.id, d);
-    for (const d of plateDocs) combinedMap.set(d.id, d);
-
-    const merged = Array.from(combinedMap.values());
-    setDocuments(merged);
-
-    // Tip değiştikçe varsayılan ismi güncelle
-    updateDefaultDocName(docType);
-  }, [isOpen, shipment, plateDocumentsMap]);
-
-  if (!isOpen || !shipment) return null;
+  const isLoadingDocuments = Boolean(
+    isOpen && shipment && loadedDocumentsForShipmentId !== shipment.id
+  );
 
   const updateDefaultDocName = (type: DriverDocument['type']) => {
     switch (type) {
@@ -105,6 +84,53 @@ export default function DriverDocumentsModal({
         break;
     }
   };
+
+  // Modal açıldığında evrakları yükle (Sevkiyattaki evraklar + Plaka hafızasındaki evraklar)
+  useEffect(() => {
+    if (!isOpen || !shipment) return;
+
+    const norm = normalizePlate(shipment.plaka);
+    const globalDocs = (norm && plateDocumentsMap?.get(norm)) || [];
+    const plateDocs = getDocumentsForPlate(shipment.plaka);
+    const shipmentDocs = shipment.evraklar || [];
+
+    // Birleştir ve tekil id'lere göre harmanla
+    const combinedMap = new Map<string, DriverDocument>();
+    for (const d of globalDocs) combinedMap.set(d.id, d);
+    for (const d of shipmentDocs) combinedMap.set(d.id, d);
+    for (const d of plateDocs) combinedMap.set(d.id, d);
+
+    const merged = Array.from(combinedMap.values());
+
+    let active = true;
+    fetch(`/api/shipments/${shipment.id}`)
+      .then(async (response) => {
+        const result: { success?: boolean; documents?: DriverDocument[]; error?: string } =
+          await response.json();
+        if (!response.ok || !result.success || !Array.isArray(result.documents)) {
+          throw new Error(result.error || 'Plaka evrakları yüklenemedi.');
+        }
+        if (active) {
+          setDocuments(result.documents);
+          setDocumentsError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setDocuments(merged);
+          setDocumentsError(err instanceof Error ? err.message : 'Plaka evrakları yüklenemedi.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadedDocumentsForShipmentId(shipment.id);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, shipment, plateDocumentsMap]);
+
+  if (!isOpen || !shipment) return null;
 
   const handleTypeChange = (newType: DriverDocument['type']) => {
     setDocType(newType);
@@ -135,16 +161,21 @@ export default function DriverDocumentsModal({
 
   const handleAddDocument = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoadingDocuments || documentsError) return;
     if (!selectedFile) {
       alert('Lütfen bir evrak dosyası (resim veya PDF) seçin.');
       return;
     }
 
     setIsUploading(true);
+    let uploadedFileUrl: string | null = null;
+    let uploadedToSupabase = false;
 
     try {
       // 1. Buluta (Supabase Storage) yükle - başarısız olursa güvenli fallback olarak base64
       const uploadRes = await uploadDriverDocument(selectedFile.file, shipment.plaka);
+      uploadedFileUrl = uploadRes.url;
+      uploadedToSupabase = uploadRes.storage === 'supabase';
 
       const newDoc: DriverDocument = {
         id: `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -157,16 +188,16 @@ export default function DriverDocumentsModal({
         plaka: shipment.plaka,
       };
 
-      // 2. Plaka hafızasına kaydet (Gelecek tüm sevkiyatlar için)
-      const updatedDocs = addDocumentToPlate(shipment.plaka, newDoc, {
+      const updatedDocs = [newDoc, ...documents.filter((doc) => doc.id !== newDoc.id)];
+
+      // Persist the complete list so remote documents are not replaced by the local-only registry.
+      await onSaveDocuments(shipment.id, updatedDocs);
+      savePlateEntry(shipment.plaka, updatedDocs, {
         surucu: shipment.surucu,
         tel: shipment.tel,
       });
-
       setDocuments(updatedDocs);
-
-      // 3. Aktif sevkiyata bağla ve Supabase DB'ye kaydet
-      onSaveDocuments(shipment.id, updatedDocs);
+      uploadedFileUrl = null;
 
       // Formu temizle
       setSelectedFile(null);
@@ -183,23 +214,36 @@ export default function DriverDocumentsModal({
       setTimeout(() => setSuccessToast(null), 4500);
     } catch (err) {
       console.error('Evrak yükleme hatası:', err);
-      alert('Evrak kaydedilirken bir hata oluştu.');
+      if (uploadedFileUrl && uploadedToSupabase) {
+        await deleteDriverDocumentFromStorage(uploadedFileUrl);
+      }
+      alert(err instanceof Error ? `Evrak kaydedilemedi: ${err.message}` : 'Evrak kaydedilirken bir hata oluştu.');
     } finally {
       setIsUploading(false);
     }
   };
 
   const handleDeleteDocument = async (docId: string, docName: string) => {
+    if (isLoadingDocuments || documentsError) return;
     if (!confirm(`"${docName}" belgesini silmek istediğinize emin misiniz?`)) return;
 
-    const docToDelete = documents.find((d) => d.id === docId);
-    if (docToDelete?.file_url) {
-      await deleteDriverDocumentFromStorage(docToDelete.file_url);
+    const docToDelete = documents.find((doc) => doc.id === docId);
+    const updated = documents.filter((doc) => doc.id !== docId);
+    try {
+      await onSaveDocuments(shipment.id, updated);
+    } catch (err) {
+      alert(err instanceof Error ? `Evrak silinemedi: ${err.message}` : 'Evrak silinirken bir hata oluştu.');
+      return;
     }
 
-    const updated = removeDocumentFromPlate(shipment.plaka, docId);
+    savePlateEntry(shipment.plaka, updated, {
+      surucu: shipment.surucu,
+      tel: shipment.tel,
+    });
     setDocuments(updated);
-    onSaveDocuments(shipment.id, updated);
+    if (docToDelete?.file_url && !(await deleteDriverDocumentFromStorage(docToDelete.file_url))) {
+      alert('Evrak kayıtlardan kaldırıldı ancak bulut dosyası silinemedi.');
+    }
   };
 
   const formatFileSize = (bytes?: number) => {
@@ -309,6 +353,15 @@ export default function DriverDocumentsModal({
             </div>
           )}
 
+          {isLoadingDocuments && (
+            <p className="text-xs text-slate-500">Plakaya bağlı bulut evrakları yükleniyor...</p>
+          )}
+          {documentsError && (
+            <p role="alert" className="text-xs text-rose-700 dark:text-rose-300">
+              Evrak listesi yüklenemedi: {documentsError}. Veri kaybını önlemek için ekleme ve silme işlemleri durduruldu.
+            </p>
+          )}
+
           {/* Yeni Evrak Yükleme Formu */}
           <form
             onSubmit={handleAddDocument}
@@ -399,7 +452,7 @@ export default function DriverDocumentsModal({
 
                 <button
                   type="submit"
-                  disabled={isUploading}
+                  disabled={isUploading || isLoadingDocuments || Boolean(documentsError)}
                   className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed flex items-center space-x-1.5"
                 >
                   {isUploading ? (
@@ -541,8 +594,9 @@ export default function DriverDocumentsModal({
                           <button
                             type="button"
                             onClick={() => handleDeleteDocument(doc.id, doc.name)}
+                            disabled={isLoadingDocuments || Boolean(documentsError)}
                             title="Sil"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
