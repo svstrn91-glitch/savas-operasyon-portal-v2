@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { X, Printer, Download, Truck, TrendingUp, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
+import { X, Printer, Truck, TrendingUp, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
 import { Shipment, DashboardStats } from '@/lib/types';
 import { formatCurrency, formatNumber } from '@/lib/utils';
 
@@ -26,14 +26,15 @@ export default function MonthlyReportModal({
 }: MonthlyReportModalProps) {
   // En Kârlı 5 Rota Hesabı
   const topProfitableRoutes = useMemo(() => {
-    const rMap: Record<string, { route: string; count: number; satis: number; kar: number }> = {};
+    const rMap: Record<string, { route: string; count: number; alis: number; satis: number; kar: number }> = {};
     for (const s of shipments) {
       if (s.alinan_il && s.teslim_il) {
         const route = `${s.alinan_il} ➔ ${s.teslim_il}`;
         if (!rMap[route]) {
-          rMap[route] = { route, count: 0, satis: 0, kar: 0 };
+          rMap[route] = { route, count: 0, alis: 0, satis: 0, kar: 0 };
         }
         rMap[route].count++;
+        rMap[route].alis += s.alis || 0;
         rMap[route].satis += s.satis || 0;
         rMap[route].kar += s.kar || 0;
       }
@@ -258,7 +259,7 @@ export default function MonthlyReportModal({
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-medium">
                       {topProfitableRoutes.map((r) => {
-                        const margin = r.satis > 0 ? (r.kar / r.satis) * 100 : 0;
+                        const margin = r.alis > 0 ? (r.kar / r.alis) * 100 : 0;
                         return (
                           <tr key={r.route} className="bg-white">
                             <td className="py-2 px-3 font-bold text-slate-900">{r.route}</td>

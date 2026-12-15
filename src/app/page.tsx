@@ -36,13 +36,26 @@ import TelegramModal from '@/components/TelegramModal';
 import MonthlyReportModal from '@/components/MonthlyReportModal';
 import VehicleFormatterModal from '@/components/VehicleFormatterModal';
 import { savePlateEntry, buildPlateDocumentsMap, normalizePlate } from '@/lib/documents';
-import { normalizePersonnel } from '@/lib/utils';
+import {
+  getCanonicalPersonnelName,
+  getIstanbulDateString,
+  getIstanbulWeekStartDateString,
+  normalizePersonnel,
+} from '@/lib/utils';
 
 interface PortalMetadata {
   personnel: string[];
   companies: string[];
   cities: string[];
   suppliers: string[];
+}
+
+interface MonthlyStatPoint {
+  month: string;
+  monthIndex: number;
+  satis: number;
+  kar: number;
+  count: number;
 }
 
 export default function DashboardPage() {
@@ -89,6 +102,7 @@ export default function DashboardPage() {
 
   // Data State - Yalnızca kimlik doğrulandıktan sonra API'den yüklenir
   const [shipments, setShipments] = useState<Shipment[]>([]);
+  const [serverMonthlyData, setServerMonthlyData] = useState<MonthlyStatPoint[] | null>(null);
   const [portalMetadata, setPortalMetadata] = useState<PortalMetadata>({
     personnel: [],
     companies: [],
@@ -144,7 +158,7 @@ export default function DashboardPage() {
           if (data.user.role === 'operator') {
             setFilters((prev) => ({
               ...prev,
-              personel: (data.user.full_name || data.user.username).toLocaleUpperCase('tr-TR'),
+              personel: getCanonicalPersonnelName(data.user),
             }));
           }
         } else {
@@ -159,33 +173,48 @@ export default function DashboardPage() {
     checkAuth();
   }, [router]);
 
-  // 2. Load authenticated metadata & server Supabase connection status
+  // 2. Load authenticated metadata, server Supabase connection status & 12-month trend
+  const fetchStats = useCallback(async () => {
+    try {
+      const params = new URLSearchParams();
+      if (filters.personel && filters.personel !== 'TÜMÜ') {
+        params.set('personel', filters.personel);
+      }
+      if (filters.firma && filters.firma !== 'TÜMÜ') {
+        params.set('firma', filters.firma);
+      }
+      const queryStr = params.toString();
+      const res = await fetch(`/api/stats${queryStr ? `?${queryStr}` : ''}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (typeof data.supabaseConfigured === 'boolean') {
+        setIsSupabaseConnected(data.supabaseConfigured);
+      }
+      if (Array.isArray(data.monthlyData)) {
+        setServerMonthlyData(data.monthlyData);
+      }
+      if (data.metadata) {
+        setPortalMetadata({
+          personnel: Array.isArray(data.metadata.personnel) ? data.metadata.personnel : [],
+          companies: Array.isArray(data.metadata.companies) ? data.metadata.companies : [],
+          cities: Array.isArray(data.metadata.cities) ? data.metadata.cities : [],
+          suppliers: Array.isArray(data.metadata.suppliers) ? data.metadata.suppliers : [],
+        });
+      }
+    } catch {
+      // Metadata & trend fallback handled dynamically from loaded shipments
+    }
+  }, [filters.personel, filters.firma]);
+
   useEffect(() => {
     if (isAuthChecking || !currentUser) return;
-    let active = true;
-    fetch('/api/stats', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (typeof data.supabaseConfigured === 'boolean') {
-          setIsSupabaseConnected(data.supabaseConfigured);
-        }
-        if (data.metadata) {
-          setPortalMetadata({
-            personnel: Array.isArray(data.metadata.personnel) ? data.metadata.personnel : [],
-            companies: Array.isArray(data.metadata.companies) ? data.metadata.companies : [],
-            cities: Array.isArray(data.metadata.cities) ? data.metadata.cities : [],
-            suppliers: Array.isArray(data.metadata.suppliers) ? data.metadata.suppliers : [],
-          });
-        }
-      })
-      .catch(() => {
-        // Metadata fallback handled dynamically from loaded shipments
-      });
-    return () => {
-      active = false;
-    };
-  }, [isAuthChecking, currentUser]);
+    const timeoutId = setTimeout(() => {
+      void fetchStats();
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, [isAuthChecking, currentUser, fetchStats]);
 
   // 3. Load Shipments from API
   const fetchShipments = useCallback(async (targetAy?: string) => {
@@ -286,20 +315,15 @@ export default function DashboardPage() {
         if (s.yuk_tipi !== filters.yukTipi) return false;
       }
 
-      // Tarih Aralığı filter
+      // Tarih Aralığı filter (Europe/Istanbul saat dilimi)
       if (filters.tarihAraligi === 'today') {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getIstanbulDateString();
         if (s.tarih !== today) return false;
       } else if (filters.tarihAraligi === 'week') {
-        const now = new Date();
-        const dayOfWeek = now.getDay() || 7;
-        const monday = new Date(now);
-        monday.setDate(now.getDate() - (dayOfWeek - 1));
-        const mondayStr = monday.toISOString().split('T')[0];
+        const mondayStr = getIstanbulWeekStartDateString();
         if (s.tarih < mondayStr) return false;
       } else if (filters.tarihAraligi === 'month') {
-        const now = new Date();
-        const currentYearMonth = now.toISOString().slice(0, 7);
+        const currentYearMonth = getIstanbulDateString().slice(0, 7);
         if (!s.tarih || !s.tarih.startsWith(currentYearMonth)) return false;
       } else if (filters.tarihAraligi === 'custom') {
         if (filters.startDate && s.tarih < filters.startDate) return false;
@@ -370,8 +394,12 @@ export default function DashboardPage() {
     };
   }, [filteredShipments]);
 
-  // 6. Grafik Verileri
+  // 6. Grafik Verileri (12 aylık trend tüm yıl boyunca /api/stats üzerinden beslenir)
   const monthlyData = useMemo(() => {
+    if (serverMonthlyData && serverMonthlyData.length === 12) {
+      return serverMonthlyData;
+    }
+
     const months = [
       'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
       'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
@@ -384,7 +412,6 @@ export default function DashboardPage() {
       count: 0,
     }));
 
-    // Aylık trend grafiği: Filtre (Personel veya Firma) seçilmişse ona göre daralt, yoksa genel toplam
     for (const s of shipments) {
       if (filters.personel && filters.personel !== 'TÜMÜ') {
         if (normalizePersonnel(s.personel) !== normalizePersonnel(filters.personel)) continue;
@@ -399,7 +426,7 @@ export default function DashboardPage() {
       }
     }
     return monthStats;
-  }, [shipments, filters.personel, filters.firma]);
+  }, [serverMonthlyData, shipments, filters.personel, filters.firma]);
 
   const personnelData = useMemo(() => {
     const pMap: Record<string, { name: string; count: number; satis: number; kar: number }> = {};
@@ -428,13 +455,14 @@ export default function DashboardPage() {
   }, [filteredShipments]);
 
   const topCompaniesByProfit = useMemo(() => {
-    const cMap: Record<string, { name: string; count: number; satis: number; kar: number; oran: number }> = {};
+    const cMap: Record<string, { name: string; count: number; alis: number; satis: number; kar: number; oran: number }> = {};
     for (const s of filteredShipments) {
       if (s.firma_ismi) {
         if (!cMap[s.firma_ismi]) {
-          cMap[s.firma_ismi] = { name: s.firma_ismi, count: 0, satis: 0, kar: 0, oran: 0 };
+          cMap[s.firma_ismi] = { name: s.firma_ismi, count: 0, alis: 0, satis: 0, kar: 0, oran: 0 };
         }
         cMap[s.firma_ismi].count++;
+        cMap[s.firma_ismi].alis += s.alis || 0;
         cMap[s.firma_ismi].satis += s.satis || 0;
         cMap[s.firma_ismi].kar += s.kar || 0;
       }
@@ -442,7 +470,7 @@ export default function DashboardPage() {
     return Object.values(cMap)
       .map((item) => ({
         ...item,
-        oran: item.satis > 0 ? item.kar / item.satis : 0,
+        oran: item.alis > 0 ? item.kar / item.alis : 0,
       }))
       .sort((a, b) => b.kar - a.kar);
   }, [filteredShipments]);
@@ -536,7 +564,7 @@ export default function DashboardPage() {
       ay: '12',
       personel:
         currentUser?.role === 'operator'
-          ? (currentUser.full_name || currentUser.username).toLocaleUpperCase('tr-TR')
+          ? getCanonicalPersonnelName(currentUser, dynamicPersonnelList)
           : 'TÜMÜ',
       firma: 'TÜMÜ',
       durum: 'TÜMÜ',
@@ -580,6 +608,7 @@ export default function DashboardPage() {
       setShipments((prev) => [data.shipment, ...prev]);
     }
     setShipmentToEdit(null);
+    void fetchStats();
   };
 
   const handleDeleteShipment = async (shipment: Shipment) => {
@@ -594,6 +623,7 @@ export default function DashboardPage() {
       });
       if (res.ok) {
         setShipments((prev) => prev.filter((s) => s.id !== shipment.id));
+        void fetchStats();
       } else {
         alert('Silinirken bir hata oluştu.');
       }
@@ -603,19 +633,35 @@ export default function DashboardPage() {
   };
 
   const handleStatusChange = async (shipmentId: string, newStatus: ShipmentStatus) => {
+    const previousStatus = shipments.find((s) => s.id === shipmentId)?.arac_durumu;
+    if (!previousStatus || previousStatus === newStatus) return;
+
     try {
       // Optimistic update
       setShipments((prev) =>
         prev.map((s) => (s.id === shipmentId ? { ...s, arac_durumu: newStatus } : s))
       );
 
-      await fetch(`/api/shipments/${shipmentId}`, {
+      const res = await fetch(`/api/shipments/${shipmentId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ arac_durumu: newStatus }),
       });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || 'Sevkiyat durumu güncellenemedi.');
+      }
     } catch (err) {
-      console.error('Status update error:', err);
+      // Rollback optimistic update on error
+      setShipments((prev) =>
+        prev.map((s) => (s.id === shipmentId ? { ...s, arac_durumu: previousStatus } : s))
+      );
+      setSyncToast({
+        message: `❌ ${err instanceof Error ? err.message : 'Durum güncellenemedi.'}`,
+        type: 'error',
+      });
+      setTimeout(() => setSyncToast(null), 5000);
     }
   };
 
@@ -657,6 +703,15 @@ export default function DashboardPage() {
   };
 
   const handleExportExcel = () => {
+    const escapeCsvCell = (raw: unknown): string => {
+      let str = String(raw ?? '').replace(/\r?\n/g, ' ');
+      // Excel formula injection koruması (=, +, -, @, tab ile başlayan hücreleri metne zorla)
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+
     // Generate CSV format
     const headers = [
       'ID',
@@ -682,39 +737,41 @@ export default function DashboardPage() {
     ];
 
     const rows = filteredShipments.map((s) => [
-      s.id,
-      s.tarih,
-      s.personel,
-      `"${(s.firma_ismi || '').replace(/"/g, '""')}"`,
-      s.alinan_il,
-      s.alinan_ilce,
-      s.teslim_il,
-      s.teslim_ilce,
-      s.yuk_tipi,
-      s.arac_tipi,
-      `"${s.plaka}"`,
-      `"${s.surucu}"`,
-      `"${s.tel}"`,
-      `"${s.tedarikci}"`,
-      `"${(s.irs_fatura_detay || '').replace(/"/g, '""')}"`,
+      escapeCsvCell(s.id),
+      escapeCsvCell(s.tarih),
+      escapeCsvCell(s.personel),
+      escapeCsvCell(s.firma_ismi),
+      escapeCsvCell(s.alinan_il),
+      escapeCsvCell(s.alinan_ilce),
+      escapeCsvCell(s.teslim_il),
+      escapeCsvCell(s.teslim_ilce),
+      escapeCsvCell(s.yuk_tipi),
+      escapeCsvCell(s.arac_tipi),
+      escapeCsvCell(s.plaka),
+      escapeCsvCell(s.surucu),
+      escapeCsvCell(s.tel),
+      escapeCsvCell(s.tedarikci),
+      escapeCsvCell(s.irs_fatura_detay),
       s.alis,
       s.satis,
       s.kar,
-      `%${(s.oran * 100).toFixed(1)}`,
-      s.arac_durumu,
+      escapeCsvCell(`%${(s.oran * 100).toFixed(1)}`),
+      escapeCsvCell(s.arac_durumu),
     ]);
 
     const csvContent =
-      '﻿' +
-      [headers.join(';'), ...rows.map((r) => r.join(';'))].join('\r\n');
+      '\uFEFF' +
+      [headers.map(escapeCsvCell).join(';'), ...rows.map((r) => r.join(';'))].join('\r\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.setAttribute('download', `Salke_Lojistik_Sevkiyatlar_${new Date().toISOString().split('T')[0]}.csv`);
+    link.href = objectUrl;
+    link.setAttribute('download', `Salke_Lojistik_Sevkiyatlar_${getIstanbulDateString()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   };
 
   const handleLogout = async () => {
@@ -752,7 +809,7 @@ export default function DashboardPage() {
         message: `✅ Google Sheets eşitlendi: ${count} kayıt güncellendi, ${data.deletedRows ?? 0} silinen kayıt portaldan kaldırıldı. (${duration > 0 ? `${duration}s` : 'Tamamlandı'})`,
         type: 'success',
       });
-      await fetchShipments(filters.ay);
+      await Promise.all([fetchShipments(filters.ay), fetchStats()]);
       setTimeout(() => setSyncToast(null), 6000);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Sunucuya ulaşılamadı.';
@@ -844,7 +901,7 @@ export default function DashboardPage() {
                 <div className="relative min-w-[190px]">
                   <Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
                   <select
-                    value={filters.ay || '11'}
+                    value={filters.ay || '12'}
                     onChange={(e) => handleFilterChange({ ay: e.target.value })}
                     className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-950 dark:text-indigo-200 font-bold focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none cursor-pointer transition-all shadow-xs"
                   >
@@ -880,7 +937,7 @@ export default function DashboardPage() {
                     <option value="TÜMÜ">Personel: Tümü</option>
                     {dynamicPersonnelList.map((p) => (
                       <option key={p} value={p}>
-                        {p} {currentUser?.username.toUpperCase() === p ? '(Siz)' : ''}
+                        {p} {normalizePersonnel(currentUser?.username) === normalizePersonnel(p) ? '(Siz)' : ''}
                       </option>
                     ))}
                   </select>
@@ -1087,7 +1144,8 @@ export default function DashboardPage() {
         lastSyncTime={lastSyncTime}
         onSyncCompleted={() => {
           setLastSyncTime(new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
-          fetchShipments(filters.ay);
+          void fetchShipments(filters.ay);
+          void fetchStats();
         }}
         isSyncing={isSyncingSheets}
       />

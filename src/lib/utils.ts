@@ -1,4 +1,4 @@
-import { Commissions, ShipmentStatus } from './types';
+import { Commissions, ShipmentStatus, User } from './types';
 
 export function normalizePersonnel(value: string | null | undefined): string {
   if (!value) return '';
@@ -9,6 +9,35 @@ export function normalizePersonnel(value: string | null | undefined): string {
     .replace(/ı/g, 'i')
     .replace(/İ/g, 'I')
     .toUpperCase();
+}
+
+export function getCanonicalPersonnelName(
+  user: Pick<User, 'username' | 'full_name'> | null | undefined,
+  personnelList?: string[]
+): string {
+  if (!user) return 'SAVAŞ';
+  const normalizedTarget = normalizePersonnel(user.username);
+  if (personnelList && personnelList.length > 0) {
+    const matched = personnelList.find((p) => normalizePersonnel(p) === normalizedTarget);
+    if (matched) return matched;
+  }
+  const cleanedFullName = (user.full_name || user.username)
+    .replace(/\s*\(.*?\)\s*/g, '')
+    .trim();
+  return cleanedFullName.toLocaleUpperCase('tr-TR');
+}
+
+export function getIstanbulDateString(date: Date = new Date()): string {
+  return date.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+}
+
+export function getIstanbulWeekStartDateString(now: Date = new Date()): string {
+  const todayIso = getIstanbulDateString(now);
+  const [year, month, day] = todayIso.split('-').map(Number);
+  const utcDate = new Date(Date.UTC(year, (month || 1) - 1, day || 1));
+  const dayOfWeek = utcDate.getUTCDay() || 7; // Monday = 1 .. Sunday = 7
+  utcDate.setUTCDate(utcDate.getUTCDate() - (dayOfWeek - 1));
+  return utcDate.toISOString().slice(0, 10);
 }
 
 export function formatCurrency(amount: number | string | undefined | null): string {

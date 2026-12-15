@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { FilterState, User } from '@/lib/types';
+import { normalizePersonnel } from '@/lib/utils';
 import {
   Search,
   Filter,
@@ -129,7 +130,7 @@ export default function FilterBar({
               <option value="TÜMÜ">Personel: Tümü</option>
               {personnelList.map((p) => (
                 <option key={p} value={p}>
-                  {p} {currentUser?.username.toUpperCase() === p ? '(Siz)' : ''}
+                  {p} {normalizePersonnel(currentUser?.username) === normalizePersonnel(p) ? '(Siz)' : ''}
                 </option>
               ))}
             </select>

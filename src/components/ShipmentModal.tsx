@@ -2,7 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { Shipment, ShipmentStatus, User, Commissions, DriverDocument } from '@/lib/types';
-import { calculateProfit, formatCurrency } from '@/lib/utils';
+import {
+  calculateProfit,
+  formatCurrency,
+  getCanonicalPersonnelName,
+  getIstanbulDateString,
+} from '@/lib/utils';
 import { getPlateEntry, savePlateEntry, findPlateInfoFromShipments } from '@/lib/documents';
 import {
   X,
@@ -127,8 +132,8 @@ export default function ShipmentModal({
         }
       );
     } else {
-      setTarih(new Date().toISOString().split('T')[0]);
-      setPersonel(currentUser ? currentUser.username.toUpperCase() : 'SAVAŞ');
+      setTarih(getIstanbulDateString());
+      setPersonel(getCanonicalPersonnelName(currentUser, personnelList));
       setFirmaIsmi('');
       setAlinanIl('İSTANBUL(AVR)');
       setAlinanIlce('');
@@ -245,7 +250,7 @@ export default function ShipmentModal({
       setIsSubmitting(true);
       await onSave({
         tarih,
-        personel: personel.toUpperCase(),
+        personel: personel.toLocaleUpperCase('tr-TR'),
         firma_ismi: firmaIsmi.trim(),
         alinan_il: alinanIl,
         alinan_ilce: alinanIlce,
@@ -379,8 +384,9 @@ export default function ShipmentModal({
                   </label>
                   <select
                     value={personel}
+                    disabled={currentUser?.role !== 'admin'}
                     onChange={(e) => setPersonel(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-semibold cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {personnelList.map((p) => (
                       <option key={p} value={p}>

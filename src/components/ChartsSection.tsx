@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { normalizePersonnel } from '@/lib/utils';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -26,6 +27,34 @@ ChartJS.register(
   PointElement,
   LineElement
 );
+
+const PERSONNEL_PALETTE = [
+  '#6366F1', // Indigo (Cobalt)
+  '#10B981', // Emerald
+  '#F59E0B', // Amber
+  '#06B6D4', // Cyan
+  '#8B5CF6', // Purple
+  '#EC4899', // Pink
+  '#F97316', // Orange
+  '#14B8A6', // Teal
+  '#3B82F6', // Blue
+  '#E11D48', // Rose
+  '#84CC16', // Lime
+  '#D946EF', // Fuchsia
+];
+
+const KNOWN_PERSONNEL_COLORS: Record<string, string> = {
+  SAVAS: '#6366F1',
+  SENOL: '#10B981',
+  ALI: '#F59E0B',
+  CUNEYT: '#06B6D4',
+  BERAT: '#8B5CF6',
+  BETUL: '#EC4899',
+  AYTEN: '#F97316',
+  GOKHAN: '#14B8A6',
+  MURAT: '#3B82F6',
+  KADIR: '#E11D48',
+};
 
 interface ChartsSectionProps {
   monthlyData: { month: string; satis: number; kar: number; count: number }[];
@@ -138,34 +167,6 @@ export default function ChartsSection({
   };
 
   // 2. Operatör Renk Eşleştirmesi (İki grafikte de her personelin rengi birebir aynı olur)
-  const PERSONNEL_PALETTE = [
-    '#6366F1', // Indigo (Cobalt)
-    '#10B981', // Emerald
-    '#F59E0B', // Amber
-    '#06B6D4', // Cyan
-    '#8B5CF6', // Purple
-    '#EC4899', // Pink
-    '#F97316', // Orange
-    '#14B8A6', // Teal
-    '#3B82F6', // Blue
-    '#E11D48', // Rose
-    '#84CC16', // Lime
-    '#D946EF', // Fuchsia
-  ];
-
-  const KNOWN_PERSONNEL_COLORS: Record<string, string> = {
-    'SAVAŞ': '#6366F1',
-    'ŞENOL': '#10B981',
-    'ALİ': '#F59E0B',
-    'CÜNEYT': '#06B6D4',
-    'BERAT': '#8B5CF6',
-    'BETÜL': '#EC4899',
-    'AYTEN': '#F97316',
-    'GÖKHAN': '#14B8A6',
-    'MURAT': '#3B82F6',
-    'KADİR': '#E11D48',
-  };
-
   const personnelColorMap = React.useMemo(() => {
     const map: Record<string, string> = { ...KNOWN_PERSONNEL_COLORS };
     const usedColors = new Set(Object.values(map));
@@ -173,8 +174,8 @@ export default function ChartsSection({
     let fallbackIdx = 0;
 
     personnelData.forEach((p) => {
-      const key = p.name.toUpperCase().trim();
-      if (!map[key]) {
+      const key = normalizePersonnel(p.name);
+      if (key && !map[key]) {
         const color =
           remainingPalette[fallbackIdx % (remainingPalette.length || 1)] ||
           PERSONNEL_PALETTE[fallbackIdx % PERSONNEL_PALETTE.length];
@@ -187,7 +188,7 @@ export default function ChartsSection({
   }, [personnelData]);
 
   const getPersonColor = (name: string) => {
-    return personnelColorMap[name.toUpperCase().trim()] || '#6366F1';
+    return personnelColorMap[normalizePersonnel(name)] || '#6366F1';
   };
 
   // 2a. Operatör Performans Grafiği (Sevkiyat Adedi)
@@ -437,7 +438,7 @@ export default function ChartsSection({
             const comp = topProfitCompanies[idx];
             const karVal = context.parsed.x || 0;
             const satisVal = comp?.satis || 0;
-            const margin = satisVal > 0 ? (karVal / satisVal) * 100 : 0;
+            const margin = (comp?.oran || 0) * 100;
             return [
               `Toplam Net Kâr: ${formatCurrency(karVal)}`,
               `Ciro: ${formatCurrency(satisVal)} (${comp?.count || 0} sevkiyat)`,

@@ -3,7 +3,12 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, requiresSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSessionUser } from '@/lib/session';
 import { Shipment } from '@/lib/types';
-import { calculateProfit, normalizePersonnel } from '@/lib/utils';
+import {
+  calculateProfit,
+  getCanonicalPersonnelName,
+  getIstanbulDateString,
+  normalizePersonnel,
+} from '@/lib/utils';
 import initialShipments from '@/data/initial-shipments.json';
 import allShipments from '@/data/all-shipments.json';
 
@@ -269,8 +274,8 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     const {
-      tarih = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }),
-      personel = user.full_name.toLocaleUpperCase('tr-TR'),
+      tarih = getIstanbulDateString(),
+      personel = getCanonicalPersonnelName(user),
       firma_ismi,
       alinan_il = 'İSTANBUL(AVR)',
       alinan_ilce = '',
@@ -306,11 +311,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // Operators can only create shipments under their own personnel name
+    // Operators can only create shipments under their own canonical personnel name
     const resolvedPersonel =
       user.role === 'admin'
         ? String(personel || 'SAVAŞ').trim().toLocaleUpperCase('tr-TR')
-        : user.full_name.trim().toLocaleUpperCase('tr-TR');
+        : getCanonicalPersonnelName(user);
 
     const { kar, oran } = calculateProfit(alis, satis, komisyonlar);
     const ay = tarih ? parseInt(String(tarih).split('-')[1] || '1', 10) : 1;

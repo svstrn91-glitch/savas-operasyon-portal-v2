@@ -256,7 +256,7 @@ export default function Navbar({
                         <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between">
                           <span>Excel Dışa Aktar</span>
                           <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
-                            .xlsx
+                            .csv
                           </span>
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">

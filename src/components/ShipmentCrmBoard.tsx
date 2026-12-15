@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { Shipment, ShipmentCrmRecord, ShipmentCrmStage, User } from '@/lib/types';
 import { getInitialCrmStage, SHIPMENT_CRM_STAGES } from '@/lib/shipment-crm';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, normalizePersonnel } from '@/lib/utils';
 
 interface ShipmentCrmBoardProps {
   shipments: Shipment[];
@@ -144,7 +144,7 @@ export default function ShipmentCrmBoard({ shipments, currentUser }: ShipmentCrm
       const params = new URLSearchParams({
         ay: 'all',
         firma: companyName,
-        limit: '15000',
+        limit: '500',
       });
       const response = await fetch(`/api/shipments?${params}`, { cache: 'no-store' });
       const data = (await response.json()) as CompanyHistoryResponse;
@@ -245,7 +245,7 @@ export default function ShipmentCrmBoard({ shipments, currentUser }: ShipmentCrm
   function canModify(shipment: Shipment) {
     return (
       currentUser?.role === 'admin' ||
-      currentUser?.username.toUpperCase() === shipment.personel.toUpperCase()
+      normalizePersonnel(currentUser?.username) === normalizePersonnel(shipment.personel)
     );
   }
 

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Shipment, ShipmentStatus, User } from '@/lib/types';
-import { formatCurrency, formatDate, getStatusBadge } from '@/lib/utils';
+import { formatCurrency, formatDate, getStatusBadge, normalizePersonnel } from '@/lib/utils';
 import {
   Edit3,
   Trash2,
@@ -144,7 +144,8 @@ export default function ShipmentTable({
             ) : (
               shipments.map((s) => {
                 const badge = getStatusBadge(s.arac_durumu);
-                const isOwner = currentUser?.username.toUpperCase() === s.personel.toUpperCase();
+                const isOwner =
+                  normalizePersonnel(currentUser?.username) === normalizePersonnel(s.personel);
                 const canModify = isAdmin || isOwner;
                 const normPlate = normalizePlate(s.plaka);
                 const plateDocs = (normPlate && plateDocumentsMap?.get(normPlate)) || (s.evraklar && s.evraklar.length > 0 ? s.evraklar : getDocumentsForPlate(s.plaka));
@@ -333,18 +334,23 @@ export default function ShipmentTable({
                     {/* Durum / Statü (Tıklanabilir Hızlı Değiştirici) */}
                     <td className="py-3 px-3 text-center whitespace-nowrap relative">
                       <button
-                        onClick={() =>
-                          setActiveStatusMenuId(activeStatusMenuId === s.id ? null : s.id)
-                        }
-                        className={`inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-semibold border cursor-pointer ${badge.bg} ${badge.text} ${badge.border} hover:opacity-85 transition-opacity shadow-xs`}
-                        title="Durumu değiştirmek için tıklayın"
+                        type="button"
+                        disabled={!canModify}
+                        onClick={() => {
+                          if (!canModify) return;
+                          setActiveStatusMenuId(activeStatusMenuId === s.id ? null : s.id);
+                        }}
+                        className={`inline-flex items-center px-2.5 py-1 rounded-xl text-[11px] font-semibold border ${
+                          canModify ? 'cursor-pointer hover:opacity-85' : 'cursor-default opacity-90'
+                        } ${badge.bg} ${badge.text} ${badge.border} transition-opacity shadow-xs`}
+                        title={canModify ? 'Durumu değiştirmek için tıklayın' : 'Yalnızca sorumlu personel veya yönetici değiştirebilir'}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${badge.dot}`} />
                         {badge.label}
                       </button>
 
                       {/* Hızlı Durum Menüsü */}
-                      {activeStatusMenuId === s.id && (
+                      {canModify && activeStatusMenuId === s.id && (
                         <div className="absolute right-2 top-10 z-20 w-44 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl p-1.5 text-left animate-fadeIn">
                           <p className="text-[10px] font-semibold text-slate-400 px-2.5 py-1 uppercase tracking-wider">
                             Durum Güncelle

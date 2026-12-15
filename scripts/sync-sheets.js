@@ -173,7 +173,8 @@ async function run() {
         process.stdout.write(`\r⏳ Supabase Güncellenen: ${imported} / ${shipments.length} (%${Math.round((imported / shipments.length) * 100)})`);
       }
     }
-    console.timeEnd('\nSupabase Aktarım');
+    console.log('');
+    console.timeEnd('Supabase Aktarım');
   } else {
     console.log('⚠️ Supabase ortam değişkenleri bulunamadı, sadece yerel dosyalar güncellendi.');
   }
