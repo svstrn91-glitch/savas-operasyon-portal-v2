@@ -124,6 +124,7 @@ export default function DashboardPage() {
   // Data State - Yalnızca kimlik doğrulandıktan sonra API'den yüklenir
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [serverMonthlyData, setServerMonthlyData] = useState<MonthlyStatPoint[] | null>(null);
+  const [serverPlateDocuments, setServerPlateDocuments] = useState<Record<string, DriverDocument[]>>({});
   const [portalMetadata, setPortalMetadata] = useState<PortalMetadata>({
     personnel: [],
     companies: [],
@@ -131,10 +132,20 @@ export default function DashboardPage() {
     suppliers: [],
   });
 
-  // Merkezi plaka-evrak haritası (tüm sevkiyatlardaki evrakları plakalarla eşler)
+  // Merkezi plaka-evrak haritası (tüm yıl veritabanı evrakları + mevcut sevkiyatlar)
   const plateDocumentsMap = useMemo(() => {
-    return buildPlateDocumentsMap(shipments);
-  }, [shipments]);
+    const map = buildPlateDocumentsMap(shipments);
+    for (const [normPlate, docs] of Object.entries(serverPlateDocuments)) {
+      const existing = map.get(normPlate) || [];
+      const combined = new Map<string, DriverDocument>();
+      for (const d of docs) combined.set(d.id, d);
+      for (const d of existing) combined.set(d.id, d);
+      if (combined.size > 0) {
+        map.set(normPlate, Array.from(combined.values()));
+      }
+    }
+    return map;
+  }, [shipments, serverPlateDocuments]);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -214,6 +225,9 @@ export default function DashboardPage() {
       }
       if (Array.isArray(data.monthlyData)) {
         setServerMonthlyData(data.monthlyData);
+      }
+      if (data.plateDocuments && typeof data.plateDocuments === 'object') {
+        setServerPlateDocuments(data.plateDocuments as Record<string, DriverDocument[]>);
       }
       if (data.metadata) {
         setPortalMetadata({
@@ -698,6 +712,12 @@ export default function DashboardPage() {
     }
 
     const normPlate = normalizePlate(targetPlate);
+    if (normPlate) {
+      setServerPlateDocuments((prev) => ({
+        ...prev,
+        [normPlate]: documents,
+      }));
+    }
     setShipments((prev) =>
       prev.map((shipment) =>
         shipment.id === shipmentId || (normPlate && normalizePlate(shipment.plaka) === normPlate)

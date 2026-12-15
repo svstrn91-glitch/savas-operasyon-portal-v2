@@ -104,7 +104,7 @@ export default function DriverDocumentsModal({
     const merged = Array.from(combinedMap.values());
 
     let active = true;
-    fetch(`/api/shipments/${shipment.id}`)
+    fetch(`/api/shipments/${shipment.id}`, { cache: 'no-store' })
       .then(async (response) => {
         const result: { success?: boolean; documents?: DriverDocument[]; error?: string } =
           await response.json();

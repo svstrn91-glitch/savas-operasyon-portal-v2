@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/session';
 import { getSupabaseAdmin, requiresSupabaseAdmin } from '@/lib/supabase-admin';
 import { normalizePersonnel } from '@/lib/utils';
-import { Shipment } from '@/lib/types';
+import { normalizePlate } from '@/lib/documents';
+import { DriverDocument, Shipment } from '@/lib/types';
 import salkeMetadata from '@/data/salke-metadata.json';
 import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
@@ -67,6 +68,8 @@ export async function GET(request: Request) {
     firma && firma !== 'TÜMÜ' ? firma.trim().toLocaleLowerCase('tr-TR') : '';
 
   const monthlyData = createEmptyMonthlyBuckets();
+  const plateDocuments: Record<string, DriverDocument[]> = {};
+  const allowedOperatorPlates = new Set<string>();
   const supabase = getSupabaseAdmin();
 
   if (supabase) {
@@ -85,7 +88,7 @@ export async function GET(request: Request) {
       for (let p = 0; p < totalPages; p++) {
         let q = supabase
           .from('shipments')
-          .select('ay, satis, kar, personel, firma_ismi')
+          .select('ay, satis, kar, personel, firma_ismi, plaka')
           .order('id', { ascending: true })
           .range(p * PAGE_SIZE, (p + 1) * PAGE_SIZE - 1);
         if (firma && firma !== 'TÜMÜ') {
@@ -104,6 +107,10 @@ export async function GET(request: Request) {
           ) {
             continue;
           }
+          if (!isAdmin) {
+            const normPlate = normalizePlate(String(row.plaka || ''));
+            if (normPlate) allowedOperatorPlates.add(normPlate);
+          }
           if (
             targetFirmaLower &&
             String(row.firma_ismi || '').trim().toLocaleLowerCase('tr-TR') !== targetFirmaLower
@@ -118,6 +125,34 @@ export async function GET(request: Request) {
             bucket.count += 1;
           }
         }
+      }
+    }
+
+    // 2. Collect all-year plate documents (tiny query: only rows where evraklar is non-empty)
+    const { data: docRows } = await supabase
+      .from('shipments')
+      .select('plaka, evraklar')
+      .not('evraklar', 'is', null)
+      .neq('evraklar', '[]');
+
+    const docsByPlate = new Map<string, Map<string, DriverDocument>>();
+    for (const row of docRows || []) {
+      const normPlate = normalizePlate(String(row.plaka || ''));
+      if (!normPlate) continue;
+      if (!isAdmin && !allowedOperatorPlates.has(normPlate)) continue;
+
+      let bucket = docsByPlate.get(normPlate);
+      if (!bucket) {
+        bucket = new Map<string, DriverDocument>();
+        docsByPlate.set(normPlate, bucket);
+      }
+      for (const doc of (row.evraklar || []) as DriverDocument[]) {
+        if (doc && doc.id) bucket.set(doc.id, doc);
+      }
+    }
+    for (const [normPlate, docMap] of docsByPlate.entries()) {
+      if (docMap.size > 0) {
+        plateDocuments[normPlate] = Array.from(docMap.values());
       }
     }
   } else if (!requiresSupabaseAdmin()) {
@@ -152,6 +187,7 @@ export async function GET(request: Request) {
       success: true,
       supabaseConfigured: Boolean(supabase),
       monthlyData,
+      plateDocuments,
       metadata: {
         personnel: salkeMetadata.personnel || [],
         companies: salkeMetadata.companies || [],
