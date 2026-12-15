@@ -49,7 +49,7 @@ async function runImport() {
   console.log(`🔗 Supabase URL: ${SUPABASE_URL}`);
 
   // Önce tablonun var olup olmadığını kontrol et
-  const { data: testData, error: testError } = await supabase.from('shipments').select('id').limit(1);
+  const { error: testError } = await supabase.from('shipments').select('id').limit(1);
 
   if (testError) {
     if (testError.code === '42P01') {

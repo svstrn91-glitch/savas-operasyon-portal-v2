@@ -10,13 +10,9 @@ import {
   MessageCircle,
   Truck,
   Building2,
-  Calendar,
   MapPin,
   ArrowRight,
   Receipt,
-  User as UserIcon,
-  Phone,
-  CheckCircle2,
   FileCheck,
   FileText,
 } from 'lucide-react';

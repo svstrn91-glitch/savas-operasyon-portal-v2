@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Shipment, ShipmentStatus, User, Commissions, DriverDocument } from '@/lib/types';
 import {
   calculateProfit,
@@ -19,9 +19,7 @@ import {
   User as UserIcon,
   Phone,
   FileCheck,
-  FileText,
   Sparkles,
-  CheckCircle2,
   TrendingUp,
   Layers,
 } from 'lucide-react';
@@ -39,8 +37,28 @@ interface ShipmentModalProps {
   existingShipments?: Shipment[];
 }
 
-export default function ShipmentModal({
-  isOpen,
+const EMPTY_COMMISSIONS: Commissions = {
+  ali: 0,
+  senol: 0,
+  berat: 0,
+  cuneyt: 0,
+  betul: 0,
+  ayten: 0,
+  gokhan: 0,
+  murat: 0,
+};
+
+export default function ShipmentModal(props: ShipmentModalProps) {
+  if (!props.isOpen) return null;
+  return (
+    <ShipmentModalContent
+      key={props.shipmentToEdit?.id ?? 'new-shipment'}
+      {...props}
+    />
+  );
+}
+
+function ShipmentModalContent({
   onClose,
   onSave,
   shipmentToEdit,
@@ -53,117 +71,49 @@ export default function ShipmentModal({
 }: ShipmentModalProps) {
   const isEditing = Boolean(shipmentToEdit);
 
-  // Form State
-  const [tarih, setTarih] = useState('');
-  const [personel, setPersonel] = useState('');
-  const [firmaIsmi, setFirmaIsmi] = useState('');
-  const [alinanIl, setAlinanIl] = useState('İSTANBUL(AVR)');
-  const [alinanIlce, setAlinanIlce] = useState('');
-  const [teslimIl, setTeslimIl] = useState('İSTANBUL(AVR)');
-  const [teslimIlce, setTeslimIlce] = useState('');
-  const [yukTipi, setYukTipi] = useState('KOMPLE');
-  const [aracTipi, setAracTipi] = useState('TIR');
-  const [plaka, setPlaka] = useState('');
-  const [surucu, setSurucu] = useState('');
-  const [tel, setTel] = useState('');
-  const [tedarikci, setTedarikci] = useState('');
-  const [irsFaturaDetay, setIrsFaturaDetay] = useState('');
-  const [aracDurumu, setAracDurumu] = useState<ShipmentStatus>('FATURA KESİLEBİLİR');
+  // Form State (initialized once per modal open via parent key)
+  const [tarih, setTarih] = useState(() => shipmentToEdit?.tarih || getIstanbulDateString());
+  const [personel, setPersonel] = useState(
+    () => shipmentToEdit?.personel || getCanonicalPersonnelName(currentUser, personnelList)
+  );
+  const [firmaIsmi, setFirmaIsmi] = useState(() => shipmentToEdit?.firma_ismi || '');
+  const [alinanIl, setAlinanIl] = useState(() => shipmentToEdit?.alinan_il || 'İSTANBUL(AVR)');
+  const [alinanIlce, setAlinanIlce] = useState(() => shipmentToEdit?.alinan_ilce || '');
+  const [teslimIl, setTeslimIl] = useState(() => shipmentToEdit?.teslim_il || 'İSTANBUL(AVR)');
+  const [teslimIlce, setTeslimIlce] = useState(() => shipmentToEdit?.teslim_ilce || '');
+  const [yukTipi, setYukTipi] = useState(() => shipmentToEdit?.yuk_tipi || 'KOMPLE');
+  const [aracTipi, setAracTipi] = useState(() => shipmentToEdit?.arac_tipi || 'TIR');
+  const [plaka, setPlaka] = useState(() => shipmentToEdit?.plaka || '');
+  const [surucu, setSurucu] = useState(() => shipmentToEdit?.surucu || '');
+  const [tel, setTel] = useState(() => shipmentToEdit?.tel || '');
+  const [tedarikci, setTedarikci] = useState(() => shipmentToEdit?.tedarikci || '');
+  const [irsFaturaDetay, setIrsFaturaDetay] = useState(
+    () => shipmentToEdit?.irs_fatura_detay || ''
+  );
+  const [aracDurumu, setAracDurumu] = useState<ShipmentStatus>(
+    () => shipmentToEdit?.arac_durumu || 'FATURA KESİLEBİLİR'
+  );
 
   // Finans State
-  const [alis, setAlis] = useState<number>(0);
-  const [satis, setSatis] = useState<number>(0);
-  const [commissions, setCommissions] = useState<Commissions>({
-    ali: 0,
-    senol: 0,
-    berat: 0,
-    cuneyt: 0,
-    betul: 0,
-    ayten: 0,
-    gokhan: 0,
-    murat: 0,
-  });
+  const [alis, setAlis] = useState<number>(() => shipmentToEdit?.alis || 0);
+  const [satis, setSatis] = useState<number>(() => shipmentToEdit?.satis || 0);
+  const [commissions, setCommissions] = useState<Commissions>(
+    () => shipmentToEdit?.komisyonlar || { ...EMPTY_COMMISSIONS }
+  );
 
   const [activeTab, setActiveTab] = useState<'operasyon' | 'arac' | 'finans'>('operasyon');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [filteredCompanies, setFilteredCompanies] = useState<string[]>([]);
   const [showCompanySuggestions, setShowCompanySuggestions] = useState(false);
 
   // Şoför Evrakları (Ehliyet, Ruhsat) & Plaka Otomasyonu
-  const [evraklar, setEvraklar] = useState<DriverDocument[]>([]);
+  const [evraklar, setEvraklar] = useState<DriverDocument[]>(
+    () => shipmentToEdit?.evraklar || []
+  );
   const [plateAutoMatched, setPlateAutoMatched] = useState<{
     count: number;
     plate: string;
     hasDriver: boolean;
   } | null>(null);
-
-  // Initialize Form
-  useEffect(() => {
-    if (shipmentToEdit) {
-      setTarih(shipmentToEdit.tarih || '');
-      setPersonel(shipmentToEdit.personel || '');
-      setFirmaIsmi(shipmentToEdit.firma_ismi || '');
-      setAlinanIl(shipmentToEdit.alinan_il || 'İSTANBUL(AVR)');
-      setAlinanIlce(shipmentToEdit.alinan_ilce || '');
-      setTeslimIl(shipmentToEdit.teslim_il || 'İSTANBUL(AVR)');
-      setTeslimIlce(shipmentToEdit.teslim_ilce || '');
-      setYukTipi(shipmentToEdit.yuk_tipi || 'KOMPLE');
-      setAracTipi(shipmentToEdit.arac_tipi || 'TIR');
-      setPlaka(shipmentToEdit.plaka || '');
-      setSurucu(shipmentToEdit.surucu || '');
-      setTel(shipmentToEdit.tel || '');
-      setTedarikci(shipmentToEdit.tedarikci || '');
-      setIrsFaturaDetay(shipmentToEdit.irs_fatura_detay || '');
-      setAracDurumu(shipmentToEdit.arac_durumu || 'FATURA KESİLEBİLİR');
-      setAlis(shipmentToEdit.alis || 0);
-      setSatis(shipmentToEdit.satis || 0);
-      setEvraklar(shipmentToEdit.evraklar || []);
-      setPlateAutoMatched(null);
-      setCommissions(
-        shipmentToEdit.komisyonlar || {
-          ali: 0,
-          senol: 0,
-          berat: 0,
-          cuneyt: 0,
-          betul: 0,
-          ayten: 0,
-          gokhan: 0,
-          murat: 0,
-        }
-      );
-    } else {
-      setTarih(getIstanbulDateString());
-      setPersonel(getCanonicalPersonnelName(currentUser, personnelList));
-      setFirmaIsmi('');
-      setAlinanIl('İSTANBUL(AVR)');
-      setAlinanIlce('');
-      setTeslimIl('İSTANBUL(AVR)');
-      setTeslimIlce('');
-      setYukTipi('KOMPLE');
-      setAracTipi('TIR');
-      setPlaka('');
-      setSurucu('');
-      setTel('');
-      setTedarikci('');
-      setIrsFaturaDetay('');
-      setAracDurumu('FATURA KESİLEBİLİR');
-      setAlis(0);
-      setSatis(0);
-      setEvraklar([]);
-      setPlateAutoMatched(null);
-      setCommissions({
-        ali: 0,
-        senol: 0,
-        berat: 0,
-        cuneyt: 0,
-        betul: 0,
-        ayten: 0,
-        gokhan: 0,
-        murat: 0,
-      });
-    }
-    setActiveTab('operasyon');
-  }, [shipmentToEdit, currentUser, isOpen]);
 
   // Plaka girildiğinde hafızadan kayıtlı evrakları ve şoförü otomatik doldur
   const handlePlakaChange = (value: string) => {
@@ -222,16 +172,11 @@ export default function ShipmentModal({
     setPlateAutoMatched(null);
   };
 
-  // Company autocomplete filter
-  useEffect(() => {
-    if (firmaIsmi.trim().length > 1) {
-      const q = firmaIsmi.toLowerCase();
-      setFilteredCompanies(
-        companiesList.filter((c) => c.toLowerCase().includes(q)).slice(0, 8)
-      );
-    } else {
-      setFilteredCompanies([]);
-    }
+  // Company autocomplete filter (pure derived value via useMemo)
+  const filteredCompanies = useMemo(() => {
+    if (firmaIsmi.trim().length <= 1) return [];
+    const q = firmaIsmi.toLowerCase();
+    return companiesList.filter((c) => c.toLowerCase().includes(q)).slice(0, 8);
   }, [firmaIsmi, companiesList]);
 
   // Canlı Kâr ve Marj Hesabı
@@ -288,8 +233,6 @@ export default function ShipmentModal({
       setIsSubmitting(false);
     }
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-fadeIn">

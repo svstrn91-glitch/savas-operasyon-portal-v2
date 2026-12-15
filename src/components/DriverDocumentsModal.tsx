@@ -18,12 +18,9 @@ import {
   FileCheck,
   Sparkles,
   Phone,
-  Truck,
   ShieldCheck,
   CheckCircle2,
-  AlertCircle,
   File,
-  Image as ImageIcon,
   Cloud,
   CloudUpload,
 } from 'lucide-react';

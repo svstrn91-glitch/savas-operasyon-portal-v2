@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Shipment,
@@ -16,8 +16,6 @@ import {
   ChevronDown,
   UserCheck,
   Building2,
-  FileText,
-  ArrowRight,
   X,
   RotateCcw,
 } from 'lucide-react';
@@ -58,6 +56,36 @@ interface MonthlyStatPoint {
   count: number;
 }
 
+const THEME_CHANGE_EVENT = 'salke-theme-change';
+
+function subscribeTheme(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const onChange = () => callback();
+  window.addEventListener('storage', onChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+  media.addEventListener('change', onChange);
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+    media.removeEventListener('change', onChange);
+  };
+}
+
+function getThemeSnapshot(): 'light' | 'dark' {
+  try {
+    const saved = localStorage.getItem('salke_theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
+function getServerThemeSnapshot(): 'light' | 'dark' {
+  return 'light';
+}
+
 export default function DashboardPage() {
   const router = useRouter();
 
@@ -65,27 +93,20 @@ export default function DashboardPage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState(true);
 
-  // Theme State
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  // Theme State (React 19 useSyncExternalStore - SSR safe & no cascading effect renders)
+  const theme = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot
+  );
 
   useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem('salke_theme') as 'light' | 'dark' | null;
-      if (savedTheme) {
-        setTheme(savedTheme);
-        if (savedTheme === 'dark') {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        setTheme('dark');
-        document.documentElement.classList.add('dark');
-      }
-    } catch {
-      // LocalStorage unavailable
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
-  }, []);
+  }, [theme]);
 
   // Supabase State
   const [isSupabaseConnected, setIsSupabaseConnected] = useState(false);
@@ -109,7 +130,6 @@ export default function DashboardPage() {
     cities: [],
     suppliers: [],
   });
-  const [isLoading, setIsLoading] = useState(false);
 
   // Merkezi plaka-evrak haritası (tüm sevkiyatlardaki evrakları plakalarla eşler)
   const plateDocumentsMap = useMemo(() => {
@@ -219,7 +239,6 @@ export default function DashboardPage() {
   // 3. Load Shipments from API
   const fetchShipments = useCallback(async (targetAy?: string) => {
     try {
-      setIsLoading(true);
       const ayToFetch = targetAy !== undefined ? targetAy : filters.ay;
       const isAll = !ayToFetch || ayToFetch.toLowerCase() === 'all' || ayToFetch.toUpperCase() === 'TÜMÜ';
       const baseUrl = isAll ? '/api/shipments?limit=15000' : `/api/shipments?ay=${ayToFetch}&limit=2500`;
@@ -235,15 +254,15 @@ export default function DashboardPage() {
       }
     } catch (err) {
       console.warn('API error, using initial data:', err);
-    } finally {
-      setIsLoading(false);
     }
   }, [filters.ay]);
 
   useEffect(() => {
-    if (!isAuthChecking && currentUser) {
-      fetchShipments(filters.ay);
-    }
+    if (isAuthChecking || !currentUser) return;
+    const timeoutId = setTimeout(() => {
+      void fetchShipments(filters.ay);
+    }, 0);
+    return () => clearTimeout(timeoutId);
   }, [isAuthChecking, currentUser, filters.ay, fetchShipments]);
 
   // 4. Canlı Arka Plan Yenilemesi (Visibility Change & Periyodik Kontrol)
@@ -825,17 +844,12 @@ export default function DashboardPage() {
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
     try {
       localStorage.setItem('salke_theme', nextTheme);
     } catch {
       // LocalStorage unavailable
     }
-    if (nextTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
   if (isAuthChecking || !currentUser) {

@@ -1,15 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   X,
   Database,
   CheckCircle2,
   AlertCircle,
   Copy,
-  UploadCloud,
   ExternalLink,
-  ShieldCheck,
   Server,
   Zap,
 } from 'lucide-react';
@@ -22,27 +20,20 @@ interface SupabaseModalProps {
   onConnectionSuccess: () => void;
 }
 
-export default function SupabaseModal({
-  isOpen,
+export default function SupabaseModal(props: SupabaseModalProps) {
+  if (!props.isOpen) return null;
+  return <SupabaseModalContent {...props} />;
+}
+
+function SupabaseModalContent({
   onClose,
   isSupabaseConnected,
   onConnectionSuccess,
 }: SupabaseModalProps) {
-  const [url, setUrl] = useState('');
-  const [key, setKey] = useState('');
+  const [url, setUrl] = useState(() => getSupabaseCredentials().url);
+  const [key, setKey] = useState(() => getSupabaseCredentials().key);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [isTesting, setIsTesting] = useState(false);
-  const [isImporting, setIsImporting] = useState(false);
-  const [importProgress, setImportProgress] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      const creds = getSupabaseCredentials();
-      setUrl(creds.url);
-      setKey(creds.key);
-      setStatusMessage(null);
-    }
-  }, [isOpen]);
 
   const handleSaveAndTest = async () => {
     if (!url.trim() || !key.trim()) {
@@ -62,7 +53,7 @@ export default function SupabaseModal({
       // Test query
       const { createClient } = await import('@supabase/supabase-js');
       const testClient = createClient(url.trim(), key.trim());
-      const { data, error } = await testClient.from('shipments').select('id').limit(1);
+      const { error } = await testClient.from('shipments').select('id').limit(1);
 
       if (error) {
         if (error.code === '42P01') {
@@ -202,8 +193,6 @@ DROP POLICY IF EXISTS "Public Delete driver-documents" ON storage.objects;
     navigator.clipboard.writeText(sql);
     alert('Evrak & Bulut Depolama SQL güncellemesi panoya kopyalandı! Supabase panelinde SQL Editor sekmesine yapıştırıp "RUN" butonuna basınız.');
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
