@@ -27,7 +27,11 @@ import {
   Cloud,
   CloudUpload,
 } from 'lucide-react';
-import { uploadDriverDocument, deleteDriverDocumentFromStorage } from '@/lib/storage';
+import {
+  uploadDriverDocument,
+  deleteDriverDocumentFromStorage,
+  toSecureDocumentUrl,
+} from '@/lib/storage';
 
 interface DriverDocumentsModalProps {
   isOpen: boolean;
@@ -172,8 +176,12 @@ export default function DriverDocumentsModal({
     let uploadedToSupabase = false;
 
     try {
-      // 1. Buluta (Supabase Storage) yükle - başarısız olursa güvenli fallback olarak base64
-      const uploadRes = await uploadDriverDocument(selectedFile.file, shipment.plaka);
+      // 1. Buluta (oturum korumalı /api/documents üzerinden özel Supabase Storage) yükle
+      const uploadRes = await uploadDriverDocument(
+        selectedFile.file,
+        shipment.plaka,
+        shipment.id
+      );
       uploadedFileUrl = uploadRes.url;
       uploadedToSupabase = uploadRes.storage === 'supabase';
 
@@ -284,11 +292,7 @@ export default function DriverDocumentsModal({
   };
 
   const handleShareWhatsApp = (doc: DriverDocument) => {
-    const isCloud = doc.file_url && !doc.file_url.startsWith('data:');
-    let text = `🚛 *Salke Lojistik - Şoför Evrakı*\nPlaka: *${shipment.plaka}*\nSürücü: ${shipment.surucu || '-'}\nEvrak: *${doc.name}* (${doc.type.toUpperCase()})\nYükleme Tarihi: ${new Date(doc.uploaded_at).toLocaleDateString('tr-TR')}`;
-    if (isCloud) {
-      text += `\n\n📄 Belgeyi Görüntüle / İndir:\n${doc.file_url}`;
-    }
+    const text = `🚛 *Salke Lojistik - Şoför Evrakı*\nPlaka: *${shipment.plaka}*\nSürücü: ${shipment.surucu || '-'}\nEvrak: *${doc.name}* (${doc.type.toUpperCase()})\nYükleme Tarihi: ${new Date(doc.uploaded_at).toLocaleDateString('tr-TR')}\n\n🔒 Evrak dosyası KVKK gereği herkese açık bağlantıyla paylaşılmaz; lütfen portaldan indirip ek olarak iletin.`;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
   };
@@ -496,7 +500,8 @@ export default function DriverDocumentsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {documents.map((doc) => {
                   const badge = getTypeBadge(doc.type);
-                  const isImage = doc.file_type?.startsWith('image/') || doc.file_url.startsWith('data:image/');
+                  const secureUrl = toSecureDocumentUrl(doc.file_url);
+                  const isImage = doc.file_type?.startsWith('image/') || secureUrl.startsWith('data:image/');
 
                   return (
                     <div
@@ -512,7 +517,7 @@ export default function DriverDocumentsModal({
                         >
                           {isImage ? (
                             <img
-                              src={doc.file_url}
+                              src={secureUrl}
                               alt={doc.name}
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform"
                             />
@@ -583,7 +588,7 @@ export default function DriverDocumentsModal({
                           </button>
 
                           <a
-                            href={doc.file_url}
+                            href={secureUrl}
                             download={`${shipment.plaka}_${doc.name.replace(/\s+/g, '_')}`}
                             title="İndir"
                             className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
@@ -614,7 +619,7 @@ export default function DriverDocumentsModal({
         <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#162036]/40">
           <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center">
             <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" />
-            Evraklar güvenli yerel depolamada saklanır.
+            Evraklar oturum korumalı özel depolamada saklanır.
           </p>
           <button
             onClick={onClose}
@@ -636,7 +641,7 @@ export default function DriverDocumentsModal({
               </div>
               <div className="flex items-center space-x-2">
                 <a
-                  href={previewDoc.file_url}
+                  href={toSecureDocumentUrl(previewDoc.file_url)}
                   download={`${shipment.plaka}_${previewDoc.name}`}
                   className="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold flex items-center space-x-1"
                 >
@@ -655,13 +660,13 @@ export default function DriverDocumentsModal({
             <div className="bg-slate-900 rounded-2xl overflow-hidden border border-white/10 max-h-[80vh] flex items-center justify-center">
               {previewDoc.file_type?.startsWith('image/') || previewDoc.file_url.startsWith('data:image/') ? (
                 <img
-                  src={previewDoc.file_url}
+                  src={toSecureDocumentUrl(previewDoc.file_url)}
                   alt={previewDoc.name}
                   className="max-h-[80vh] max-w-full object-contain"
                 />
               ) : (
                 <iframe
-                  src={previewDoc.file_url}
+                  src={toSecureDocumentUrl(previewDoc.file_url)}
                   title={previewDoc.name}
                   className="w-[80vw] max-w-3xl h-[75vh]"
                 />

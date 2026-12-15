@@ -1,5 +1,16 @@
 import { Commissions, ShipmentStatus } from './types';
 
+export function normalizePersonnel(value: string | null | undefined): string {
+  if (!value) return '';
+  return value
+    .trim()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/ı/g, 'i')
+    .replace(/İ/g, 'I')
+    .toUpperCase();
+}
+
 export function formatCurrency(amount: number | string | undefined | null): string {
   const num = typeof amount === 'number' ? amount : parseFloat(String(amount || 0));
   if (isNaN(num)) return '₺0,00';

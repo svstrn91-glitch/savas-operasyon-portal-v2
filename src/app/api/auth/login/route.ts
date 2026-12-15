@@ -1,11 +1,28 @@
 import { NextResponse } from 'next/server';
-import { authenticate } from '@/lib/auth';
+import { authenticate, isAuthConfigured } from '@/lib/auth';
+import {
+  createSessionToken,
+  SESSION_COOKIE_NAME,
+  SESSION_MAX_AGE_SECONDS,
+} from '@/lib/session';
 
 export async function POST(request: Request) {
   try {
-    const { username, password } = await request.json();
+    if (!isAuthConfigured()) {
+      return NextResponse.json(
+        {
+          error:
+            'Kullanıcı şifreleri sunucuda yapılandırılmamış. AUTH_USERS_JSON veya AUTH_PASSWORD_* ortam değişkenlerini kontrol edin.',
+        },
+        { status: 503 }
+      );
+    }
 
-    if (!username || !password) {
+    const body = (await request.json()) as { username?: unknown; password?: unknown };
+    const username = typeof body.username === 'string' ? body.username : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+
+    if (!username.trim() || !password.trim()) {
       return NextResponse.json(
         { error: 'Kullanıcı adı ve şifre gereklidir.' },
         { status: 400 }
@@ -21,16 +38,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const sessionToken = createSessionToken(user);
+    if (!sessionToken) {
+      return NextResponse.json(
+        { error: 'Oturum güvenlik anahtarı yapılandırılmamış. SESSION_SECRET ayarını kontrol edin.' },
+        { status: 503 }
+      );
+    }
+
     const response = NextResponse.json({ success: true, user });
 
-    // Set secure HTTP-only cookie with user payload
-    const sessionData = JSON.stringify(user);
-    response.cookies.set('salke_user_session', sessionData, {
+    response.cookies.set(SESSION_COOKIE_NAME, sessionToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: SESSION_MAX_AGE_SECONDS,
     });
 
     return response;

@@ -1,10 +1,11 @@
+import 'server-only';
+import { createHash, scryptSync, timingSafeEqual } from 'node:crypto';
 import { User } from './types';
 
-export const USERS: (User & { password: string })[] = [
+const USER_DIRECTORY: User[] = [
   {
     id: 'usr-savas',
     username: 'savas',
-    password: 'salke2026*',
     full_name: 'Savaş (Yönetici)',
     role: 'admin',
     avatar_color: '#2563EB',
@@ -12,7 +13,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-bucak',
     username: 'bucak',
-    password: 'salke2026*',
     full_name: 'Bucak',
     role: 'operator',
     avatar_color: '#059669',
@@ -20,7 +20,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-mustafa',
     username: 'mustafa',
-    password: 'salke2026*',
     full_name: 'Mustafa',
     role: 'operator',
     avatar_color: '#D97706',
@@ -28,7 +27,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-berkay',
     username: 'berkay',
-    password: 'salke2026*',
     full_name: 'Berkay',
     role: 'operator',
     avatar_color: '#DC2626',
@@ -36,7 +34,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-hasan',
     username: 'hasan',
-    password: 'salke2026*',
     full_name: 'Hasan',
     role: 'operator',
     avatar_color: '#7C3AED',
@@ -44,7 +41,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-gamze',
     username: 'gamze',
-    password: 'salke2026*',
     full_name: 'Gamze',
     role: 'operator',
     avatar_color: '#DB2777',
@@ -52,7 +48,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-ozgur',
     username: 'ozgur',
-    password: 'salke2026*',
     full_name: 'Özgür',
     role: 'operator',
     avatar_color: '#4B5563',
@@ -60,7 +55,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-ayten',
     username: 'ayten',
-    password: 'salke2026*',
     full_name: 'Ayten',
     role: 'operator',
     avatar_color: '#0891B2',
@@ -68,7 +62,6 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-senol',
     username: 'senol',
-    password: 'salke2026*',
     full_name: 'Şenol',
     role: 'operator',
     avatar_color: '#4F46E5',
@@ -76,28 +69,97 @@ export const USERS: (User & { password: string })[] = [
   {
     id: 'usr-omer',
     username: 'omer',
-    password: 'salke2026*',
     full_name: 'Ömer',
     role: 'operator',
     avatar_color: '#16A34A',
   },
 ];
 
+function parseAuthUsersJson(): Record<string, string> {
+  const raw = process.env.AUTH_USERS_JSON?.trim();
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const result: Record<string, string> = {};
+    for (const [key, val] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof val === 'string' && val.trim()) {
+        result[key.trim().toLowerCase()] = val.trim();
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+function getExpectedSecretForUser(username: string): string | null {
+  const lower = username.toLowerCase();
+  const envKey = `AUTH_PASSWORD_${lower.toUpperCase()}`;
+  const perUser = process.env[envKey]?.trim();
+  if (perUser) return perUser;
+
+  const jsonUsers = parseAuthUsersJson();
+  if (jsonUsers[lower]) return jsonUsers[lower];
+
+  const sharedFallback = process.env.AUTH_DEFAULT_PASSWORD?.trim();
+  if (sharedFallback) return sharedFallback;
+
+  return null;
+}
+
+function verifyPasswordSecret(candidate: string, expected: string): boolean {
+  // Supports scrypt hashed format: scrypt:<saltHex>:<derivedKeyHex>
+  if (expected.startsWith('scrypt:')) {
+    const parts = expected.split(':');
+    if (parts.length !== 3) return false;
+    const [, saltHex, hashHex] = parts;
+    try {
+      const salt = Buffer.from(saltHex, 'hex');
+      const expectedKey = Buffer.from(hashHex, 'hex');
+      if (salt.length === 0 || expectedKey.length === 0) return false;
+      const derivedKey = scryptSync(candidate, salt, expectedKey.length);
+      return (
+        derivedKey.length === expectedKey.length &&
+        timingSafeEqual(derivedKey, expectedKey)
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  // Constant-time comparison via SHA-256 digest for env-configured plaintext secrets
+  const candidateHash = createHash('sha256').update(candidate, 'utf8').digest();
+  const expectedHash = createHash('sha256').update(expected, 'utf8').digest();
+  return timingSafeEqual(candidateHash, expectedHash);
+}
+
+export function isAuthConfigured(): boolean {
+  if (process.env.AUTH_DEFAULT_PASSWORD?.trim()) return true;
+  if (Object.keys(parseAuthUsersJson()).length > 0) return true;
+  return USER_DIRECTORY.some((u) =>
+    Boolean(process.env[`AUTH_PASSWORD_${u.username.toUpperCase()}`]?.trim())
+  );
+}
+
 export function authenticate(username: string, password: string): User | null {
   const cleanUsername = username.trim().toLowerCase();
   const cleanPassword = password.trim();
+  if (!cleanUsername || !cleanPassword) return null;
 
-  const user = USERS.find(
-    (u) => u.username.toLowerCase() === cleanUsername && u.password === cleanPassword
-  );
-
+  const user = USER_DIRECTORY.find((u) => u.username.toLowerCase() === cleanUsername);
   if (!user) return null;
 
-  // Return user without password
-  const { password: _, ...safeUser } = user;
-  return safeUser;
+  const expectedSecret = getExpectedSecretForUser(user.username);
+  if (!expectedSecret) return null;
+
+  if (!verifyPasswordSecret(cleanPassword, expectedSecret)) {
+    return null;
+  }
+
+  return { ...user };
 }
 
 export function getAllUsers(): User[] {
-  return USERS.map(({ password: _, ...user }) => user);
+  return USER_DIRECTORY.map((user) => ({ ...user }));
 }

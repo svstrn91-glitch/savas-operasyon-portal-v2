@@ -46,6 +46,10 @@ Bu web uygulaması, **Salke Lojistik**'in Google Sheets ve Excel üzerinde takip
    - **Hızlı Durum Güncelleme:** Tablo üzerinde tek tıkla durumu `FATURA KESİLEBİLİR`, `YOLDA`, `TESLİM EDİLDİ` vb. yapabilme.
    - **Sürücüye Tek Tıkla WhatsApp:** Sürücünün telefonuna sevkiyat detaylarını içeren hazır mesaj gönderme.
    - **Excel / CSV İndirme:** Filtrelenmiş listeyi tek tıkla Excel uyumlu `.csv` formatında dışa aktarma.
+7. **Sevkiyat CRM Panosu:**
+   - Sevkiyatları talep, onay, araç atama, yükleme, taşıma, teslim ve faturalama aşamalarında Kanban panosuyla takip etme.
+   - Firma geçmişini, toplam sevkiyat/ciro/kâr özetini, notları, görevleri ve aktivite kayıtlarını görüntüleme.
+   - CRM aşaması, mevcut operasyonel `arac_durumu` alanından bağımsızdır.
 
 ---
 
@@ -80,13 +84,17 @@ Bu mimari sayesinde **0 TL maliyetle** sitenizi ömür boyu canlıda tutabilirsi
    - **Project URL**
    - **anon public key**
    bilgilerini alın.
+5. CRM panosunun kalıcı kayıtları için `supabase/migrations/20261214_shipment_crm.sql` dosyasını Supabase SQL Editor'de çalıştırın. Bu migration, mevcut sevkiyatları değiştirmeden CRM tablosunu ekler ve `anon`/`authenticated` erişimini kapatır. Uygulama CRM'e yalnızca yetkilendirilmiş sunucu API'si üzerinden erişir.
 
 ### 2. Adım: Excel'deki 10.179 Sevkiyatı Supabase'e Aktarma
 Supabase bilgilerinizi `.env.local` dosyanıza yazın:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://sizinprojeniz.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi... # yalnızca sunucu tarafında kullanın
+SESSION_SECRET=uzun-ve-rastgele-en-az-32-karakterlik-bir-deger
 ```
+`SUPABASE_SERVICE_ROLE_KEY` ve `SESSION_SECRET` değerlerini Vercel'de **Environment Variables** alanına da ekleyin. Servis anahtarını istemci koduna, Supabase kurulum modalına veya `NEXT_PUBLIC_` değişkenine koymayın. Güvenli bir oturum anahtarı üretmek için `openssl rand -base64 32` kullanabilirsiniz. CRM API'si oturumları bu anahtarla imzalar ve operatörlere yalnızca kendi sevkiyatlarının CRM kayıtlarını döndürür.
 Ardından terminalde tek komutla aktarın:
 ```bash
 node scripts/import-to-supabase.js
@@ -99,6 +107,8 @@ node scripts/import-to-supabase.js
 3. **Environment Variables** kısmına şunları ekleyin:
    - `NEXT_PUBLIC_SUPABASE_URL`: *(Supabase URL'niz)*
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: *(Supabase Anon Key)*
+   - `SUPABASE_SERVICE_ROLE_KEY`: *(Supabase Project Settings > API'deki service_role/secret key; sunucu tarafında kalmalı)*
+   - `SESSION_SECRET`: *(en az 32 karakterlik rastgele bir değer; `openssl rand -base64 32` ile üretilebilir)*
 4. **Deploy** butonuna basın!
 
 Artık sisteminiz `https://salke-lojistik.vercel.app` gibi bir adreste SSL sertifikalı, şifre korumalı ve mobil uyumlu olarak 7/24 yayındadır!

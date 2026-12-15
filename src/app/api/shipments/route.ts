@@ -1,176 +1,199 @@
+import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
+import { getSupabaseAdmin, requiresSupabaseAdmin } from '@/lib/supabase-admin';
+import { getSessionUser } from '@/lib/session';
 import { Shipment } from '@/lib/types';
-import { calculateProfit } from '@/lib/utils';
+import { calculateProfit, normalizePersonnel } from '@/lib/utils';
 import initialShipments from '@/data/initial-shipments.json';
 import allShipments from '@/data/all-shipments.json';
 
-// Shared in-memory store for fallback mode when Supabase is not yet connected
 declare global {
-  // eslint-disable-next-line no-var
   var __memoryShipments: Shipment[] | undefined;
 }
 
 if (!global.__memoryShipments) {
-  global.__memoryShipments = [...((allShipments && allShipments.length > 0 ? allShipments : initialShipments) as Shipment[])];
+  global.__memoryShipments = [
+    ...((allShipments && allShipments.length > 0 ? allShipments : initialShipments) as Shipment[]),
+  ];
 }
 
+function sanitizePostgrestSearch(raw: string): string {
+  return raw.replace(/[,()*%]/g, ' ').trim();
+}
+
+const PRIVATE_NO_STORE_HEADERS = {
+  'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+  Pragma: 'no-cache',
+  Expires: '0',
+};
+
 export async function GET(request: Request) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Oturum doğrulanamadı. Lütfen yeniden giriş yapın.' },
+      { status: 401 }
+    );
+  }
+
   const { searchParams } = new URL(request.url);
 
   const ay = searchParams.get('ay');
-  const personel = searchParams.get('personel');
+  const requestedPersonel = searchParams.get('personel');
   const firma = searchParams.get('firma');
   const durum = searchParams.get('durum');
   const alinanIl = searchParams.get('alinanIl');
   const teslimIl = searchParams.get('teslimIl');
   const startDate = searchParams.get('startDate');
   const endDate = searchParams.get('endDate');
-  const search = searchParams.get('search')?.toLowerCase().trim();
-  const page = parseInt(searchParams.get('page') || '1', 10);
-  const limit = parseInt(searchParams.get('limit') || '50', 10);
+  const searchRaw = searchParams.get('search')?.toLowerCase().trim() || '';
+  const search = sanitizePostgrestSearch(searchRaw);
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
+  const limit = Math.min(15000, Math.max(1, parseInt(searchParams.get('limit') || '50', 10) || 50));
 
-  // 1. Try Supabase if configured
-  if (isSupabaseConfigured()) {
+  const isAdmin = user.role === 'admin';
+  const normalizedUser = normalizePersonnel(user.username);
+  const effectivePersonel = isAdmin ? requestedPersonel : null;
+
+  const supabase = getSupabaseAdmin();
+  if (requiresSupabaseAdmin() && !supabase) {
+    return NextResponse.json(
+      { error: 'Sevkiyat API’si için sunucu tarafında SUPABASE_SERVICE_ROLE_KEY yapılandırılmalıdır.' },
+      { status: 503 }
+    );
+  }
+
+  // 1. Supabase (service_role)
+  if (supabase) {
     try {
-      const supabase = getSupabase();
-      if (supabase) {
-        let query = supabase.from('shipments').select('*', { count: 'exact' });
+      const isAllMonths = !ay || ay.toLowerCase() === 'all' || ay.toUpperCase() === 'TÜMÜ';
+      const ayNum = !isAllMonths ? parseInt(ay, 10) : NaN;
 
-        const isAllMonths = !ay || ay.toLowerCase() === 'all' || ay.toUpperCase() === 'TÜMÜ';
-        if (!isAllMonths) {
-          const ayNum = parseInt(ay, 10);
-          if (!isNaN(ayNum)) {
-            query = query.eq('ay', ayNum);
-          }
+      const buildFilteredQuery = (withCount: boolean) => {
+        let q = withCount
+          ? supabase.from('shipments').select('*', { count: 'exact' })
+          : supabase.from('shipments').select('*');
+        if (!isAllMonths && !isNaN(ayNum)) q = q.eq('ay', ayNum);
+        if (effectivePersonel && effectivePersonel !== 'TÜMÜ') {
+          q = q.ilike('personel', effectivePersonel);
         }
-        if (personel && personel !== 'TÜMÜ') {
-          query = query.ilike('personel', personel);
-        }
-        if (firma && firma !== 'TÜMÜ') {
-          query = query.ilike('firma_ismi', `%${firma}%`);
-        }
-        if (durum && durum !== 'TÜMÜ') {
-          query = query.eq('arac_durumu', durum);
-        }
-        if (alinanIl && alinanIl !== 'TÜMÜ') {
-          query = query.eq('alinan_il', alinanIl);
-        }
-        if (teslimIl && teslimIl !== 'TÜMÜ') {
-          query = query.eq('teslim_il', teslimIl);
-        }
-        if (startDate) {
-          query = query.gte('tarih', startDate);
-        }
-        if (endDate) {
-          query = query.lte('tarih', endDate);
-        }
+        if (firma && firma !== 'TÜMÜ') q = q.ilike('firma_ismi', `%${firma}%`);
+        if (durum && durum !== 'TÜMÜ') q = q.eq('arac_durumu', durum);
+        if (alinanIl && alinanIl !== 'TÜMÜ') q = q.eq('alinan_il', alinanIl);
+        if (teslimIl && teslimIl !== 'TÜMÜ') q = q.eq('teslim_il', teslimIl);
+        if (startDate) q = q.gte('tarih', startDate);
+        if (endDate) q = q.lte('tarih', endDate);
         if (search) {
-          query = query.or(
+          q = q.or(
             `firma_ismi.ilike.%${search}%,plaka.ilike.%${search}%,surucu.ilike.%${search}%,irs_fatura_detay.ilike.%${search}%`
           );
         }
+        return q;
+      };
 
-        query = query
-          .order('tarih', { ascending: false })
-          .order('id', { ascending: false });
+      // Fetch sequentially in 1000-row chunks and stop as soon as a chunk is partial
+      // (avoids 15 parallel queries AND allows exact Turkish-safe personnel scoping for operators)
+      const PAGE_SIZE = 1000;
+      const shouldPaginateChunks = limit > PAGE_SIZE || !isAdmin;
 
-        // Supabase PostgREST varsayılan olarak tek istekte 1000 satır sınırı uygular.
-        // limit > 1000 olduğunda tüm ayları eksiksiz getirmek için paralel paketlerle çek
-        if (limit > 1000) {
-          const PAGE_SIZE = 1000;
-          const pagesNeeded = Math.min(Math.ceil(limit / PAGE_SIZE), 15);
-          const chunkPromises = [];
+      if (shouldPaginateChunks) {
+        const collected: Shipment[] = [];
+        const maxRowsToScan = 15000;
+        const startOffset = isAdmin ? (page - 1) * limit : 0;
 
-          for (let p = 0; p < pagesNeeded; p++) {
-            const chunkFrom = (page - 1) * limit + p * PAGE_SIZE;
-            const chunkTo = chunkFrom + PAGE_SIZE - 1;
+        for (let offset = startOffset; offset < startOffset + maxRowsToScan; offset += PAGE_SIZE) {
+          const chunkQ = buildFilteredQuery(false)
+            .order('tarih', { ascending: false })
+            .order('id', { ascending: false })
+            .range(offset, offset + PAGE_SIZE - 1);
 
-            let chunkQ = supabase.from('shipments').select('*');
-            if (!isAllMonths) {
-              const ayNum = parseInt(ay, 10);
-              if (!isNaN(ayNum)) chunkQ = chunkQ.eq('ay', ayNum);
-            }
-            if (personel && personel !== 'TÜMÜ') chunkQ = chunkQ.ilike('personel', personel);
-            if (firma && firma !== 'TÜMÜ') chunkQ = chunkQ.ilike('firma_ismi', `%${firma}%`);
-            if (durum && durum !== 'TÜMÜ') chunkQ = chunkQ.eq('arac_durumu', durum);
-            if (alinanIl && alinanIl !== 'TÜMÜ') chunkQ = chunkQ.eq('alinan_il', alinanIl);
-            if (teslimIl && teslimIl !== 'TÜMÜ') chunkQ = chunkQ.eq('teslim_il', teslimIl);
-            if (startDate) chunkQ = chunkQ.gte('tarih', startDate);
-            if (endDate) chunkQ = chunkQ.lte('tarih', endDate);
-            if (search) chunkQ = chunkQ.or(`firma_ismi.ilike.%${search}%,plaka.ilike.%${search}%,surucu.ilike.%${search}%,irs_fatura_detay.ilike.%${search}%`);
-
-            chunkQ = chunkQ
-              .order('tarih', { ascending: false })
-              .order('id', { ascending: false })
-              .range(chunkFrom, chunkTo);
-
-            chunkPromises.push(chunkQ);
+          const { data, error } = await chunkQ;
+          if (error) {
+            return NextResponse.json(
+              { error: `Sevkiyatlar okunamadı: ${error.message}` },
+              { status: 500 }
+            );
           }
 
-          const chunkResults = await Promise.all(chunkPromises);
-          const allData: Shipment[] = [];
-          for (const res of chunkResults) {
-            if (res.data && res.data.length > 0) {
-              allData.push(...(res.data as Shipment[]));
+          const rows = (data || []) as Shipment[];
+          if (isAdmin) {
+            collected.push(...rows);
+            if (collected.length >= limit) break;
+          } else {
+            for (const row of rows) {
+              if (normalizePersonnel(row.personel) === normalizedUser) {
+                collected.push(row);
+              }
             }
-            if (!res.data || res.data.length < PAGE_SIZE) break;
           }
 
-          return NextResponse.json(
-            {
-              shipments: allData,
-              totalCount: allData.length,
-              page,
-              limit,
-              source: 'supabase',
-            },
-            {
-              headers: {
-                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-                'Pragma': 'no-cache',
-                'Expires': '0',
-              },
-            }
-          );
+          if (rows.length < PAGE_SIZE) break;
         }
 
-        const from = (page - 1) * limit;
-        const to = from + limit - 1;
-        query = query.range(from, to);
+        const totalCount = collected.length;
+        const resultRows = isAdmin
+          ? collected.slice(0, limit)
+          : collected.slice((page - 1) * limit, page * limit);
 
-        const { data, error, count } = await query;
-
-        if (!error && data) {
-          return NextResponse.json(
-            {
-              shipments: data as Shipment[],
-              totalCount: count || data.length,
-              page,
-              limit,
-              source: 'supabase',
-            },
-            {
-              headers: {
-                'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-                'Pragma': 'no-cache',
-                'Expires': '0',
-              },
-            }
-          );
-        }
+        return NextResponse.json(
+          {
+            shipments: resultRows,
+            totalCount,
+            page,
+            limit,
+            source: 'supabase',
+          },
+          { headers: PRIVATE_NO_STORE_HEADERS }
+        );
       }
+
+      const from = (page - 1) * limit;
+      const to = from + limit - 1;
+      const query = buildFilteredQuery(true)
+        .order('tarih', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to);
+
+      const { data, error, count } = await query;
+      if (error) {
+        return NextResponse.json(
+          { error: `Sevkiyatlar okunamadı: ${error.message}` },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json(
+        {
+          shipments: (data || []) as Shipment[],
+          totalCount: count ?? (data?.length || 0),
+          page,
+          limit,
+          source: 'supabase',
+        },
+        { headers: PRIVATE_NO_STORE_HEADERS }
+      );
     } catch (err) {
-      console.warn('Supabase query error, falling back to local memory:', err);
+      const errorMsg = err instanceof Error ? err.message : 'Bilinmeyen hata';
+      return NextResponse.json(
+        { error: `Veritabanı sorgu hatası: ${errorMsg}` },
+        { status: 500 }
+      );
     }
   }
 
-  // 2. Local memory fallback
+  // 2. Local memory fallback (only in non-production without Supabase URL)
   let filtered = [...global.__memoryShipments!];
   filtered.sort((a, b) => {
     if (b.tarih !== a.tarih) return (b.tarih || '').localeCompare(a.tarih || '');
     return (b.id || '').localeCompare(a.id || '');
   });
+
+  if (!isAdmin) {
+    filtered = filtered.filter((s) => normalizePersonnel(s.personel) === normalizedUser);
+  } else if (effectivePersonel && effectivePersonel !== 'TÜMÜ') {
+    const normalizedFilter = normalizePersonnel(effectivePersonel);
+    filtered = filtered.filter((s) => normalizePersonnel(s.personel) === normalizedFilter);
+  }
 
   const isAllMonths = !ay || ay.toLowerCase() === 'all' || ay.toUpperCase() === 'TÜMÜ';
   if (!isAllMonths) {
@@ -178,11 +201,6 @@ export async function GET(request: Request) {
     if (!isNaN(ayNum)) {
       filtered = filtered.filter((s) => Number(s.ay) === ayNum);
     }
-  }
-  if (personel && personel !== 'TÜMÜ') {
-    filtered = filtered.filter(
-      (s) => s.personel && s.personel.toUpperCase() === personel.toUpperCase()
-    );
   }
   if (firma && firma !== 'TÜMÜ') {
     filtered = filtered.filter(
@@ -204,13 +222,13 @@ export async function GET(request: Request) {
   if (endDate) {
     filtered = filtered.filter((s) => s.tarih <= endDate);
   }
-  if (search) {
+  if (searchRaw) {
     filtered = filtered.filter(
       (s) =>
-        (s.firma_ismi && s.firma_ismi.toLowerCase().includes(search)) ||
-        (s.plaka && s.plaka.toLowerCase().includes(search)) ||
-        (s.surucu && s.surucu.toLowerCase().includes(search)) ||
-        (s.irs_fatura_detay && s.irs_fatura_detay.toLowerCase().includes(search))
+        (s.firma_ismi && s.firma_ismi.toLowerCase().includes(searchRaw)) ||
+        (s.plaka && s.plaka.toLowerCase().includes(searchRaw)) ||
+        (s.surucu && s.surucu.toLowerCase().includes(searchRaw)) ||
+        (s.irs_fatura_detay && s.irs_fatura_detay.toLowerCase().includes(searchRaw))
     );
   }
 
@@ -226,23 +244,33 @@ export async function GET(request: Request) {
       limit,
       source: 'local',
     },
-    {
-      headers: {
-        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0',
-      },
-    }
+    { headers: PRIVATE_NO_STORE_HEADERS }
   );
 }
 
 export async function POST(request: Request) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: 'Oturum doğrulanamadı. Lütfen yeniden giriş yapın.' },
+      { status: 401 }
+    );
+  }
+
+  const supabase = getSupabaseAdmin();
+  if (requiresSupabaseAdmin() && !supabase) {
+    return NextResponse.json(
+      { error: 'Sevkiyat oluşturmak için sunucu tarafında SUPABASE_SERVICE_ROLE_KEY yapılandırılmalıdır.' },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = await request.json();
 
     const {
-      tarih = new Date().toISOString().split('T')[0],
-      personel = 'SAVAŞ',
+      tarih = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }),
+      personel = user.full_name.toLocaleUpperCase('tr-TR'),
       firma_ismi,
       alinan_il = 'İSTANBUL(AVR)',
       alinan_ilce = '',
@@ -271,21 +299,27 @@ export async function POST(request: Request) {
       },
     } = body;
 
-    if (!firma_ismi) {
+    if (!firma_ismi || typeof firma_ismi !== 'string' || !firma_ismi.trim()) {
       return NextResponse.json(
         { error: 'Firma ismi zorunludur.' },
         { status: 400 }
       );
     }
 
+    // Operators can only create shipments under their own personnel name
+    const resolvedPersonel =
+      user.role === 'admin'
+        ? String(personel || 'SAVAŞ').trim().toLocaleUpperCase('tr-TR')
+        : user.full_name.trim().toLocaleUpperCase('tr-TR');
+
     const { kar, oran } = calculateProfit(alis, satis, komisyonlar);
-    const ay = tarih ? parseInt(tarih.split('-')[1] || '1', 10) : 1;
+    const ay = tarih ? parseInt(String(tarih).split('-')[1] || '1', 10) : 1;
 
     const newShipment: Shipment = {
-      id: `SEV-${Date.now().toString().slice(-6)}`,
+      id: `PORTAL-${randomUUID().slice(0, 8).toUpperCase()}`,
       ay,
       tarih,
-      personel: personel.toUpperCase(),
+      personel: resolvedPersonel,
       firma_ismi: firma_ismi.trim(),
       alinan_il,
       alinan_ilce,
@@ -308,21 +342,18 @@ export async function POST(request: Request) {
       created_at: new Date().toISOString(),
     };
 
-    // If Supabase configured, insert into Supabase
-    if (isSupabaseConfigured()) {
-      const supabase = getSupabase();
-      if (supabase) {
-        const { error } = await supabase.from('shipments').insert([newShipment]);
-        if (!error) {
-          return NextResponse.json({ success: true, shipment: newShipment, source: 'supabase' });
-        }
-        console.error('Supabase insert error:', error);
+    if (supabase) {
+      const { error } = await supabase.from('shipments').insert([newShipment]);
+      if (error) {
+        return NextResponse.json(
+          { error: `Sevkiyat veritabanına kaydedilemedi: ${error.message}` },
+          { status: 500 }
+        );
       }
+      return NextResponse.json({ success: true, shipment: newShipment, source: 'supabase' });
     }
 
-    // Save to memory
     global.__memoryShipments!.unshift(newShipment);
-
     return NextResponse.json({ success: true, shipment: newShipment, source: 'local' });
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Bilinmeyen hata';

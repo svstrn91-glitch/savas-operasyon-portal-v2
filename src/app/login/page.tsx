@@ -8,16 +8,12 @@ import {
   User,
   ShieldCheck,
   ArrowRight,
-  Users,
-  Sparkles,
-  KeyRound,
 } from 'lucide-react';
-import { USERS } from '@/lib/auth';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [username, setUsername] = useState('savas');
-  const [password, setPassword] = useState('salke2026*');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -39,7 +35,6 @@ export default function LoginPage() {
         throw new Error(data.error || 'Giriş başarısız oldu.');
       }
 
-      // Login successful, redirect to dashboard
       router.push('/');
       router.refresh();
     } catch (err: unknown) {
@@ -48,11 +43,6 @@ export default function LoginPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleQuickLogin = (uName: string) => {
-    setUsername(uName);
-    setPassword('salke2026*');
   };
 
   return (
@@ -107,6 +97,7 @@ export default function LoginPage() {
               <input
                 type="text"
                 required
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Kullanıcı adınızı girin..."
@@ -121,6 +112,7 @@ export default function LoginPage() {
               <input
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -138,49 +130,9 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Hızlı Operatör Seçimi */}
-          <div className="pt-4 border-t border-slate-800 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400 flex items-center">
-                <Users className="w-3.5 h-3.5 mr-1.5 text-indigo-400" /> Hızlı Kullanıcı Seçimi:
-              </span>
-              <span className="text-[10px] text-indigo-400 flex items-center font-medium">
-                <Sparkles className="w-3 h-3 mr-0.5" /> Tek Tıkla
-              </span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {USERS.map((u) => {
-                const isSelected = username.toLowerCase() === u.username.toLowerCase();
-                return (
-                  <button
-                    key={u.username}
-                    type="button"
-                    onClick={() => handleQuickLogin(u.username)}
-                    className={`px-2.5 py-1.5 text-xs rounded-xl border font-medium transition-all text-left flex items-center space-x-1.5 cursor-pointer ${
-                      isSelected
-                        ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-sm shadow-indigo-500/20'
-                        : 'bg-[#090d16]/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-[#162036] hover:border-slate-700'
-                    }`}
-                  >
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0 shadow-xs"
-                      style={{ backgroundColor: u.avatar_color }}
-                    />
-                    <span className="truncate">{u.username}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-center space-x-1.5 pt-1 text-[11px] text-slate-400">
-              <KeyRound className="w-3 h-3 text-slate-500" />
-              <span>Varsayılan Şifre:</span>
-              <code className="text-indigo-300 font-mono bg-indigo-950/50 px-1.5 py-0.5 rounded border border-indigo-800/40 text-[10px]">
-                salke2026*
-              </code>
-            </div>
-          </div>
+          <p className="pt-2 border-t border-slate-800 text-center text-[11px] text-slate-400">
+            Hesap veya şifre desteği için sistem yöneticinizle iletişime geçin.
+          </p>
         </div>
 
         {/* Alt Bilgi */}

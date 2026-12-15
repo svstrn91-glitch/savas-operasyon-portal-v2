@@ -56,6 +56,50 @@ export interface Shipment {
   updated_at?: string;
 }
 
+export type ShipmentCrmStage =
+  | 'new'
+  | 'approved'
+  | 'assigned'
+  | 'loading'
+  | 'in_transit'
+  | 'delivered'
+  | 'invoice_waiting'
+  | 'invoice_ready'
+  | 'closed';
+
+export interface ShipmentCrmNote {
+  id: string;
+  text: string;
+  author: string;
+  createdAt: string;
+}
+
+export interface ShipmentCrmTask {
+  id: string;
+  title: string;
+  dueAt: string | null;
+  completed: boolean;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface ShipmentCrmActivity {
+  id: string;
+  type: 'stage_changed' | 'note_added' | 'task_added' | 'task_completed';
+  description: string;
+  actor: string;
+  createdAt: string;
+}
+
+export interface ShipmentCrmRecord {
+  shipment_id: string;
+  stage: ShipmentCrmStage;
+  notes: ShipmentCrmNote[];
+  tasks: ShipmentCrmTask[];
+  activity: ShipmentCrmActivity[];
+  updated_at: string;
+}
+
 export interface User {
   id: string;
   username: string;

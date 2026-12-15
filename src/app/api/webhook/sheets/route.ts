@@ -1,25 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { waitUntil } from '@vercel/functions';
-import { syncGoogleSheetsToDatabase, DEFAULT_SHEETS_SCRIPT_URL, getSyncState } from '@/lib/sheets';
+import { syncGoogleSheetsToDatabase, getSheetsScriptUrl, getSyncState } from '@/lib/sheets';
+import { getSessionUser } from '@/lib/session';
+import { isValidWebhookSecret } from '@/lib/request-auth';
 
 // Vercel execution duration up to 300s
 export const maxDuration = 300;
 
-const DEFAULT_SECRET = 'salke2026_sync';
-
-function isAuthorized(req: NextRequest): boolean {
-  const configuredSecret = process.env.SHEETS_WEBHOOK_SECRET || DEFAULT_SECRET;
-  const urlSecret = req.nextUrl.searchParams.get('secret');
+async function isAuthorized(req: NextRequest): Promise<boolean> {
+  // 1. Preferred: server-to-server webhook secret via x-webhook-secret header (or query fallback)
   const headerSecret = req.headers.get('x-webhook-secret');
-  return urlSecret === configuredSecret || headerSecret === configuredSecret;
+  const urlSecret = req.nextUrl.searchParams.get('secret');
+  if (isValidWebhookSecret(headerSecret) || isValidWebhookSecret(urlSecret)) {
+    return true;
+  }
+
+  // 2. Authenticated admin session (for testing from the portal UI without exposing the webhook secret)
+  const user = await getSessionUser();
+  return Boolean(user && user.role === 'admin');
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAuthorized(req))) {
     return NextResponse.json(
       {
         status: 'error',
-        error: 'Unauthorized: Geçersiz veya eksik gizli anahtar. Lütfen ?secret=... parametresini kontrol edin.',
+        error: 'Unauthorized: Geçersiz veya eksik webhook anahtarı / yönetici oturumu.',
       },
       { status: 401 }
     );
@@ -27,25 +33,42 @@ export async function GET(req: NextRequest) {
 
   const syncState = getSyncState();
 
-  return NextResponse.json({
-    status: 'ready',
-    message: 'Salke Lojistik Google Sheets Webhook servisi aktif ve çalışıyor.',
-    scriptUrlConfigured: !!DEFAULT_SHEETS_SCRIPT_URL,
-    isSyncInProgress: syncState.isSyncInProgress,
-    lastSyncStartTime: syncState.lastSyncStartTime,
-    lastSyncResult: syncState.lastSyncResult,
-    timestamp: new Date().toISOString(),
-  });
+  return NextResponse.json(
+    {
+      status: 'ready',
+      message: 'Salke Lojistik Google Sheets Webhook servisi aktif ve çalışıyor.',
+      scriptUrlConfigured: Boolean(getSheetsScriptUrl()),
+      webhookSecretConfigured: Boolean(
+        process.env.SHEETS_WEBHOOK_SECRET && process.env.SHEETS_WEBHOOK_SECRET.trim().length >= 16
+      ),
+      isSyncInProgress: syncState.isSyncInProgress,
+      lastSyncStartTime: syncState.lastSyncStartTime,
+      lastSyncResult: syncState.lastSyncResult,
+      timestamp: new Date().toISOString(),
+    },
+    { headers: { 'Cache-Control': 'private, no-store' } }
+  );
 }
 
 export async function POST(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!(await isAuthorized(req))) {
     return NextResponse.json(
       {
         status: 'error',
-        error: 'Unauthorized: Yetkisiz erişim. Geçersiz webhook anahtarı.',
+        error: 'Unauthorized: Yetkisiz erişim. Geçersiz webhook anahtarı veya yönetici oturumu.',
       },
       { status: 401 }
+    );
+  }
+
+  if (!getSheetsScriptUrl()) {
+    return NextResponse.json(
+      {
+        success: false,
+        status: 'error',
+        error: 'GOOGLE_SHEETS_SCRIPT_URL ortam değişkeni yapılandırılmamış.',
+      },
+      { status: 503 }
     );
   }
 
@@ -60,30 +83,19 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  let customUrl: string | undefined;
-  try {
-    const body = await req.json();
-    if (body && typeof body.scriptUrl === 'string') {
-      customUrl = body.scriptUrl;
-    }
-  } catch {
-    // Body may be empty on simple webhook triggers
-  }
-
-  // 10.357 satırlık veriyi zaman aşımı olmaksızın Vercel Fluid Compute arka planında çalıştır
+  // Always use server-configured GOOGLE_SHEETS_SCRIPT_URL (never accept arbitrary URLs from request body)
   waitUntil(
     (async () => {
       try {
         console.log('[Webhook Sync] Arka plan senkronizasyonu başlatıldı...');
-        await syncGoogleSheetsToDatabase(customUrl);
+        await syncGoogleSheetsToDatabase();
         console.log('[Webhook Sync] Arka plan senkronizasyonu tamamlandı.');
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('[Webhook Sync] Hata:', err);
       }
     })()
   );
 
-  // Google Sheets ve İstemciye 50ms içinde anında 200 OK yanıt dön (Zaman aşımı / 504 riskini sıfırlar)
   return NextResponse.json({
     success: true,
     status: 'started',

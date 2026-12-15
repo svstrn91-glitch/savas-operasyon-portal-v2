@@ -1,12 +1,17 @@
+import 'server-only';
 import { Shipment } from './types';
 import { formatCurrency } from './utils';
 
-export const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
-export const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID || '';
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
-export async function sendTelegramMessage(text: string, chatId?: string): Promise<{ success: boolean; error?: string }> {
-  const token = process.env.TELEGRAM_BOT_TOKEN || TELEGRAM_BOT_TOKEN;
-  const targetChatId = chatId || process.env.TELEGRAM_CHAT_ID || TELEGRAM_CHAT_ID;
+export async function sendTelegramMessage(text: string): Promise<{ success: boolean; error?: string }> {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const targetChatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
 
   if (!token || !targetChatId) {
     return { success: false, error: 'Telegram BOT_TOKEN veya CHAT_ID eksik.' };
@@ -26,26 +31,24 @@ export async function sendTelegramMessage(text: string, chatId?: string): Promis
       }),
     });
 
-    const data = await res.json();
+    const data = (await res.json()) as { ok?: boolean; description?: string };
     if (!data.ok) {
       return { success: false, error: data.description || 'Telegram API hatası' };
     }
 
     return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err?.message || String(err) };
+  } catch (err: unknown) {
+    return { success: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
 export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateStr?: string): string {
-  // If no date specified, look at today, or if today has 0 shipments, pick the latest available shipment date
   const now = new Date();
   const todayStr = targetDateStr || now.toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
 
   let dayShipments = shipments.filter((s) => s.tarih === todayStr);
   let displayDateStr = todayStr;
 
-  // If today is empty (e.g. weekend or late test), fall back to the most recent shipment date
   if (dayShipments.length === 0 && shipments.length > 0) {
     const sorted = [...shipments].sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
     if (sorted[0]?.tarih) {
@@ -74,7 +77,7 @@ export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateS
     else if (s.arac_durumu === 'YOLDA') yolda++;
     else if (s.arac_durumu === 'TESLİM EDİLDİ') teslimEdildi++;
 
-    const p = (s.personel || 'DİĞER').toUpperCase();
+    const p = (s.personel || 'DİĞER').toLocaleUpperCase('tr-TR');
     if (!personnelMap[p]) {
       personnelMap[p] = { count: 0, kar: 0, satis: 0 };
     }
@@ -89,20 +92,20 @@ export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateS
 
   const margin = totalAlis > 0 ? totalKar / totalAlis : 0;
 
-  // Personnel ranking sorted by Kar DESC
   const personnelList = Object.entries(personnelMap)
     .sort((a, b) => b[1].kar - a[1].kar)
     .slice(0, 5);
 
   let pSummary = '';
   for (const [name, stats] of personnelList) {
-    pSummary += `  • <b>${name}</b>: ${stats.count} sevkiyat | Kâr: <b>${formatCurrency(stats.kar)}</b>\n`;
+    pSummary += `  • <b>${escapeHtml(name)}</b>: ${stats.count} sevkiyat | Kâr: <b>${formatCurrency(stats.kar)}</b>\n`;
   }
 
   let riskySummary = '';
   if (riskyShipments.length > 0) {
     const totalRiskLoss = riskyShipments.reduce((acc, s) => acc + (s.kar || 0), 0);
-    riskySummary = `\n🚨 <b>RİSKLİ / ZARARLI İŞ ALARMI:</b>\n` +
+    riskySummary =
+      `\n🚨 <b>RİSKLİ / ZARARLI İŞ ALARMI:</b>\n` +
       `  • <b>${riskyShipments.length} adet</b> düşük marjlı/zararlı sevkiyat!\n` +
       `  • Net Kâr/Zarar: <b>${formatCurrency(totalRiskLoss)}</b>\n`;
   } else {
@@ -110,7 +113,7 @@ export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateS
   }
 
   return `📊 <b>SALKE LOJİSTİK — GÜNLÜK YÖNETİCİ ÖZETİ</b>
-🗓️ <b>Tarih:</b> ${displayDateStr}
+🗓️ <b>Tarih:</b> ${escapeHtml(displayDateStr)}
 
 ━━━━━━━━━━━━━━━━━━━━━
 🚚 <b>Operasyon Hacmi:</b> <b>${count}</b> Sevkiyat

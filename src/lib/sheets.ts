@@ -1,9 +1,10 @@
-import { getSupabase } from './supabase';
+import 'server-only';
+import { getSupabaseAdmin, requiresSupabaseAdmin } from './supabase-admin';
 import { Shipment, Commissions, ShipmentStatus } from './types';
 
-export const DEFAULT_SHEETS_SCRIPT_URL =
-  process.env.GOOGLE_SHEETS_SCRIPT_URL ||
-  'https://script.google.com/macros/s/AKfycbxsPYatwC0wiWzCksT6vj-9FWnzfa91RoIV4mbR4FmjjIbHG33iOx8SlLay5AMdn7V_/exec';
+export function getSheetsScriptUrl(): string {
+  return (process.env.GOOGLE_SHEETS_SCRIPT_URL || '').trim();
+}
 
 export function parseDate(rawDate: unknown): string | null {
   if (!rawDate) return null;
@@ -22,7 +23,7 @@ export function parseNumber(val: unknown): number {
   return isNaN(num) ? 0 : num;
 }
 
-export function parseShipmentRow(row: any[], index: number): Shipment {
+export function parseShipmentRow(row: unknown[], index: number): Shipment {
   const id = 'SEV-' + String(index).padStart(5, '0');
   const ay = parseNumber(row[0]) || 1;
   const tarih = parseDate(row[1]) || '';
@@ -44,7 +45,7 @@ export function parseShipmentRow(row: any[], index: number): Shipment {
   // Google Sheets'teki resmi KAR ve ORAN değerlerini doğrudan alıyoruz
   const kar = parseNumber(row[17]);
   const oran = parseNumber(row[18]);
-  let arac_durumu = (String(row[19] || '').trim()) as ShipmentStatus;
+  let arac_durumu = String(row[19] || '').trim() as ShipmentStatus;
   if (!arac_durumu) arac_durumu = 'FATURA KESİLEBİLİR';
 
   const komisyonlar: Commissions = {
@@ -100,16 +101,20 @@ export interface GlobalSyncState {
   lastSyncResult: SyncResult | null;
 }
 
+declare global {
+  var __salkeSyncState: GlobalSyncState | undefined;
+  var __memoryShipments: Shipment[] | undefined;
+}
+
 export function getSyncState(): GlobalSyncState {
-  const g = global as any;
-  if (!g.__salkeSyncState) {
-    g.__salkeSyncState = {
+  if (!global.__salkeSyncState) {
+    global.__salkeSyncState = {
       isSyncInProgress: false,
       lastSyncStartTime: null,
       lastSyncResult: null,
     };
   }
-  return g.__salkeSyncState;
+  return global.__salkeSyncState;
 }
 
 export function setSyncState(patch: Partial<GlobalSyncState>) {
@@ -117,9 +122,9 @@ export function setSyncState(patch: Partial<GlobalSyncState>) {
   Object.assign(current, patch);
 }
 
-export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<SyncResult> {
+export async function syncGoogleSheetsToDatabase(): Promise<SyncResult> {
   const startTime = Date.now();
-  const targetUrl = customUrl || DEFAULT_SHEETS_SCRIPT_URL;
+  const targetUrl = getSheetsScriptUrl();
 
   setSyncState({
     isSyncInProgress: true,
@@ -127,10 +132,14 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
   });
 
   try {
+    if (!targetUrl) {
+      throw new Error('GOOGLE_SHEETS_SCRIPT_URL ortam değişkeni yapılandırılmamış.');
+    }
+
     const res = await fetch(targetUrl, {
       method: 'GET',
       headers: {
-        'Accept': 'application/json',
+        Accept: 'application/json',
       },
     });
 
@@ -138,7 +147,7 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       throw new Error(`Google Apps Script HTTP Hatası: ${res.status} ${res.statusText}`);
     }
 
-    const json = await res.json();
+    const json = (await res.json()) as { success?: boolean; data?: unknown[]; error?: string };
     if (!json.success || !Array.isArray(json.data)) {
       throw new Error(json.error || 'Google Sheets verisi alınamadı veya geçersiz format.');
     }
@@ -146,8 +155,9 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
     const rawRows = json.data;
     const shipments: Shipment[] = [];
     for (let i = 1; i < rawRows.length; i++) {
-      const parsed = parseShipmentRow(rawRows[i], i);
-      // Sadece geçerli veri barındıran satırları al (tamamen boş ghost satırları atla)
+      const row = rawRows[i];
+      if (!Array.isArray(row)) continue;
+      const parsed = parseShipmentRow(row, i);
       if (parsed.firma_ismi || parsed.alis > 0 || parsed.satis > 0 || parsed.personel || parsed.plaka) {
         shipments.push(parsed);
       }
@@ -159,9 +169,9 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
 
     let importedCount = 0;
     let deletedCount = 0;
-    const supabase = getSupabase();
-    if (process.env.VERCEL && !supabase) {
-      throw new Error('Sheets verisini kalıcı kaydetmek için Vercel Production Supabase ayarları eksik.');
+    const supabase = getSupabaseAdmin();
+    if (requiresSupabaseAdmin() && !supabase) {
+      throw new Error('Sheets verisini kalıcı kaydetmek için SUPABASE_SERVICE_ROLE_KEY gereklidir.');
     }
 
     if (supabase) {
@@ -202,7 +212,10 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
         if (!data || data.length < CHUNK_SIZE) break;
       }
 
-      const staleIds = existingIds.filter((id) => !sheetIds.has(id));
+      // Only prune stale Google Sheets rows (SEV-xxxxx), never delete manually created PORTAL-* rows
+      const staleIds = existingIds.filter(
+        (id) => id.startsWith('SEV-') && !sheetIds.has(id)
+      );
       for (let offset = 0; offset < staleIds.length; offset += CHUNK_SIZE) {
         const idChunk = staleIds.slice(offset, offset + CHUNK_SIZE);
         const { data, error } = await supabase
@@ -220,14 +233,12 @@ export async function syncGoogleSheetsToDatabase(customUrl?: string): Promise<Sy
       }
     } else if (typeof global !== 'undefined') {
       const sheetIds = new Set(shipments.map((shipment) => shipment.id));
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const previousShipments = (global as any).__memoryShipments as Shipment[] | undefined;
-      deletedCount = (previousShipments || []).filter((shipment) => !sheetIds.has(shipment.id)).length;
-    }
-
-    if (typeof global !== 'undefined') {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (global as any).__memoryShipments = [...shipments].reverse();
+      const previousShipments = global.__memoryShipments || [];
+      const portalShipments = previousShipments.filter((s) => !s.id.startsWith('SEV-'));
+      deletedCount = previousShipments.filter(
+        (shipment) => shipment.id.startsWith('SEV-') && !sheetIds.has(shipment.id)
+      ).length;
+      global.__memoryShipments = [...portalShipments, ...[...shipments].reverse()];
     }
 
     if (supabase && importedCount !== shipments.length) {

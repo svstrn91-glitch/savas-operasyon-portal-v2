@@ -1,6 +1,3 @@
-import { getSupabase } from './supabase';
-import { normalizePlate } from './documents';
-
 export interface UploadDocumentResult {
   url: string;
   size: number;
@@ -31,61 +28,103 @@ export function sanitizeStorageKey(text: string): string {
 }
 
 /**
- * Dosyayı Supabase Storage 'driver-documents' bucket'ına yükler.
- * Supabase bağlı değilse veya bucket henüz hazır değilse güvenli fallback olarak Base64 döner.
+ * Hem yeni `/api/documents?path=...` hem de eski herkese açık Supabase Storage URL'lerinden
+ * bucket içi dosya yolunu ayıklar.
+ */
+export function extractDocumentStoragePath(fileUrl: string): string | null {
+  if (!fileUrl || fileUrl.startsWith('data:')) return null;
+
+  if (fileUrl.startsWith('/api/documents')) {
+    try {
+      const parsed = new URL(fileUrl, 'https://local.invalid');
+      const pathParam = parsed.searchParams.get('path');
+      return pathParam ? decodeURIComponent(pathParam) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const marker = '/driver-documents/';
+  const idx = fileUrl.indexOf(marker);
+  if (idx !== -1) {
+    const raw = fileUrl.substring(idx + marker.length).split('?')[0];
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Eski herkese açık Supabase Storage URL'lerini de oturum korumalı `/api/documents`
+ * uç noktasına yönlendirir.
+ */
+export function toSecureDocumentUrl(fileUrl: string): string {
+  if (!fileUrl || fileUrl.startsWith('data:') || fileUrl.startsWith('/api/documents')) {
+    return fileUrl;
+  }
+  const storagePath = extractDocumentStoragePath(fileUrl);
+  if (storagePath) {
+    return `/api/documents?path=${encodeURIComponent(storagePath)}`;
+  }
+  return fileUrl;
+}
+
+/**
+ * Dosyayı oturum korumalı `/api/documents` API'si üzerinden özel Supabase Storage
+ * `driver-documents` bucket'ına yükler.
+ * Yalnızca yerel geliştirme modunda (Supabase yokken) base64 fallback kullanır.
  */
 export async function uploadDriverDocument(
   file: File,
-  plate: string
+  plate: string,
+  shipmentId?: string
 ): Promise<UploadDocumentResult> {
-  const rawPlate = normalizePlate(plate) || 'GENEL';
-  const normPlate = sanitizeStorageKey(rawPlate) || 'GENEL';
-  const extension = file.name.split('.').pop()?.toLowerCase() || 'dat';
-  const cleanBaseName = sanitizeStorageKey(file.name.replace(/\.[^/.]+$/, '')) || 'belge';
-  const fileName = `${Date.now()}_${cleanBaseName}.${extension}`;
-  const filePath = `${normPlate}/${fileName}`;
-  const contentType = file.type || (extension === 'pdf' ? 'application/pdf' : 'image/jpeg');
-
-  try {
-    const supabase = getSupabase();
-    if (supabase) {
-      const { data, error } = await supabase.storage
-        .from('driver-documents')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true,
-          contentType,
-        });
-
-      if (!error && data) {
-        const { data: publicUrlData } = supabase.storage
-          .from('driver-documents')
-          .getPublicUrl(filePath);
-
-        if (publicUrlData?.publicUrl) {
-          return {
-            url: publicUrlData.publicUrl,
-            size: file.size,
-            type: contentType,
-            storage: 'supabase',
-          };
-        }
-      } else if (error) {
-        console.warn('Supabase storage upload error, falling back to base64:', error.message);
-      }
-    }
-  } catch (err) {
-    console.warn('Supabase storage exception, falling back to base64:', err);
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('plate', plate || '');
+  if (shipmentId) {
+    formData.append('shipmentId', shipmentId);
   }
 
-  // Fallback: Base64 dataUrl
-  const dataUrl = await fileToDataUrl(file);
-  return {
-    url: dataUrl,
-    size: file.size,
-    type: contentType,
-    storage: 'base64',
+  const res = await fetch('/api/documents', {
+    method: 'POST',
+    body: formData,
+  });
+
+  const data = (await res.json()) as {
+    success?: boolean;
+    fallback?: boolean;
+    url?: string;
+    size?: number;
+    type?: string;
+    storage?: 'supabase' | 'base64';
+    error?: string;
   };
+
+  if (res.ok && data.success && data.url) {
+    return {
+      url: data.url,
+      size: data.size ?? file.size,
+      type: data.type || file.type,
+      storage: 'supabase',
+    };
+  }
+
+  if (res.ok && data.fallback) {
+    const dataUrl = await fileToDataUrl(file);
+    return {
+      url: dataUrl,
+      size: file.size,
+      type: file.type || 'application/octet-stream',
+      storage: 'base64',
+    };
+  }
+
+  throw new Error(data.error || 'Evrak sunucuya yüklenemedi.');
 }
 
 export function fileToDataUrl(file: File): Promise<string> {
@@ -98,23 +137,19 @@ export function fileToDataUrl(file: File): Promise<string> {
 }
 
 /**
- * Supabase Storage'daki bir dosyayı silmeye çalışır.
+ * Özel Supabase Storage'daki bir dosyayı sunucu API'si üzerinden siler.
  */
 export async function deleteDriverDocumentFromStorage(fileUrl: string): Promise<boolean> {
-  if (!fileUrl || !fileUrl.includes('driver-documents')) return false;
+  const storagePath = extractDocumentStoragePath(fileUrl);
+  if (!storagePath) return true; // Base64 veya yerel kayıt için storage silme gerekmez
 
   try {
-    const supabase = getSupabase();
-    if (!supabase) return false;
-
-    // URL'den path'i ayıkla (.../driver-documents/34FRS097/1732_test.jpg -> 34FRS097/1732_test.jpg)
-    const marker = '/driver-documents/';
-    const idx = fileUrl.indexOf(marker);
-    if (idx === -1) return false;
-
-    const filePath = decodeURIComponent(fileUrl.substring(idx + marker.length));
-    const { error } = await supabase.storage.from('driver-documents').remove([filePath]);
-    return !error;
+    const res = await fetch('/api/documents', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: storagePath }),
+    });
+    return res.ok;
   } catch (err) {
     console.warn('Evrak silinirken storage hatası:', err);
     return false;

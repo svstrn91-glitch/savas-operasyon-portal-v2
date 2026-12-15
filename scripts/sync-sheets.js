@@ -31,9 +31,11 @@ function loadEnv() {
 
 loadEnv();
 
-const APPS_SCRIPT_URL =
-  process.env.GOOGLE_SHEETS_SCRIPT_URL ||
-  'https://script.google.com/macros/s/AKfycbxsPYatwC0wiWzCksT6vj-9FWnzfa91RoIV4mbR4FmjjIbHG33iOx8SlLay5AMdn7V_/exec';
+const APPS_SCRIPT_URL = (process.env.GOOGLE_SHEETS_SCRIPT_URL || '').trim();
+if (!APPS_SCRIPT_URL) {
+  console.error('❌ HATA: .env.local dosyasında GOOGLE_SHEETS_SCRIPT_URL tanımlanmamış!');
+  process.exit(1);
+}
 
 let rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const SUPABASE_URL = rawUrl.replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');

@@ -30,10 +30,10 @@ export default function TelegramModal({ isOpen, onClose }: TelegramModalProps) {
         type: 'success',
         text: '✅ Günlük yönetici özeti başarıyla Telegram hesabınıza gönderildi!',
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setResultMessage({
         type: 'error',
-        text: `❌ Hata: ${err?.message || 'Mesaj gönderilemedi. Bot ile sohbeti başlattığınızdan emin olun.'}`,
+        text: `❌ Hata: ${err instanceof Error ? err.message : 'Mesaj gönderilemedi. Bot ile sohbeti başlattığınızdan emin olun.'}`,
       });
     } finally {
       setIsSending(false);
@@ -78,7 +78,7 @@ export default function TelegramModal({ isOpen, onClose }: TelegramModalProps) {
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-500 dark:text-slate-400 font-medium">Hedef Chat ID:</span>
-              <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">6796081491</span>
+              <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">Sunucu Ortam Değişkeni (TELEGRAM_CHAT_ID)</span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-500 dark:text-slate-400 font-medium">Otomatik Gönderim (Cron):</span>

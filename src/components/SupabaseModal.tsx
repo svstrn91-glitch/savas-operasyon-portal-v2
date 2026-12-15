@@ -129,28 +129,37 @@ CREATE INDEX IF NOT EXISTS idx_shipments_durum ON public.shipments (arac_durumu)
 
 ALTER TABLE public.shipments ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow all operations for anon" ON public.shipments;
-CREATE POLICY "Allow all operations for anon" ON public.shipments FOR ALL USING (true) WITH CHECK (true);
+REVOKE ALL ON TABLE public.shipments FROM anon, authenticated;
+GRANT ALL ON TABLE public.shipments TO service_role;
 
--- Storage Bucket ve İzinler (Şoför Evrakları İçin)
+CREATE TABLE IF NOT EXISTS public.shipment_crm (
+    shipment_id TEXT PRIMARY KEY REFERENCES public.shipments(id) ON DELETE CASCADE,
+    stage TEXT NOT NULL DEFAULT 'new',
+    notes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    tasks JSONB NOT NULL DEFAULT '[]'::jsonb,
+    activity JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.shipment_crm ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations for anon on shipment_crm" ON public.shipment_crm;
+REVOKE ALL ON TABLE public.shipment_crm FROM anon, authenticated;
+GRANT ALL ON TABLE public.shipment_crm TO service_role;
+
+-- Storage Bucket (Özel / Private - Yalnızca sunucu /api/documents üzerinden erişilir)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
     'driver-documents',
     'driver-documents',
-    true,
+    false,
     10485760,
     ARRAY['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
 )
-ON CONFLICT (id) DO UPDATE SET public = true;
+ON CONFLICT (id) DO UPDATE SET public = false;
 
 DROP POLICY IF EXISTS "Public Select driver-documents" ON storage.objects;
 DROP POLICY IF EXISTS "Public Insert driver-documents" ON storage.objects;
 DROP POLICY IF EXISTS "Public Update driver-documents" ON storage.objects;
 DROP POLICY IF EXISTS "Public Delete driver-documents" ON storage.objects;
-
-CREATE POLICY "Public Select driver-documents" ON storage.objects FOR SELECT USING (bucket_id = 'driver-documents');
-CREATE POLICY "Public Insert driver-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'driver-documents');
-CREATE POLICY "Public Update driver-documents" ON storage.objects FOR UPDATE USING (bucket_id = 'driver-documents');
-CREATE POLICY "Public Delete driver-documents" ON storage.objects FOR DELETE USING (bucket_id = 'driver-documents');
 `;
     navigator.clipboard.writeText(sql);
     alert('Supabase SQL Şeması panoya kopyalandı! Supabase panelinde SQL Editor sekmesine yapıştırıp "RUN" diyebilirsiniz.');
@@ -162,25 +171,33 @@ CREATE POLICY "Public Delete driver-documents" ON storage.objects FOR DELETE USI
 -- =========================================================================
 ALTER TABLE public.shipments ADD COLUMN IF NOT EXISTS evraklar JSONB DEFAULT '[]'::jsonb;
 
+CREATE TABLE IF NOT EXISTS public.shipment_crm (
+    shipment_id TEXT PRIMARY KEY REFERENCES public.shipments(id) ON DELETE CASCADE,
+    stage TEXT NOT NULL DEFAULT 'new',
+    notes JSONB NOT NULL DEFAULT '[]'::jsonb,
+    tasks JSONB NOT NULL DEFAULT '[]'::jsonb,
+    activity JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE public.shipment_crm ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all operations for anon on shipment_crm" ON public.shipment_crm;
+REVOKE ALL ON TABLE public.shipment_crm FROM anon, authenticated;
+GRANT ALL ON TABLE public.shipment_crm TO service_role;
+
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
     'driver-documents',
     'driver-documents',
-    true,
+    false,
     10485760,
     ARRAY['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
 )
-ON CONFLICT (id) DO UPDATE SET public = true;
+ON CONFLICT (id) DO UPDATE SET public = false;
 
 DROP POLICY IF EXISTS "Public Select driver-documents" ON storage.objects;
 DROP POLICY IF EXISTS "Public Insert driver-documents" ON storage.objects;
 DROP POLICY IF EXISTS "Public Update driver-documents" ON storage.objects;
 DROP POLICY IF EXISTS "Public Delete driver-documents" ON storage.objects;
-
-CREATE POLICY "Public Select driver-documents" ON storage.objects FOR SELECT USING (bucket_id = 'driver-documents');
-CREATE POLICY "Public Insert driver-documents" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'driver-documents');
-CREATE POLICY "Public Update driver-documents" ON storage.objects FOR UPDATE USING (bucket_id = 'driver-documents');
-CREATE POLICY "Public Delete driver-documents" ON storage.objects FOR DELETE USING (bucket_id = 'driver-documents');
 `;
     navigator.clipboard.writeText(sql);
     alert('Evrak & Bulut Depolama SQL güncellemesi panoya kopyalandı! Supabase panelinde SQL Editor sekmesine yapıştırıp "RUN" butonuna basınız.');
@@ -269,6 +286,9 @@ CREATE POLICY "Public Delete driver-documents" ON storage.objects FOR DELETE USI
               </li>
               <li>
                 Sol alttaki <strong>Project Settings &gt; API</strong> sekmesine gidin. Oradaki <strong>Project URL</strong> ve <strong>anon public key</strong> değerlerini aşağıdaki kutulara yapıştırıp <strong>Kaydet & Test Et</strong> deyin!
+              </li>
+              <li>
+                CRM güvenliği ve kalıcı kayıtlar için Vercel ortam değişkenlerine <code>SUPABASE_SERVICE_ROLE_KEY</code> ve en az 32 karakterlik <code>SESSION_SECRET</code> ekleyin. Servis anahtarını bu ekrana veya <code>NEXT_PUBLIC_</code> değişkenine koymayın.
               </li>
             </ol>
           </div>

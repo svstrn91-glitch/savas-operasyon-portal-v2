@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Copy,
@@ -16,7 +16,7 @@ interface SyncWebhookModalProps {
   isOpen: boolean;
   onClose: () => void;
   lastSyncTime?: string | null;
-  onTriggerSync?: () => void;
+  onSyncCompleted?: () => void;
   isSyncing?: boolean;
 }
 
@@ -24,40 +24,74 @@ export default function SyncWebhookModal({
   isOpen,
   onClose,
   lastSyncTime,
-  onTriggerSync,
+  onSyncCompleted,
   isSyncing = false,
 }: SyncWebhookModalProps) {
   const [copiedScript, setCopiedScript] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [testStatus, setTestStatus] = useState<string | null>(null);
   const [isTesting, setIsTesting] = useState(false);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const stopPolling = () => {
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+    if (pollTimeoutRef.current) {
+      clearTimeout(pollTimeoutRef.current);
+      pollTimeoutRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      stopPolling();
+    }
+    return () => {
+      stopPolling();
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const webhookUrl = 'https://savas-operasyon-portal-v2.vercel.app/api/webhook/sheets?secret=salke2026_sync';
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://savas-operasyon-portal-v2.vercel.app';
+  const webhookUrl = `${origin}/api/webhook/sheets`;
 
   const appsScriptCode = `/**
  * SALKE LOJİSTİK - GERÇEK ZAMANLI E-TABLO SENKRONİZASYON TETİKLEYİCİSİ
- * Bu script Google Sheet'te yeni bir satır eklendiğinde veya tutar güncellendiğinde
- * Salke Operasyon Portalına anında otomatik eşitleme sinyali gönderir.
+ * Gizli anahtarı Apps Script Proje Ayarları > Komut Dosyası Özellikleri bölümüne
+ * "SHEETS_WEBHOOK_SECRET" adıyla ekleyin (Vercel'deki değerle aynı olmalıdır).
  */
 
 var WEBHOOK_URL = "${webhookUrl}";
 
 function onSpreadsheetChange(e) {
+  var secret = PropertiesService.getScriptProperties().getProperty("SHEETS_WEBHOOK_SECRET");
+  if (!secret) {
+    Logger.log("SHEETS_WEBHOOK_SECRET tanımlı değil!");
+    return;
+  }
+
   var cache = CacheService.getScriptCache();
-  // 15 saniyelik debounce (operatörler art arda hücre doldururken tek istek göndermek için)
   if (cache.get("salke_sync_lock")) {
     return;
   }
   cache.put("salke_sync_lock", "1", 15);
 
-  Utilities.sleep(2000); // Küçük gecikmeyle son verinin oturmasını bekle
+  Utilities.sleep(2000);
 
   try {
     var options = {
       method: "post",
       contentType: "application/json",
+      headers: {
+        "x-webhook-secret": secret
+      },
       payload: JSON.stringify({
         source: "google_sheets_trigger",
         timestamp: new Date().toISOString()
@@ -65,7 +99,7 @@ function onSpreadsheetChange(e) {
       muteHttpExceptions: true
     };
     var response = UrlFetchApp.fetch(WEBHOOK_URL, options);
-    Logger.log("Salke Webhook Başarılı: " + response.getContentText());
+    Logger.log("Salke Webhook Yanıtı: " + response.getContentText());
   } catch (err) {
     Logger.log("Salke Webhook Hatası: " + err.toString());
   }
@@ -84,18 +118,19 @@ function onSpreadsheetChange(e) {
   };
 
   const handleTestWebhook = async () => {
+    stopPolling();
     try {
       setIsTesting(true);
       setTestStatus('⏳ Webhook tetiklendi, senkronizasyon arka planda başlatılıyor...');
 
-      const res = await fetch('/api/webhook/sheets?secret=salke2026_sync', {
+      const res = await fetch('/api/webhook/sheets', {
         method: 'POST',
       });
 
       const responseText = await res.text();
-      let data: any = {};
+      let data: { error?: string } = {};
       try {
-        data = JSON.parse(responseText);
+        data = JSON.parse(responseText) as { error?: string };
       } catch {
         throw new Error(`Sunucu yanıtı: ${responseText.slice(0, 120)}`);
       }
@@ -104,15 +139,22 @@ function onSpreadsheetChange(e) {
         throw new Error(data.error || 'Webhook isteği başarısız oldu.');
       }
 
-      // Senkronizasyon arka planda başladı, durumu sorgulamak için polling başlat
-      setTestStatus('⏳ 10.357 satırlık e-tablo verisi arka planda işleniyor ve Supabase\'e aktarılıyor...');
+      setTestStatus("⏳ E-tablo verisi arka planda işleniyor ve Supabase'e aktarılıyor...");
 
       const pollStart = Date.now();
-      const intervalId = setInterval(async () => {
+      pollIntervalRef.current = setInterval(async () => {
         try {
-          const pollRes = await fetch('/api/webhook/sheets?secret=salke2026_sync');
+          const pollRes = await fetch('/api/webhook/sheets');
           if (!pollRes.ok) return;
-          const pollData = await pollRes.json();
+          const pollData = (await pollRes.json()) as {
+            isSyncInProgress?: boolean;
+            lastSyncResult?: {
+              success?: boolean;
+              totalRows?: number;
+              durationMs?: number;
+              error?: string;
+            };
+          };
 
           const elapsedSec = Math.round((Date.now() - pollStart) / 1000);
 
@@ -121,38 +163,33 @@ function onSpreadsheetChange(e) {
             return;
           }
 
-          // İşlem tamamlandı
-          clearInterval(intervalId);
+          stopPolling();
           setIsTesting(false);
 
           if (pollData.lastSyncResult && pollData.lastSyncResult.success) {
-            const count = pollData.lastSyncResult.totalRows || 10357;
+            const count = pollData.lastSyncResult.totalRows ?? 0;
             const duration = Math.round((pollData.lastSyncResult.durationMs || 0) / 1000);
-            setTestStatus(`✅ Başarılı: ${count} sevkiyat senkronize edildi! (${duration > 0 ? duration + 's' : 'Tamamlandı'})`);
-            if (onTriggerSync) {
-              onTriggerSync();
-            }
+            setTestStatus(
+              `✅ Başarılı: ${count} sevkiyat senkronize edildi! (${duration > 0 ? duration + 's' : 'Tamamlandı'})`
+            );
+            onSyncCompleted?.();
           } else if (pollData.lastSyncResult && !pollData.lastSyncResult.success) {
             setTestStatus(`⚠️ Hata: ${pollData.lastSyncResult.error || 'Senkronizasyon tamamlanamadı'}`);
           } else {
-            setTestStatus(`✅ Webhook sinyali başarıyla iletildi.`);
-            if (onTriggerSync) {
-              onTriggerSync();
-            }
+            setTestStatus('✅ Webhook sinyali başarıyla iletildi.');
+            onSyncCompleted?.();
           }
         } catch {
           // Geçici ağ hatası, polling'e devam et
         }
       }, 3000);
 
-      // 120 saniye sonra zaman aşımı emniyeti
-      setTimeout(() => {
-        clearInterval(intervalId);
+      pollTimeoutRef.current = setTimeout(() => {
+        stopPolling();
         setIsTesting(false);
       }, 120000);
-
-    } catch (err: any) {
-      setTestStatus(`❌ ${err.message}`);
+    } catch (err: unknown) {
+      setTestStatus(`❌ ${err instanceof Error ? err.message : 'Bilinmeyen hata'}`);
       setIsTesting(false);
     }
   };
@@ -219,7 +256,7 @@ function onSpreadsheetChange(e) {
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
               <span>Webhook API Uç Noktası</span>
-              <span className="text-[11px] text-slate-400 font-normal">Gizli anahtar korumalı</span>
+              <span className="text-[11px] text-slate-400 font-normal">x-webhook-secret başlığı ile korumalı</span>
             </label>
             <div className="flex items-center space-x-2">
               <input
@@ -252,7 +289,7 @@ function onSpreadsheetChange(e) {
                   Apps Script&apos;i Açın
                 </div>
                 <p className="text-slate-600 dark:text-slate-400 text-[11px]">
-                  Google E-Tablonuzda üst menüden <strong>Uzantılar ➔ Apps Script</strong> seçeneğine tıklayın.
+                  Google E-Tablonuzda üst menüden <strong>Uzantılar ➔ Apps Script</strong> seçeneğine tıklayın ve <strong>Proje Ayarları</strong> bölümüne <code>SHEETS_WEBHOOK_SECRET</code> özelliğini ekleyin.
                 </p>
               </div>
 
@@ -304,7 +341,7 @@ function onSpreadsheetChange(e) {
         <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/40">
           <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center">
             <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" />
-            15 saniyelik akıllı debounce koruması ile sunucu yorulmaz.
+            Gizli anahtar yalnızca sunucu ortam değişkeninde ve Apps Script Özelliklerinde saklanır.
           </p>
           <button
             onClick={onClose}

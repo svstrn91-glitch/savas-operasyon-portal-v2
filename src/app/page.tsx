@@ -26,6 +26,7 @@ import FilterBar from '@/components/FilterBar';
 import KpiCards from '@/components/KpiCards';
 import ChartsSection from '@/components/ChartsSection';
 import ShipmentTable from '@/components/ShipmentTable';
+import ShipmentCrmBoard from '@/components/ShipmentCrmBoard';
 import ShipmentModal from '@/components/ShipmentModal';
 import ShipmentDetailModal from '@/components/ShipmentDetailModal';
 import DriverDocumentsModal from '@/components/DriverDocumentsModal';
@@ -35,10 +36,14 @@ import TelegramModal from '@/components/TelegramModal';
 import MonthlyReportModal from '@/components/MonthlyReportModal';
 import VehicleFormatterModal from '@/components/VehicleFormatterModal';
 import { savePlateEntry, buildPlateDocumentsMap, normalizePlate } from '@/lib/documents';
-import { isSupabaseConfigured } from '@/lib/supabase';
-import allShipments from '@/data/all-shipments.json';
-import initialShipments from '@/data/initial-shipments.json';
-import salkeMetadata from '@/data/salke-metadata.json';
+import { normalizePersonnel } from '@/lib/utils';
+
+interface PortalMetadata {
+  personnel: string[];
+  companies: string[];
+  cities: string[];
+  suppliers: string[];
+}
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -82,10 +87,14 @@ export default function DashboardPage() {
   const [isVehicleFormatterOpen, setIsVehicleFormatterOpen] = useState(false);
   const [syncToast, setSyncToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  // Data State - İlk açılışta 10.351 sevkiyatın tümüyle anında hazır başlat
-  const [shipments, setShipments] = useState<Shipment[]>(
-    ((allShipments && allShipments.length > 0 ? allShipments : initialShipments) as Shipment[])
-  );
+  // Data State - Yalnızca kimlik doğrulandıktan sonra API'den yüklenir
+  const [shipments, setShipments] = useState<Shipment[]>([]);
+  const [portalMetadata, setPortalMetadata] = useState<PortalMetadata>({
+    personnel: [],
+    companies: [],
+    cities: [],
+    suppliers: [],
+  });
   const [isLoading, setIsLoading] = useState(false);
 
   // Merkezi plaka-evrak haritası (tüm sevkiyatlardaki evrakları plakalarla eşler)
@@ -115,6 +124,7 @@ export default function DashboardPage() {
 
   // Active Tab: 'dashboard' | 'shipments'
   const [activeTab, setActiveTab] = useState<'dashboard' | 'shipments'>('dashboard');
+  const [shipmentsView, setShipmentsView] = useState<'table' | 'crm'>('table');
 
   // Modals
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -130,11 +140,11 @@ export default function DashboardPage() {
         const data = await res.json();
         if (data.authenticated && data.user) {
           setCurrentUser(data.user);
-          // If operator, default filter to their name
+          // If operator, default filter to their canonical name
           if (data.user.role === 'operator') {
             setFilters((prev) => ({
               ...prev,
-              personel: data.user.username.toUpperCase(),
+              personel: (data.user.full_name || data.user.username).toLocaleUpperCase('tr-TR'),
             }));
           }
         } else {
@@ -149,10 +159,33 @@ export default function DashboardPage() {
     checkAuth();
   }, [router]);
 
-  // 2. Check Supabase connection status
+  // 2. Load authenticated metadata & server Supabase connection status
   useEffect(() => {
-    setIsSupabaseConnected(isSupabaseConfigured());
-  }, []);
+    if (isAuthChecking || !currentUser) return;
+    let active = true;
+    fetch('/api/stats', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (typeof data.supabaseConfigured === 'boolean') {
+          setIsSupabaseConnected(data.supabaseConfigured);
+        }
+        if (data.metadata) {
+          setPortalMetadata({
+            personnel: Array.isArray(data.metadata.personnel) ? data.metadata.personnel : [],
+            companies: Array.isArray(data.metadata.companies) ? data.metadata.companies : [],
+            cities: Array.isArray(data.metadata.cities) ? data.metadata.cities : [],
+            suppliers: Array.isArray(data.metadata.suppliers) ? data.metadata.suppliers : [],
+          });
+        }
+      })
+      .catch(() => {
+        // Metadata fallback handled dynamically from loaded shipments
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthChecking, currentUser]);
 
   // 3. Load Shipments from API
   const fetchShipments = useCallback(async (targetAy?: string) => {
@@ -220,7 +253,7 @@ export default function DashboardPage() {
 
       // Personel filter
       if (filters.personel && filters.personel !== 'TÜMÜ') {
-        if (s.personel.toUpperCase() !== filters.personel.toUpperCase()) return false;
+        if (normalizePersonnel(s.personel) !== normalizePersonnel(filters.personel)) return false;
       }
 
       // Firma filter
@@ -354,7 +387,7 @@ export default function DashboardPage() {
     // Aylık trend grafiği: Filtre (Personel veya Firma) seçilmişse ona göre daralt, yoksa genel toplam
     for (const s of shipments) {
       if (filters.personel && filters.personel !== 'TÜMÜ') {
-        if (s.personel?.toUpperCase() !== filters.personel.toUpperCase()) continue;
+        if (normalizePersonnel(s.personel) !== normalizePersonnel(filters.personel)) continue;
       }
       if (filters.firma && filters.firma !== 'TÜMÜ') {
         if (s.firma_ismi?.toLowerCase() !== filters.firma.toLowerCase()) continue;
@@ -448,43 +481,43 @@ export default function DashboardPage() {
 
   // Dinamik olarak sevkiyat verileriyle genişleyen Müşteri, Personel, İl ve Tedarikçi Listeleri
   const dynamicPersonnelList = useMemo(() => {
-    const set = new Set<string>(salkeMetadata.personnel || []);
+    const set = new Set<string>(portalMetadata.personnel || []);
     for (const s of shipments) {
       if (s.personel && s.personel.trim()) {
-        set.add(s.personel.trim().toUpperCase());
+        set.add(s.personel.trim().toLocaleUpperCase('tr-TR'));
       }
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
-  }, [shipments]);
+  }, [shipments, portalMetadata.personnel]);
 
   const dynamicCompaniesList = useMemo(() => {
-    const set = new Set<string>(salkeMetadata.companies || []);
+    const set = new Set<string>(portalMetadata.companies || []);
     for (const s of shipments) {
       if (s.firma_ismi && s.firma_ismi.trim()) {
         set.add(s.firma_ismi.trim());
       }
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
-  }, [shipments]);
+  }, [shipments, portalMetadata.companies]);
 
   const dynamicCitiesList = useMemo(() => {
-    const set = new Set<string>(salkeMetadata.cities || []);
+    const set = new Set<string>(portalMetadata.cities || []);
     for (const s of shipments) {
       if (s.alinan_il) set.add(s.alinan_il.trim());
       if (s.teslim_il) set.add(s.teslim_il.trim());
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
-  }, [shipments]);
+  }, [shipments, portalMetadata.cities]);
 
   const dynamicSuppliersList = useMemo(() => {
-    const set = new Set<string>(salkeMetadata.suppliers || []);
+    const set = new Set<string>(portalMetadata.suppliers || []);
     for (const s of shipments) {
       if (s.tedarikci && s.tedarikci.trim()) {
         set.add(s.tedarikci.trim());
       }
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'tr'));
-  }, [shipments]);
+  }, [shipments, portalMetadata.suppliers]);
 
   // 7. Paginated Shipments
   const paginatedShipments = useMemo(() => {
@@ -501,7 +534,10 @@ export default function DashboardPage() {
   const handleResetFilters = () => {
     setFilters({
       ay: '12',
-      personel: currentUser?.role === 'operator' ? currentUser.username.toUpperCase() : 'TÜMÜ',
+      personel:
+        currentUser?.role === 'operator'
+          ? (currentUser.full_name || currentUser.username).toLocaleUpperCase('tr-TR')
+          : 'TÜMÜ',
       firma: 'TÜMÜ',
       durum: 'TÜMÜ',
       tarihAraligi: 'all',
@@ -745,7 +781,7 @@ export default function DashboardPage() {
     }
   };
 
-  if (isAuthChecking) {
+  if (isAuthChecking || !currentUser) {
     return (
       <div className="min-h-screen bg-[#090d16] flex items-center justify-center text-white">
         <div className="flex flex-col items-center space-y-3">
@@ -767,12 +803,12 @@ export default function DashboardPage() {
           setShipmentToEdit(null);
           setIsModalOpen(true);
         }}
-        onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
-        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
-        onOpenTelegramModal={() => setIsTelegramModalOpen(true)}
+        onOpenSupabaseModal={currentUser.role === 'admin' ? () => setIsSupabaseModalOpen(true) : undefined}
+        onOpenWebhookModal={currentUser.role === 'admin' ? () => setIsWebhookModalOpen(true) : undefined}
+        onOpenTelegramModal={currentUser.role === 'admin' ? () => setIsTelegramModalOpen(true) : undefined}
         onOpenReportModal={() => setIsReportModalOpen(true)}
         onOpenVehicleFormatterModal={() => setIsVehicleFormatterOpen(true)}
-        onSyncSheets={handleSyncSheets}
+        onSyncSheets={currentUser.role === 'admin' ? handleSyncSheets : undefined}
         isSyncing={isSyncingSheets}
         lastSyncTime={lastSyncTime}
         onExportExcel={handleExportExcel}
@@ -921,6 +957,41 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="space-y-6 animate-fadeIn">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Sevkiyat görünümü</h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Liste görünümünü koruyabilir veya CRM panosundan iş akışını takip edebilirsiniz.
+                </p>
+              </div>
+              <div className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-[#0f172a]">
+                <button
+                  type="button"
+                  onClick={() => setShipmentsView('table')}
+                  aria-pressed={shipmentsView === 'table'}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    shipmentsView === 'table'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  Liste
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShipmentsView('crm')}
+                  aria-pressed={shipmentsView === 'crm'}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    shipmentsView === 'crm'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  CRM Panosu
+                </button>
+              </div>
+            </div>
+
             {/* Üst Filtreleme Barı */}
             <FilterBar
               filters={filters}
@@ -933,28 +1004,31 @@ export default function DashboardPage() {
               totalFilteredCount={filteredShipments.length}
             />
 
-            {/* Sevkiyatlar Tablosu */}
-            <ShipmentTable
-              shipments={paginatedShipments}
-              currentUser={currentUser}
-              onEdit={(s) => {
-                setShipmentToEdit(s);
-                setIsModalOpen(true);
-              }}
-              onManageDocuments={(s) => setSelectedShipmentForDocs(s)}
-              onDelete={handleDeleteShipment}
-              onViewDetail={(s) => setSelectedShipmentDetail(s)}
-              onStatusChange={handleStatusChange}
-              currentPage={currentPage}
-              pageSize={pageSize}
-              totalCount={filteredShipments.length}
-              onPageChange={setCurrentPage}
-              onPageSizeChange={(size) => {
-                setPageSize(size);
-                setCurrentPage(1);
-              }}
-              plateDocumentsMap={plateDocumentsMap}
-            />
+            {shipmentsView === 'crm' ? (
+              <ShipmentCrmBoard shipments={filteredShipments} currentUser={currentUser} />
+            ) : (
+              <ShipmentTable
+                shipments={paginatedShipments}
+                currentUser={currentUser}
+                onEdit={(s) => {
+                  setShipmentToEdit(s);
+                  setIsModalOpen(true);
+                }}
+                onManageDocuments={(s) => setSelectedShipmentForDocs(s)}
+                onDelete={handleDeleteShipment}
+                onViewDetail={(s) => setSelectedShipmentDetail(s)}
+                onStatusChange={handleStatusChange}
+                currentPage={currentPage}
+                pageSize={pageSize}
+                totalCount={filteredShipments.length}
+                onPageChange={setCurrentPage}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setCurrentPage(1);
+                }}
+                plateDocumentsMap={plateDocumentsMap}
+              />
+            )}
           </div>
         )}
       </main>
@@ -978,6 +1052,7 @@ export default function DashboardPage() {
 
       <ShipmentDetailModal
         shipment={selectedShipmentDetail}
+        currentUser={currentUser}
         onClose={() => setSelectedShipmentDetail(null)}
         onEdit={(s) => {
           setSelectedShipmentDetail(null);
@@ -1010,7 +1085,10 @@ export default function DashboardPage() {
         isOpen={isWebhookModalOpen}
         onClose={() => setIsWebhookModalOpen(false)}
         lastSyncTime={lastSyncTime}
-        onTriggerSync={handleSyncSheets}
+        onSyncCompleted={() => {
+          setLastSyncTime(new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+          fetchShipments(filters.ay);
+        }}
         isSyncing={isSyncingSheets}
       />
 

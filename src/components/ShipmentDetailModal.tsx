@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Shipment } from '@/lib/types';
-import { formatCurrency, formatDate, getStatusBadge } from '@/lib/utils';
+import { Shipment, User } from '@/lib/types';
+import { formatCurrency, formatDate, getStatusBadge, normalizePersonnel } from '@/lib/utils';
 import {
   X,
   Copy,
@@ -25,6 +25,7 @@ import { DriverDocument } from '@/lib/types';
 
 interface ShipmentDetailModalProps {
   shipment: Shipment | null;
+  currentUser?: User | null;
   onClose: () => void;
   onEdit: (shipment: Shipment) => void;
   onManageDocuments?: (shipment: Shipment) => void;
@@ -33,6 +34,7 @@ interface ShipmentDetailModalProps {
 
 export default function ShipmentDetailModal({
   shipment,
+  currentUser,
   onClose,
   onEdit,
   onManageDocuments,
@@ -41,6 +43,10 @@ export default function ShipmentDetailModal({
   const [copied, setCopied] = useState(false);
 
   if (!shipment) return null;
+
+  const canModify =
+    currentUser?.role === 'admin' ||
+    normalizePersonnel(currentUser?.username) === normalizePersonnel(shipment.personel);
 
   const badge = getStatusBadge(shipment.arac_durumu);
   const normPlate = normalizePlate(shipment.plaka);
@@ -323,16 +329,18 @@ Net Kâr: ${formatCurrency(shipment.kar)} (%${(shipment.oran * 100).toFixed(1)})
                 <span>Evraklar ({docs.length})</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onEdit(shipment);
-              }}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
-            >
-              Düzenle
-            </button>
+            {canModify && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEdit(shipment);
+                }}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              >
+                Düzenle
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
