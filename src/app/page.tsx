@@ -9,6 +9,9 @@ import {
   FilterState,
   DashboardStats,
   DriverDocument,
+  MonthlyStatPoint,
+  PreviousMonthStats,
+  SilentCustomersSummary,
 } from '@/lib/types';
 import {
   LayoutDashboard,
@@ -22,6 +25,8 @@ import {
 import Navbar from '@/components/Navbar';
 import FilterBar from '@/components/FilterBar';
 import KpiCards from '@/components/KpiCards';
+import DailyPulseSection from '@/components/DailyPulseSection';
+import SilentCustomersCard from '@/components/SilentCustomersCard';
 import ChartsSection from '@/components/ChartsSection';
 import ShipmentTable from '@/components/ShipmentTable';
 import ShipmentCrmBoard from '@/components/ShipmentCrmBoard';
@@ -46,14 +51,6 @@ interface PortalMetadata {
   companies: string[];
   cities: string[];
   suppliers: string[];
-}
-
-interface MonthlyStatPoint {
-  month: string;
-  monthIndex: number;
-  satis: number;
-  kar: number;
-  count: number;
 }
 
 const THEME_CHANGE_EVENT = 'salke-theme-change';
@@ -124,6 +121,7 @@ export default function DashboardPage() {
   // Data State - Yalnızca kimlik doğrulandıktan sonra API'den yüklenir
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [serverMonthlyData, setServerMonthlyData] = useState<MonthlyStatPoint[] | null>(null);
+  const [silentCustomers, setSilentCustomers] = useState<SilentCustomersSummary | null>(null);
   const [serverPlateDocuments, setServerPlateDocuments] = useState<Record<string, DriverDocument[]>>({});
   const [portalMetadata, setPortalMetadata] = useState<PortalMetadata>({
     personnel: [],
@@ -208,6 +206,9 @@ export default function DashboardPage() {
   const fetchStats = useCallback(async () => {
     try {
       const params = new URLSearchParams();
+      if (filters.ay && filters.ay !== 'all' && filters.ay !== 'ALL' && filters.ay !== 'TÜMÜ') {
+        params.set('ay', filters.ay);
+      }
       if (filters.personel && filters.personel !== 'TÜMÜ') {
         params.set('personel', filters.personel);
       }
@@ -226,6 +227,9 @@ export default function DashboardPage() {
       if (Array.isArray(data.monthlyData)) {
         setServerMonthlyData(data.monthlyData);
       }
+      if (data.silentCustomers !== undefined) {
+        setSilentCustomers((data.silentCustomers as SilentCustomersSummary | null) ?? null);
+      }
       if (data.plateDocuments && typeof data.plateDocuments === 'object') {
         setServerPlateDocuments(data.plateDocuments as Record<string, DriverDocument[]>);
       }
@@ -240,7 +244,7 @@ export default function DashboardPage() {
     } catch {
       // Metadata & trend fallback handled dynamically from loaded shipments
     }
-  }, [filters.personel, filters.firma]);
+  }, [filters.ay, filters.personel, filters.firma]);
 
   useEffect(() => {
     if (isAuthChecking || !currentUser) return;
@@ -437,9 +441,10 @@ export default function DashboardPage() {
       'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
       'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
     ];
-    const monthStats = months.map((m, idx) => ({
+    const monthStats: MonthlyStatPoint[] = months.map((m, idx) => ({
       month: m,
       monthIndex: idx + 1,
+      alis: 0,
       satis: 0,
       kar: 0,
       count: 0,
@@ -453,6 +458,7 @@ export default function DashboardPage() {
         if (s.firma_ismi?.toLowerCase() !== filters.firma.toLowerCase()) continue;
       }
       if (s.ay >= 1 && s.ay <= 12) {
+        monthStats[s.ay - 1].alis += s.alis || 0;
         monthStats[s.ay - 1].satis += s.satis || 0;
         monthStats[s.ay - 1].kar += s.kar || 0;
         monthStats[s.ay - 1].count++;
@@ -460,6 +466,31 @@ export default function DashboardPage() {
     }
     return monthStats;
   }, [serverMonthlyData, shipments, filters.personel, filters.firma]);
+
+  const previousMonthStats: PreviousMonthStats | null = useMemo(() => {
+    const ayNum = Number(filters.ay);
+    if (!Number.isInteger(ayNum) || ayNum < 2 || ayNum > 12) return null;
+    if (!serverMonthlyData || serverMonthlyData.length !== 12) return null;
+    const prev = serverMonthlyData[ayNum - 2];
+    if (!prev || prev.count <= 0) return null;
+    const totalAlis = Number(prev.alis) || 0;
+    const totalSatis = Number(prev.satis) || 0;
+    const totalKar = Number(prev.kar) || 0;
+    return {
+      monthLabel: prev.month,
+      totalCount: prev.count,
+      totalAlis,
+      totalSatis,
+      totalKar,
+      averageMargin: totalAlis > 0 ? totalKar / totalAlis : 0,
+    };
+  }, [filters.ay, serverMonthlyData]);
+
+  const averageMonthSatis = useMemo(() => {
+    const activeMonths = monthlyData.filter((m) => m.satis > 0);
+    if (activeMonths.length === 0) return 0;
+    return activeMonths.reduce((sum, m) => sum + m.satis, 0) / activeMonths.length;
+  }, [monthlyData]);
 
   const personnelData = useMemo(() => {
     const pMap: Record<string, { name: string; count: number; satis: number; kar: number }> = {};
@@ -1034,7 +1065,26 @@ export default function DashboardPage() {
             </div>
 
             {/* Finansal & Operasyonel KPI Kartları */}
-            <KpiCards stats={stats} />
+            <KpiCards stats={stats} previousMonthStats={previousMonthStats} />
+
+            {/* Günlük Operasyon Nabzı & Aylık Ciro Hedefi */}
+            <DailyPulseSection
+              selectedAy={filters.ay}
+              shipments={filteredShipments}
+              previousMonthSatis={previousMonthStats?.totalSatis ?? 0}
+              previousMonthLabel={previousMonthStats?.monthLabel}
+              averageMonthSatis={averageMonthSatis}
+              theme={theme}
+            />
+
+            {/* Müşteri Kayıp / Sessiz Kalan Önemli Firmalar */}
+            <SilentCustomersCard
+              summary={silentCustomers}
+              onInspectCompany={(companyName) => {
+                handleFilterChange({ ay: 'all', firma: companyName });
+                setActiveTab('shipments');
+              }}
+            />
 
             {/* Görsel Grafikler & Trend Analizi */}
             <ChartsSection

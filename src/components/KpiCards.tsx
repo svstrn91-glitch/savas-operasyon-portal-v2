@@ -1,11 +1,13 @@
 'use client';
 
 import React from 'react';
-import { DashboardStats } from '@/lib/types';
+import { DashboardStats, PreviousMonthStats } from '@/lib/types';
 import { formatCurrency, formatNumber } from '@/lib/utils';
 import {
   PackageCheck,
   TrendingUp,
+  TrendingDown,
+  Minus,
   Receipt,
   FileCheck2,
   Percent,
@@ -15,11 +17,93 @@ import {
 
 interface KpiCardsProps {
   stats: DashboardStats;
+  previousMonthStats?: PreviousMonthStats | null;
 }
 
-export default function KpiCards({ stats }: KpiCardsProps) {
+function calcPercentDelta(current: number, previous: number): number | null {
+  if (!Number.isFinite(previous) || previous <= 0) return null;
+  return ((current - previous) / previous) * 100;
+}
+
+function formatSignedTurkish(value: number, decimals = 1): string {
+  const rounded = Number(value.toFixed(decimals));
+  const absFormatted = Math.abs(rounded).toLocaleString('tr-TR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  if (rounded > 0) return `+${absFormatted}`;
+  if (rounded < 0) return `-${absFormatted}`;
+  return absFormatted;
+}
+
+interface TrendBadgeProps {
+  delta: number | null;
+  suffix?: string;
+  neutral?: boolean;
+  tooltip?: string;
+}
+
+function TrendBadge({ delta, suffix = '%', neutral = false, tooltip }: TrendBadgeProps) {
+  if (delta === null || !Number.isFinite(delta)) return null;
+
+  const isFlat = Math.abs(delta) < 0.05;
+  const isPositive = delta > 0;
+
+  let colorClass = 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300';
+  if (!neutral && !isFlat) {
+    colorClass = isPositive
+      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+      : 'bg-rose-500/12 text-rose-700 dark:text-rose-400';
+  }
+
+  const formatted =
+    suffix === '%'
+      ? `${isPositive ? '+' : delta < 0 ? '-' : ''}%${Math.abs(Number(delta.toFixed(1))).toLocaleString('tr-TR', {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })}`
+      : `${formatSignedTurkish(delta, 1)} ${suffix}`;
+
+  return (
+    <span
+      title={tooltip}
+      className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap ${colorClass}`}
+    >
+      {isFlat ? (
+        <Minus className="w-2.5 h-2.5 shrink-0" />
+      ) : isPositive ? (
+        <TrendingUp className="w-2.5 h-2.5 shrink-0" />
+      ) : (
+        <TrendingDown className="w-2.5 h-2.5 shrink-0" />
+      )}
+      <span>{formatted}</span>
+    </span>
+  );
+}
+
+export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsProps) {
   const marginPercent = Number((stats.averageMargin * 100).toFixed(1));
   const isHealthyMargin = marginPercent >= 12;
+  const avgKarPerShipment = stats.totalCount > 0 ? stats.totalKar / stats.totalCount : 0;
+
+  const countDelta = previousMonthStats
+    ? calcPercentDelta(stats.totalCount, previousMonthStats.totalCount)
+    : null;
+  const satisDelta = previousMonthStats
+    ? calcPercentDelta(stats.totalSatis, previousMonthStats.totalSatis)
+    : null;
+  const alisDelta = previousMonthStats
+    ? calcPercentDelta(stats.totalAlis, previousMonthStats.totalAlis)
+    : null;
+  const karDelta = previousMonthStats
+    ? calcPercentDelta(stats.totalKar, previousMonthStats.totalKar)
+    : null;
+  const marginPointDelta =
+    previousMonthStats && previousMonthStats.totalAlis > 0
+      ? (stats.averageMargin - previousMonthStats.averageMargin) * 100
+      : null;
+
+  const prevLabel = previousMonthStats?.monthLabel ?? 'Önceki ay';
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
@@ -37,9 +121,19 @@ export default function KpiCards({ stats }: KpiCardsProps) {
           <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums tracking-tight">
             {formatNumber(stats.totalCount)}
           </h3>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center font-medium">
-            <span>İşlem gören kayıt</span>
-          </p>
+          <div className="mt-1.5 flex items-center flex-wrap gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+            {countDelta !== null ? (
+              <>
+                <TrendBadge
+                  delta={countDelta}
+                  tooltip={`${prevLabel}: ${formatNumber(previousMonthStats!.totalCount)} sevkiyat`}
+                />
+                <span className="text-[10px] truncate">{prevLabel} göre</span>
+              </>
+            ) : (
+              <span>İşlem gören kayıt</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -57,9 +151,19 @@ export default function KpiCards({ stats }: KpiCardsProps) {
           <h3 className="text-xl font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums tracking-tight truncate">
             {formatCurrency(stats.totalSatis)}
           </h3>
-          <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/70 mt-1 font-medium">
-            Faturalandırılan tutar
-          </p>
+          <div className="mt-1.5 flex items-center flex-wrap gap-1.5 text-[11px] text-indigo-700/80 dark:text-indigo-300/70 font-medium">
+            {satisDelta !== null ? (
+              <>
+                <TrendBadge
+                  delta={satisDelta}
+                  tooltip={`${prevLabel}: ${formatCurrency(previousMonthStats!.totalSatis)}`}
+                />
+                <span className="text-[10px] truncate">{prevLabel} göre</span>
+              </>
+            ) : (
+              <span>Faturalandırılan tutar</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -77,9 +181,20 @@ export default function KpiCards({ stats }: KpiCardsProps) {
           <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 tabular-nums tracking-tight truncate">
             {formatCurrency(stats.totalAlis)}
           </h3>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-            Taşıyıcı / nakliyeci maliyeti
-          </p>
+          <div className="mt-1.5 flex items-center flex-wrap gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+            {alisDelta !== null ? (
+              <>
+                <TrendBadge
+                  delta={alisDelta}
+                  neutral
+                  tooltip={`${prevLabel}: ${formatCurrency(previousMonthStats!.totalAlis)}`}
+                />
+                <span className="text-[10px] truncate">{prevLabel} göre</span>
+              </>
+            ) : (
+              <span>Taşıyıcı / nakliyeci maliyeti</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -97,9 +212,17 @@ export default function KpiCards({ stats }: KpiCardsProps) {
           <h3 className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums tracking-tight truncate">
             {formatCurrency(stats.totalKar)}
           </h3>
-          <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1 font-medium flex items-center">
-            <span>Komisyonlar düşülmüş</span>
-          </p>
+          <div className="mt-1.5 flex items-center flex-wrap gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+            {karDelta !== null && (
+              <TrendBadge
+                delta={karDelta}
+                tooltip={`${prevLabel}: ${formatCurrency(previousMonthStats!.totalKar)}`}
+              />
+            )}
+            <span className="text-[10px] font-semibold tabular-nums truncate">
+              Ort. {formatCurrency(avgKarPerShipment)} / iş
+            </span>
+          </div>
         </div>
       </div>
 
@@ -116,13 +239,15 @@ export default function KpiCards({ stats }: KpiCardsProps) {
         <div className="mt-3">
           <div className="flex items-baseline space-x-1.5">
             <h3 className="text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums tracking-tight">
-              %{marginPercent}
+              %{marginPercent.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
             </h3>
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              isHealthyMargin
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-            }`}>
+            <span
+              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                isHealthyMargin
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+              }`}
+            >
               {isHealthyMargin ? 'Hedefte' : 'Normal'}
             </span>
           </div>
@@ -130,9 +255,22 @@ export default function KpiCards({ stats }: KpiCardsProps) {
           <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
             <div
               className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(marginPercent * 4, 100)}%` }}
+              style={{ width: `${Math.min(Math.max(marginPercent * 4, 0), 100)}%` }}
             />
           </div>
+          {marginPointDelta !== null && (
+            <div className="mt-1.5 flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+              <TrendBadge
+                delta={marginPointDelta}
+                suffix="puan"
+                tooltip={`${prevLabel}: %${(previousMonthStats!.averageMargin * 100).toLocaleString('tr-TR', {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}`}
+              />
+              <span className="truncate">{prevLabel} göre</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -150,9 +288,12 @@ export default function KpiCards({ stats }: KpiCardsProps) {
           <h3 className="text-xl font-bold text-slate-900 dark:text-white tabular-nums tracking-tight truncate">
             {formatNumber(stats.faturaKesilebilirCount)} Adet
           </h3>
-          <p className="text-[11px] text-sky-700 dark:text-sky-400 mt-1 font-medium flex items-center">
+          <p className="text-[11px] text-sky-700 dark:text-sky-400 mt-1 font-semibold tabular-nums truncate">
+            {formatCurrency(stats.faturaKesilebilirTutar)}
+          </p>
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium flex items-center">
             <Truck className="w-3 h-3 mr-1 inline shrink-0" />
-            <span>{stats.yoldaCount} sefer yolda</span>
+            <span>{stats.yoldaCount} yolda</span>
           </p>
         </div>
       </div>

@@ -137,3 +137,38 @@ export interface DashboardStats {
   yoldaCount: number;
   teslimEdildiCount: number;
 }
+
+export interface MonthlyStatPoint {
+  month: string;
+  monthIndex: number;
+  alis: number;
+  satis: number;
+  kar: number;
+  count: number;
+}
+
+export interface PreviousMonthStats {
+  monthLabel: string;
+  totalCount: number;
+  totalAlis: number;
+  totalSatis: number;
+  totalKar: number;
+  averageMargin: number;
+}
+
+export interface SilentCustomerItem {
+  name: string;
+  prevCount: number;
+  prevSatis: number;
+  prevKar: number;
+  lastDate: string;
+  lastPersonel: string;
+}
+
+export interface SilentCustomersSummary {
+  currentMonth: string;
+  previousMonth: string;
+  totalSilentCount: number;
+  totalPreviousSatis: number;
+  items: SilentCustomerItem[];
+}
