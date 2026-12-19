@@ -6,6 +6,8 @@ import { normalizePersonnel } from '@/lib/utils';
 import { extractDocumentStoragePath, sanitizeStorageKey } from '@/lib/storage';
 import { User } from '@/lib/types';
 
+export const preferredRegion = 'fra1';
+
 const BUCKET_NAME = 'driver-documents';
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_MIME_TYPES = new Set([

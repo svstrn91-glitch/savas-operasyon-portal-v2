@@ -8,8 +8,21 @@ import { extractDocumentStoragePath, sanitizeStorageKey } from '@/lib/storage';
 import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
 
+export const preferredRegion = 'fra1';
+
 declare global {
   var __memoryShipments: Shipment[] | undefined;
+  var __signedDocUrlCache: Map<string, { url: string; expiresAt: number }> | undefined;
+}
+
+const SIGNED_URL_TTL_SECONDS = 600;
+const SIGNED_URL_CACHE_MS = 5 * 60 * 1000;
+
+function getSignedUrlCache(): Map<string, { url: string; expiresAt: number }> {
+  if (!global.__signedDocUrlCache) {
+    global.__signedDocUrlCache = new Map();
+  }
+  return global.__signedDocUrlCache;
 }
 
 if (!global.__memoryShipments) {
@@ -53,7 +66,7 @@ function buildPlateIlikePattern(normPlate: string): string {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getSessionUser();
@@ -76,11 +89,38 @@ export async function GET(
     const { id } = await params;
 
     if (supabase) {
-      const { data: shipment, error: shipmentError } = await supabase
+      // Optional plate prefetch hint allows running shipment + plate docs + storage list in ONE parallel roundtrip.
+      // Authorization and exact plate match are still strictly verified against the DB shipment row below.
+      const hintedNormPlate = normalizePlate(new URL(request.url).searchParams.get('plaka'));
+      const hintedPattern = hintedNormPlate ? buildPlateIlikePattern(hintedNormPlate) : '';
+      const hintedFolder = hintedNormPlate ? sanitizeStorageKey(hintedNormPlate) : '';
+
+      const shipmentPromise = supabase
         .from('shipments')
         .select('plaka, personel, evraklar')
         .eq('id', id)
         .single();
+
+      const prefetchedRowsPromise = hintedPattern
+        ? supabase
+            .from('shipments')
+            .select('plaka, evraklar')
+            .ilike('plaka', hintedPattern)
+            .not('evraklar', 'is', null)
+            .neq('evraklar', '[]')
+        : null;
+
+      const prefetchedStoragePromise = hintedFolder
+        ? supabase.storage.from('driver-documents').list(hintedFolder, { limit: 100 })
+        : null;
+
+      const [shipmentRes, prefetchedRowsRes, prefetchedStorageRes] = await Promise.all([
+        shipmentPromise,
+        prefetchedRowsPromise ?? Promise.resolve(null),
+        prefetchedStoragePromise ?? Promise.resolve(null),
+      ]);
+
+      const { data: shipment, error: shipmentError } = shipmentRes;
       if (shipmentError || !shipment) {
         return NextResponse.json(
           { error: shipmentError?.message || 'Sevkiyat bulunamadı.' },
@@ -103,23 +143,32 @@ export async function GET(
         });
       }
 
-      // 1. Run narrowed plate query (first2%last3%) AND Storage folder listing IN PARALLEL
-      const platePattern = buildPlateIlikePattern(normPlate);
       const storageFolder = sanitizeStorageKey(normPlate);
+      const hintMatched = Boolean(hintedNormPlate && hintedNormPlate === normPlate);
 
-      const [rowsResult, storageResult] = await Promise.all([
-        supabase
-          .from('shipments')
-          .select('plaka, evraklar')
-          .ilike('plaka', platePattern)
-          .not('evraklar', 'is', null)
-          .neq('evraklar', '[]'),
-        storageFolder
-          ? supabase.storage.from('driver-documents').list(storageFolder, { limit: 100 })
-          : Promise.resolve({ data: null, error: null }),
-      ]);
+      let rowsResult = hintMatched ? prefetchedRowsRes : null;
+      let storageResult = hintMatched ? prefetchedStorageRes : null;
 
-      if (rowsResult.error) {
+      if (!rowsResult || (storageFolder && !storageResult)) {
+        const platePattern = buildPlateIlikePattern(normPlate);
+        const [fallbackRows, fallbackStorage] = await Promise.all([
+          rowsResult
+            ? Promise.resolve(rowsResult)
+            : supabase
+                .from('shipments')
+                .select('plaka, evraklar')
+                .ilike('plaka', platePattern)
+                .not('evraklar', 'is', null)
+                .neq('evraklar', '[]'),
+          storageResult || !storageFolder
+            ? Promise.resolve(storageResult)
+            : supabase.storage.from('driver-documents').list(storageFolder, { limit: 100 }),
+        ]);
+        rowsResult = fallbackRows;
+        storageResult = fallbackStorage;
+      }
+
+      if (rowsResult?.error) {
         return NextResponse.json(
           { error: `Plaka evrakları okunamadı: ${rowsResult.error.message}` },
           { status: 500 }
@@ -135,7 +184,7 @@ export async function GET(
         if (p) seenStoragePaths.add(p);
       }
 
-      for (const row of rowsResult.data || []) {
+      for (const row of rowsResult?.data || []) {
         if (normalizePlate(String(row.plaka || '')) !== normPlate) continue;
         for (const document of (row.evraklar || []) as DriverDocument[]) {
           documents.set(document.id, document);
@@ -145,7 +194,7 @@ export async function GET(
       }
 
       // 2. Include any files stored directly under driver-documents/<storageFolder>/ not yet linked in evraklar
-      if (storageFolder && !storageResult.error && Array.isArray(storageResult.data)) {
+      if (storageFolder && storageResult && !storageResult.error && Array.isArray(storageResult.data)) {
         for (const file of storageResult.data) {
           if (!file.name || file.name === '.emptyFolderPlaceholder') continue;
           const storagePath = `${storageFolder}/${file.name}`;
@@ -177,7 +226,7 @@ export async function GET(
         }
       }
 
-      // 3. Batch-sign all Storage document paths in ONE call (10-min expiry) so images load directly from Supabase CDN
+      // 3. Reuse 5-min cached signed URLs; batch-sign only uncached paths in ONE call
       const docList = Array.from(documents.values());
       const storagePaths = Array.from(
         new Set(
@@ -187,15 +236,30 @@ export async function GET(
         )
       );
 
+      const urlCache = getSignedUrlCache();
+      const now = Date.now();
       const signedUrlMap = new Map<string, string>();
-      if (storagePaths.length > 0) {
+      const pathsToSign: string[] = [];
+
+      for (const path of storagePaths) {
+        const cached = urlCache.get(path);
+        if (cached && cached.expiresAt > now) {
+          signedUrlMap.set(path, cached.url);
+        } else {
+          pathsToSign.push(path);
+        }
+      }
+
+      if (pathsToSign.length > 0) {
         const { data: signedEntries } = await supabase.storage
           .from('driver-documents')
-          .createSignedUrls(storagePaths, 600);
+          .createSignedUrls(pathsToSign, SIGNED_URL_TTL_SECONDS);
         if (Array.isArray(signedEntries)) {
+          const expiresAt = now + SIGNED_URL_CACHE_MS;
           for (const entry of signedEntries) {
             if (entry.path && entry.signedUrl) {
               signedUrlMap.set(entry.path, entry.signedUrl);
+              urlCache.set(entry.path, { url: entry.signedUrl, expiresAt });
             }
           }
         }

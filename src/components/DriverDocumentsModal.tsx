@@ -147,7 +147,10 @@ function DriverDocumentsModalContent({
   // Modal açıldığında sunucudan güncel plaka evraklarını + toplu imzalı CDN URL'lerini çek (yalnızca shipment.id başına 1 kez)
   useEffect(() => {
     let active = true;
-    fetch(`/api/shipments/${shipment.id}`, { cache: 'no-store' })
+    const plateParam = shipment.plaka
+      ? `?plaka=${encodeURIComponent(shipment.plaka)}`
+      : '';
+    fetch(`/api/shipments/${shipment.id}${plateParam}`, { cache: 'no-store' })
       .then(async (response) => {
         const result: { success?: boolean; documents?: DriverDocument[]; error?: string } =
           await response.json();
@@ -171,7 +174,7 @@ function DriverDocumentsModalContent({
     return () => {
       active = false;
     };
-  }, [shipment.id]);
+  }, [shipment.id, shipment.plaka]);
 
   const handleTypeChange = (newType: DriverDocument['type']) => {
     setDocType(newType);
@@ -550,6 +553,8 @@ function DriverDocumentsModalContent({
                   const badge = getTypeBadge(doc.type);
                   const secureUrl = resolveDocUrl(doc);
                   const isImage = doc.file_type?.startsWith('image/') || secureUrl.startsWith('data:image/');
+                  const awaitingSignedPreview =
+                    isImage && isSyncingDocs && !doc.preview_url && !secureUrl.startsWith('data:');
 
                   return (
                     <div
@@ -563,7 +568,9 @@ function DriverDocumentsModalContent({
                           className="w-14 h-14 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center shrink-0 cursor-pointer group relative"
                           title="Büyütmek için tıklayın"
                         >
-                          {isImage ? (
+                          {awaitingSignedPreview ? (
+                            <div className="w-full h-full bg-slate-200/70 dark:bg-slate-700/60 animate-pulse" />
+                          ) : isImage ? (
                             <img
                               src={secureUrl}
                               alt={doc.name}
