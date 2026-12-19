@@ -325,13 +325,14 @@ export default function ChartsSection({
     },
   };
 
-  // 3. İlk 7 Müşteri (Sevkiyat Adedi - Yatay Çubuk)
+  // 3. İlk 10 Müşteri (Sevkiyat Adedi - Yatay Çubuk)
+  const topShipmentCompanies = topCompanies.slice(0, 10);
   const topCompaniesChartData = {
-    labels: topCompanies.slice(0, 7).map((c) => (c.name.length > 20 ? c.name.slice(0, 18) + '...' : c.name)),
+    labels: topShipmentCompanies.map((c) => (c.name.length > 20 ? c.name.slice(0, 18) + '...' : c.name)),
     datasets: [
       {
         label: 'Sevkiyat Sayısı',
-        data: topCompanies.slice(0, 7).map((c) => c.count),
+        data: topShipmentCompanies.map((c) => c.count),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         backgroundColor: (context: any) => {
           const chart = context.chart;
@@ -366,7 +367,7 @@ export default function ChartsSection({
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           title: (items: any) => {
             const idx = items[0]?.dataIndex;
-            return topCompanies[idx]?.name || '';
+            return topShipmentCompanies[idx]?.name || '';
           },
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           label: (context: any) => `Sevkiyat: ${context.parsed.x} adet`,
@@ -380,13 +381,13 @@ export default function ChartsSection({
       },
       y: {
         grid: { display: false },
-        ticks: { color: textColor, font: { size: 11 } },
+        ticks: { color: textColor, font: { size: 11 }, autoSkip: false },
       },
     },
   };
 
-  // 3b. En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (Net Kâr TL - Yatay Çubuk)
-  const topProfitCompanies = (topCompaniesByProfit || []).slice(0, 7);
+  // 3b. En Yüksek Net Kâr Sağlayan İlk 10 Müşteri (Net Kâr TL - Yatay Çubuk)
+  const topProfitCompanies = (topCompaniesByProfit || []).slice(0, 10);
 
   const topCompaniesProfitChartData = {
     labels: topProfitCompanies.map((c) =>
@@ -467,7 +468,7 @@ export default function ChartsSection({
       },
       y: {
         grid: { display: false },
-        ticks: { color: textColor, font: { size: 11 } },
+        ticks: { color: textColor, font: { size: 11 }, autoSkip: false },
       },
     },
   };
@@ -564,32 +565,32 @@ export default function ChartsSection({
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
               <span className="w-2 h-2 rounded-full bg-indigo-500 mr-2" />
-              En Çok Sevkiyat Yapılan İlk 7 Müşteri (Adet)
+              En Çok Sevkiyat Yapılan İlk 10 Müşteri (Adet)
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Operasyon yoğunluğu ve sefer sayısına göre lider firmalar
             </p>
           </div>
         </div>
-        <div className="h-64 sm:h-72">
+        <div className="h-80 sm:h-96">
           <Bar data={topCompaniesChartData} options={topCompaniesChartOptions} role="img" aria-label="En Çok Sevkiyat Yapılan Müşteriler Grafiği" />
         </div>
       </div>
 
-      {/* 3b. En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (Net Kâr TL) */}
+      {/* 3b. En Yüksek Net Kâr Sağlayan İlk 10 Müşteri (Net Kâr TL) */}
       <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
               <span className="w-2 h-2 rounded-full bg-emerald-500 mr-2" />
-              En Yüksek Net Kâr Sağlayan İlk 7 Müşteri (TL)
+              En Yüksek Net Kâr Sağlayan İlk 10 Müşteri (TL)
             </h4>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
               Şirkete en yüksek toplam kârı kazandıran değerli müşteriler
             </p>
           </div>
         </div>
-        <div className="h-64 sm:h-72">
+        <div className="h-80 sm:h-96">
           <Bar data={topCompaniesProfitChartData} options={topCompaniesProfitChartOptions} role="img" aria-label="En Yüksek Kâr Sağlayan Müşteriler Grafiği" />
         </div>
       </div>
