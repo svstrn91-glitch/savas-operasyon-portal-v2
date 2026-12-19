@@ -28,7 +28,7 @@ export default function TelegramModal({ isOpen, onClose }: TelegramModalProps) {
 
       setResultMessage({
         type: 'success',
-        text: '✅ Günlük yönetici özeti başarıyla Telegram hesabınıza gönderildi!',
+        text: '✅ Günlük ve aylık yönetici özeti başarıyla Telegram hesabınıza gönderildi!',
       });
     } catch (err: unknown) {
       setResultMessage({
@@ -133,7 +133,7 @@ export default function TelegramModal({ isOpen, onClose }: TelegramModalProps) {
               <span>{isSending ? 'Özet Gönderiliyor...' : 'Günün Özetini Telegram\'a Gönder (Şimdi Test Et)'}</span>
             </button>
             <p className="text-[11px] text-center text-slate-400 dark:text-slate-500">
-              Butona bastığınızda günün operasyonel ve finansal özeti derlenerek anında Telegram&apos;ınıza iletilir.
+              Butona bastığınızda günlük ve aylık operasyonel-finansal özet derlenerek anında Telegram&apos;ınıza iletilir.
             </p>
           </div>
         </div>

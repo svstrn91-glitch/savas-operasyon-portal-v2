@@ -1,12 +1,77 @@
 import 'server-only';
 import { Shipment } from './types';
-import { formatCurrency } from './utils';
+import { formatCurrency, formatDate, normalizePersonnel } from './utils';
+
+const MONTH_NAMES_UPPER = [
+  'OCAK',
+  'ŞUBAT',
+  'MART',
+  'NİSAN',
+  'MAYIS',
+  'HAZİRAN',
+  'TEMMUZ',
+  'AĞUSTOS',
+  'EYLÜL',
+  'EKİM',
+  'KASIM',
+  'ARALIK',
+];
+
+const TURKISH_DIACRITIC_REGEX = /[ÇĞİÖŞÜçğıöşü]/;
 
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+function aggregatePersonnel(
+  list: Shipment[]
+): Array<{ name: string; count: number; kar: number; satis: number }> {
+  const map = new Map<string, { name: string; count: number; kar: number; satis: number }>();
+
+  for (const s of list) {
+    const rawName = (s.personel || 'DİĞER').trim().toLocaleUpperCase('tr-TR') || 'DİĞER';
+    const key = normalizePersonnel(rawName) || 'DIGER';
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, {
+        name: rawName,
+        count: 1,
+        kar: Number(s.kar) || 0,
+        satis: Number(s.satis) || 0,
+      });
+    } else {
+      existing.count += 1;
+      existing.kar += Number(s.kar) || 0;
+      existing.satis += Number(s.satis) || 0;
+      // Prefer a display label that preserves Turkish diacritics (e.g. ŞENOL over SENOL)
+      if (!TURKISH_DIACRITIC_REGEX.test(existing.name) && TURKISH_DIACRITIC_REGEX.test(rawName)) {
+        existing.name = rawName;
+      }
+    }
+  }
+
+  return Array.from(map.values())
+    .sort((a, b) => {
+      if (b.kar !== a.kar) return b.kar - a.kar;
+      return b.count - a.count;
+    })
+    .slice(0, 5);
+}
+
+function formatPersonnelList(
+  list: Array<{ name: string; count: number; kar: number; satis: number }>
+): string {
+  if (list.length === 0) return '  • Kayıt yok\n';
+  return list
+    .map(
+      (stats) =>
+        `  • <b>${escapeHtml(stats.name)}</b>: ${stats.count} sevkiyat | Kâr: <b>${formatCurrency(stats.kar)}</b>`
+    )
+    .join('\n')
+    .concat('\n');
 }
 
 export async function sendTelegramMessage(text: string): Promise<{ success: boolean; error?: string }> {
@@ -56,40 +121,26 @@ export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateS
   let displayDateStr = todayStr;
 
   if (dayShipments.length === 0 && shipments.length > 0) {
-    const sorted = [...shipments].sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
+    const upToToday = shipments.filter((s) => s.tarih && s.tarih <= todayStr);
+    const pool = upToToday.length > 0 ? upToToday : shipments;
+    const sorted = [...pool].sort((a, b) => (b.tarih || '').localeCompare(a.tarih || ''));
     if (sorted[0]?.tarih) {
       displayDateStr = sorted[0].tarih;
       dayShipments = shipments.filter((s) => s.tarih === displayDateStr);
     }
   }
 
+  // 1. Günlük hesaplamalar
   const count = dayShipments.length;
   let totalAlis = 0;
   let totalSatis = 0;
   let totalKar = 0;
-  let faturaKesilebilir = 0;
-  let yolda = 0;
-  let teslimEdildi = 0;
-
-  const personnelMap: Record<string, { count: number; kar: number; satis: number }> = {};
   const riskyShipments: Shipment[] = [];
 
   for (const s of dayShipments) {
-    totalAlis += s.alis || 0;
-    totalSatis += s.satis || 0;
-    totalKar += s.kar || 0;
-
-    if (s.arac_durumu === 'FATURA KESİLEBİLİR') faturaKesilebilir++;
-    else if (s.arac_durumu === 'YOLDA') yolda++;
-    else if (s.arac_durumu === 'TESLİM EDİLDİ') teslimEdildi++;
-
-    const p = (s.personel || 'DİĞER').toLocaleUpperCase('tr-TR');
-    if (!personnelMap[p]) {
-      personnelMap[p] = { count: 0, kar: 0, satis: 0 };
-    }
-    personnelMap[p].count++;
-    personnelMap[p].kar += s.kar || 0;
-    personnelMap[p].satis += s.satis || 0;
+    totalAlis += Number(s.alis) || 0;
+    totalSatis += Number(s.satis) || 0;
+    totalKar += Number(s.kar) || 0;
 
     if ((s.kar || 0) < 0 || ((s.satis || 0) > 0 && (s.oran || 0) < 0.03)) {
       riskyShipments.push(s);
@@ -97,19 +148,42 @@ export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateS
   }
 
   const margin = totalAlis > 0 ? totalKar / totalAlis : 0;
+  const dailyPersonnel = aggregatePersonnel(dayShipments);
+  const dailyPersonnelSummary = formatPersonnelList(dailyPersonnel);
 
-  const personnelList = Object.entries(personnelMap)
-    .sort((a, b) => b[1].kar - a[1].kar)
-    .slice(0, 5);
+  // 2. Aylık hesaplamalar
+  const yearMonthPrefix = displayDateStr.slice(0, 7);
+  const monthNum = Number(displayDateStr.slice(5, 7));
+  const yearStr = displayDateStr.slice(0, 4) || '2026';
+  const monthShipments = shipments.filter((s) => {
+    const ayVal = Number(s.ay);
+    if (monthNum >= 1 && monthNum <= 12 && Number.isFinite(ayVal) && ayVal > 0) {
+      return ayVal === monthNum;
+    }
+    return Boolean(yearMonthPrefix && (s.tarih || '').startsWith(yearMonthPrefix));
+  });
 
-  let pSummary = '';
-  for (const [name, stats] of personnelList) {
-    pSummary += `  • <b>${escapeHtml(name)}</b>: ${stats.count} sevkiyat | Kâr: <b>${formatCurrency(stats.kar)}</b>\n`;
+  const monthCount = monthShipments.length;
+  let monthAlis = 0;
+  let monthSatis = 0;
+  let monthKar = 0;
+
+  for (const s of monthShipments) {
+    monthAlis += Number(s.alis) || 0;
+    monthSatis += Number(s.satis) || 0;
+    monthKar += Number(s.kar) || 0;
   }
 
+  const monthMargin = monthAlis > 0 ? monthKar / monthAlis : 0;
+  const monthlyPersonnel = aggregatePersonnel(monthShipments);
+  const monthlyPersonnelSummary = formatPersonnelList(monthlyPersonnel);
+  const monthTitle =
+    monthNum >= 1 && monthNum <= 12 ? `${MONTH_NAMES_UPPER[monthNum - 1]} ${yearStr}` : yearStr;
+
+  // 3. Riskli iş alarmı (günlük)
   let riskySummary = '';
   if (riskyShipments.length > 0) {
-    const totalRiskLoss = riskyShipments.reduce((acc, s) => acc + (s.kar || 0), 0);
+    const totalRiskLoss = riskyShipments.reduce((acc, s) => acc + (Number(s.kar) || 0), 0);
     riskySummary =
       `\n🚨 <b>RİSKLİ / ZARARLI İŞ ALARMI:</b>\n` +
       `  • <b>${riskyShipments.length} adet</b> düşük marjlı/zararlı sevkiyat!\n` +
@@ -118,22 +192,27 @@ export function generateDailyExecutiveSummary(shipments: Shipment[], targetDateS
     riskySummary = `\n✅ <i>Bugün zararlı veya riskli sevkiyat bulunmuyor.</i>\n`;
   }
 
-  return `📊 <b>SALKE LOJİSTİK — GÜNLÜK YÖNETİCİ ÖZETİ</b>
-🗓️ <b>Tarih:</b> ${escapeHtml(displayDateStr)}
+  return `📊 <b>SALKE LOJİSTİK — YÖNETİCİ ÖZETİ</b>
+🗓️ <b>Tarih:</b> ${escapeHtml(formatDate(displayDateStr))}
 
 ━━━━━━━━━━━━━━━━━━━━━
+📌 <b>GÜNLÜK ÖZET</b>
 🚚 <b>Operasyon Hacmi:</b> <b>${count}</b> Sevkiyat
 💰 <b>Toplam Ciro:</b> ${formatCurrency(totalSatis)}
 📉 <b>Taşıma Maliyeti:</b> ${formatCurrency(totalAlis)}
 📈 <b>Net Kâr:</b> <b>${formatCurrency(totalKar)}</b> (%${(margin * 100).toFixed(1)} marj)
-━━━━━━━━━━━━━━━━━━━━━
 
-👥 <b>Personel Performansı (İlk 5):</b>
-${pSummary || '  • Kayıt yok\n'}
-🚦 <b>Araç Durumları:</b>
-  • Fatura Kesilebilir: <b>${faturaKesilebilir}</b>
-  • Yolda: <b>${yolda}</b>
-  • Teslim Edildi: <b>${teslimEdildi}</b>
+👥 <b>Günlük Personel Performansı (İlk 5):</b>
+${dailyPersonnelSummary}
+━━━━━━━━━━━━━━━━━━━━━
+📅 <b>AYLIK ÖZET (${escapeHtml(monthTitle)})</b>
+🚚 <b>Toplam Sevkiyat:</b> <b>${monthCount}</b> Sevkiyat
+💰 <b>Aylık Ciro:</b> ${formatCurrency(monthSatis)}
+📉 <b>Aylık Maliyet:</b> ${formatCurrency(monthAlis)}
+📈 <b>Aylık Net Kâr:</b> <b>${formatCurrency(monthKar)}</b> (%${(monthMargin * 100).toFixed(1)} marj)
+
+🏆 <b>Aylık Personel Performansı (İlk 5):</b>
+${monthlyPersonnelSummary}━━━━━━━━━━━━━━━━━━━━━
 ${riskySummary}
 🔗 <a href="https://savas-operasyon-portal-v2.vercel.app">Salke Portala Git →</a>`;
 }
