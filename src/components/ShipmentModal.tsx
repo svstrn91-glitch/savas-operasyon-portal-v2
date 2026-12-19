@@ -236,9 +236,9 @@ function ShipmentModalContent({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-fadeIn">
-      <div className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden transition-all">
+      <div className="bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden transition-all">
         {/* Modal Başlığı */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/60 dark:bg-[#090d16]/60">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between bg-slate-50/60 dark:bg-[#0b1622]/60">
           <div className="flex items-center space-x-3">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 border border-white/20 shrink-0">
               <Truck className="w-5 h-5" />
@@ -254,14 +254,14 @@ function ShipmentModalContent({
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Menüsü */}
-        <div className="flex border-b border-slate-100 dark:border-slate-800/80 px-5 bg-slate-50/40 dark:bg-[#090d16]/40">
+        <div className="flex border-b border-slate-100 dark:border-slate-800/80 px-5 bg-slate-50/40 dark:bg-[#0b1622]/40">
           <button
             type="button"
             onClick={() => setActiveTab('operasyon')}
@@ -316,7 +316,7 @@ function ShipmentModalContent({
                     required
                     value={tarih}
                     onChange={(e) => setTarih(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-medium"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-medium"
                   />
                 </div>
 
@@ -329,7 +329,7 @@ function ShipmentModalContent({
                     value={personel}
                     disabled={currentUser?.role !== 'admin'}
                     onChange={(e) => setPersonel(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {personnelList.map((p) => (
                       <option key={p} value={p}>
@@ -355,12 +355,12 @@ function ShipmentModalContent({
                   }}
                   onFocus={() => setShowCompanySuggestions(true)}
                   placeholder="Firma adını yazmaya başlayın..."
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-medium"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-medium"
                 />
 
                 {/* Öneri Listesi */}
                 {showCompanySuggestions && filteredCompanies.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                  <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredCompanies.map((c) => (
                       <button
                         key={c}
@@ -369,7 +369,7 @@ function ShipmentModalContent({
                           setFirmaIsmi(c);
                           setShowCompanySuggestions(false);
                         }}
-                        className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-indigo-50/50 dark:hover:bg-[#162036] text-slate-800 dark:text-slate-200 font-medium transition-colors cursor-pointer"
+                        className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-indigo-50/50 dark:hover:bg-[#183650] text-slate-800 dark:text-slate-200 font-medium transition-colors cursor-pointer"
                       >
                         {c}
                       </button>
@@ -379,7 +379,7 @@ function ShipmentModalContent({
               </div>
 
               {/* Güzergah: Alınan İl/İlçe ve Teslim İl/İlçe */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/70 dark:bg-[#090d16]/70 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/70 dark:bg-[#0b1622]/70 rounded-2xl border border-slate-200/80 dark:border-slate-800">
                 {/* Çıkış */}
                 <div className="space-y-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center">
@@ -390,7 +390,7 @@ function ShipmentModalContent({
                     <select
                       value={alinanIl}
                       onChange={(e) => setAlinanIl(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
                       {citiesList.map((c) => (
                         <option key={c} value={c}>
@@ -406,7 +406,7 @@ function ShipmentModalContent({
                       value={alinanIlce}
                       onChange={(e) => setAlinanIlce(e.target.value)}
                       placeholder="Örn: Beylikdüzü, Hadımköy"
-                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                 </div>
@@ -421,7 +421,7 @@ function ShipmentModalContent({
                     <select
                       value={teslimIl}
                       onChange={(e) => setTeslimIl(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
                       {citiesList.map((c) => (
                         <option key={c} value={c}>
@@ -437,7 +437,7 @@ function ShipmentModalContent({
                       value={teslimIlce}
                       onChange={(e) => setTeslimIlce(e.target.value)}
                       placeholder="Örn: Kazan, Torbalı"
-                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
                   </div>
                 </div>
@@ -452,7 +452,7 @@ function ShipmentModalContent({
                   <select
                     value={yukTipi}
                     onChange={(e) => setYukTipi(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="KOMPLE">KOMPLE (FTL)</option>
                     <option value="PARSİYEL">PARSİYEL (LTL)</option>
@@ -467,7 +467,7 @@ function ShipmentModalContent({
                   <select
                     value={aracTipi}
                     onChange={(e) => setAracTipi(e.target.value)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="TIR">TIR</option>
                     <option value="KAMYON">KAMYON</option>
@@ -497,7 +497,7 @@ function ShipmentModalContent({
                     value={plaka}
                     onChange={(e) => handlePlakaChange(e.target.value)}
                     placeholder="Örn: 34 FRS 097"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white uppercase font-mono font-bold focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white uppercase font-mono font-bold focus:outline-none focus:border-indigo-500"
                   />
                 </div>
 
@@ -511,7 +511,7 @@ function ShipmentModalContent({
                     value={surucu}
                     onChange={(e) => setSurucu(e.target.value)}
                     placeholder="Örn: Kadir Can"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
                   />
                 </div>
 
@@ -525,7 +525,7 @@ function ShipmentModalContent({
                     value={tel}
                     onChange={(e) => setTel(e.target.value)}
                     placeholder="053X XXX XX XX"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500"
                   />
                 </div>
               </div>
@@ -554,7 +554,7 @@ function ShipmentModalContent({
 
               {/* Ekli Evraklar Önizleme Çubuğu */}
               {evraklar.length > 0 && (
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#090d16] border border-slate-200/80 dark:border-slate-800">
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#0b1622] border border-slate-200/80 dark:border-slate-800">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center">
                       <FileCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" /> Sevkiyata Bağlı Evraklar ({evraklar.length})
@@ -567,7 +567,7 @@ function ShipmentModalContent({
                     {evraklar.map((doc) => (
                       <span
                         key={doc.id}
-                        className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-[#162036] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs"
+                        className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-[#183650] border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-xs"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         <span className="capitalize font-bold text-indigo-600 dark:text-indigo-400">{doc.type}:</span>
@@ -590,7 +590,7 @@ function ShipmentModalContent({
                     value={tedarikci}
                     onChange={(e) => setTedarikci(e.target.value)}
                     placeholder="Örn: Hüsamettin Göl, Şenol Abi"
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
                   />
                   <datalist id="suppliersListDatalist">
                     {suppliersList.map((s) => (
@@ -607,7 +607,7 @@ function ShipmentModalContent({
                   <select
                     value={aracDurumu}
                     onChange={(e) => setAracDurumu(e.target.value as ShipmentStatus)}
-                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white font-bold focus:outline-none focus:border-indigo-500 cursor-pointer"
+                    className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white font-bold focus:outline-none focus:border-indigo-500 cursor-pointer"
                   >
                     <option value="FATURA KESİLEBİLİR">FATURA KESİLEBİLİR</option>
                     <option value="YOLDA">YOLDA</option>
@@ -628,7 +628,7 @@ function ShipmentModalContent({
                   value={irsFaturaDetay}
                   onChange={(e) => setIrsFaturaDetay(e.target.value)}
                   placeholder="İrsaliye no, fatura açıklamaları, özel talimatlar..."
-                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
+                  className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500 font-medium"
                 />
               </div>
             </div>
@@ -638,7 +638,7 @@ function ShipmentModalContent({
           {activeTab === 'finans' && (
             <div className="space-y-4 animate-fadeIn">
               {/* Alış & Satış Tutarları */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/70 dark:bg-[#090d16]/70 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 bg-slate-50/70 dark:bg-[#0b1622]/70 rounded-2xl border border-slate-200/80 dark:border-slate-800">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     Alış Fiyatı (Maliyet TL) *
@@ -650,7 +650,7 @@ function ShipmentModalContent({
                     value={alis || ''}
                     onChange={(e) => setAlis(parseFloat(e.target.value) || 0)}
                     placeholder="0.00"
-                    className="w-full px-3 py-2.5 text-base font-bold rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-900 dark:text-white tabular-nums font-mono focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2.5 text-base font-bold rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-900 dark:text-white tabular-nums font-mono focus:outline-none focus:border-indigo-500"
                   />
                   <p className="text-[10px] text-slate-400 mt-1">Taşıyıcıya veya tedarikçiye ödenecek tutar</p>
                 </div>
@@ -666,14 +666,14 @@ function ShipmentModalContent({
                     value={satis || ''}
                     onChange={(e) => setSatis(parseFloat(e.target.value) || 0)}
                     placeholder="0.00"
-                    className="w-full px-3 py-2.5 text-base font-bold rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 tabular-nums font-mono focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3 py-2.5 text-base font-bold rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-indigo-600 dark:text-indigo-400 tabular-nums font-mono focus:outline-none focus:border-indigo-500"
                   />
                   <p className="text-[10px] text-slate-400 mt-1">Müşteriye fatura edilecek toplam bedel</p>
                 </div>
               </div>
 
               {/* Komisyon Dağılımı (U - AB Sütunları) */}
-              <div className="p-4 border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-2.5 bg-slate-50/40 dark:bg-[#090d16]/40">
+              <div className="p-4 border border-slate-200/80 dark:border-slate-800 rounded-2xl space-y-2.5 bg-slate-50/40 dark:bg-[#0b1622]/40">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center">
                     <Layers className="w-3.5 h-3.5 mr-1.5 text-indigo-400" />
@@ -701,7 +701,7 @@ function ShipmentModalContent({
                           })
                         }
                         placeholder="0"
-                        className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 tabular-nums font-mono focus:outline-none focus:border-indigo-500"
+                        className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-800 dark:text-slate-100 tabular-nums font-mono focus:outline-none focus:border-indigo-500"
                       />
                     </div>
                   ))}
@@ -709,7 +709,7 @@ function ShipmentModalContent({
               </div>
 
               {/* Canlı Kâr ve Marj Özeti Kartı */}
-              <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-sky-500/10 dark:from-[#090d16] dark:via-[#162036] dark:to-[#090d16] border border-emerald-500/30 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs">
+              <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-500/10 via-indigo-500/10 to-sky-500/10 dark:from-[#0b1622] dark:via-[#183650] dark:to-[#0b1622] border border-emerald-500/30 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs">
                 <div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Brüt Kâr:</span>
                   <div className="text-sm font-bold text-slate-800 dark:text-slate-200 tabular-nums font-mono">
@@ -742,7 +742,7 @@ function ShipmentModalContent({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
+                className="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors cursor-pointer"
               >
                 Vazgeç
               </button>

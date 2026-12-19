@@ -108,7 +108,7 @@ export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsP
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5 sm:gap-4">
       {/* 1. Toplam Sevkiyat */}
-      <div className="relative group bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
+      <div className="relative group bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Toplam Sevkiyat
@@ -138,7 +138,7 @@ export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsP
       </div>
 
       {/* 2. Toplam Ciro (Satış) */}
-      <div className="relative group bg-white dark:bg-[#0f172a] border border-indigo-200/60 dark:border-indigo-500/25 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden bg-gradient-to-br from-white to-indigo-50/30 dark:from-[#0f172a] dark:to-indigo-950/20">
+      <div className="relative group bg-white dark:bg-[#112233] border border-indigo-200/60 dark:border-indigo-500/25 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden bg-gradient-to-br from-white to-indigo-50/30 dark:from-[#112233] dark:to-indigo-950/20">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">
             Toplam Ciro (Satış)
@@ -168,7 +168,7 @@ export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsP
       </div>
 
       {/* 3. Toplam Maliyet (Alış) */}
-      <div className="relative group bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
+      <div className="relative group bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Toplam Maliyet (Alış)
@@ -199,7 +199,7 @@ export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsP
       </div>
 
       {/* 4. Net Kâr (Zümrüt Yeşil Vurgulu) */}
-      <div className="relative group bg-white dark:bg-[#0f172a] border border-emerald-300/80 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden bg-gradient-to-br from-emerald-50/40 via-white to-emerald-50/20 dark:from-emerald-950/25 dark:via-[#0f172a] dark:to-emerald-950/15">
+      <div className="relative group bg-white dark:bg-[#112233] border border-emerald-300/80 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden bg-gradient-to-br from-emerald-50/40 via-white to-emerald-50/20 dark:from-emerald-950/25 dark:via-[#112233] dark:to-emerald-950/15">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center">
             Net Kâr
@@ -227,7 +227,7 @@ export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsP
       </div>
 
       {/* 5. Kâr Marjı % (İbre / İlerleme Çubuklu) */}
-      <div className="relative group bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
+      <div className="relative group bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Kâr Marjı
@@ -275,7 +275,7 @@ export default function KpiCards({ stats, previousMonthStats = null }: KpiCardsP
       </div>
 
       {/* 6. Faturalanabilir & Yoldaki */}
-      <div className="relative group bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
+      <div className="relative group bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-4.5 shadow-xs hover:shadow-md transition-all duration-200 overflow-hidden">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Faturalanabilir

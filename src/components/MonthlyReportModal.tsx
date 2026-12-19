@@ -78,7 +78,7 @@ export default function MonthlyReportModal({
         </button>
         <button
           onClick={onClose}
-          className="p-2.5 rounded-xl bg-white/90 dark:bg-[#162036] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#1f2c4a] border border-slate-200/80 dark:border-white/10 shadow-xl transition-all cursor-pointer"
+          className="p-2.5 rounded-xl bg-white/90 dark:bg-[#183650] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#1f2c4a] border border-slate-200/80 dark:border-white/10 shadow-xl transition-all cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>

@@ -23,7 +23,7 @@ export default function SilentCustomersCard({
   const canToggle = summary.items.length > 6;
 
   return (
-    <section className="bg-white dark:bg-[#0f172a] border border-amber-200/80 dark:border-amber-500/25 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 transition-colors">
+    <section className="bg-white dark:bg-[#112233] border border-amber-200/80 dark:border-amber-500/25 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 transition-colors">
       {/* Başlık ve Özet Rozetler */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div className="flex items-start sm:items-center space-x-3">

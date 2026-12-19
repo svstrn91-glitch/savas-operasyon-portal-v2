@@ -57,30 +57,26 @@ const THEME_CHANGE_EVENT = 'salke-theme-change';
 
 function subscribeTheme(callback: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
   const onChange = () => callback();
   window.addEventListener('storage', onChange);
   window.addEventListener(THEME_CHANGE_EVENT, onChange);
-  media.addEventListener('change', onChange);
   return () => {
     window.removeEventListener('storage', onChange);
     window.removeEventListener(THEME_CHANGE_EVENT, onChange);
-    media.removeEventListener('change', onChange);
   };
 }
 
 function getThemeSnapshot(): 'light' | 'dark' {
   try {
     const saved = localStorage.getItem('salke_theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return saved === 'light' ? 'light' : 'dark';
   } catch {
-    return 'light';
+    return 'dark';
   }
 }
 
 function getServerThemeSnapshot(): 'light' | 'dark' {
-  return 'light';
+  return 'dark';
 }
 
 export default function DashboardPage() {
@@ -905,9 +901,9 @@ export default function DashboardPage() {
 
   if (isAuthChecking || !currentUser) {
     return (
-      <div className="min-h-screen bg-[#090d16] flex items-center justify-center text-white">
+      <div className="min-h-screen bg-[#0b1622] flex items-center justify-center text-[#edf4fa]">
         <div className="flex flex-col items-center space-y-3">
-          <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-[#34ccff] border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-semibold tracking-wide text-slate-300">Salke Lojistik Portalı Yükleniyor...</p>
         </div>
       </div>
@@ -915,7 +911,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'dark bg-[#090d16] text-slate-100' : 'bg-[#f8fafc] text-slate-900'} transition-colors`}>
+    <div className={`min-h-screen ${theme === 'dark' ? 'dark bg-[#0b1622] text-[#edf4fa]' : 'bg-[#f3f6f9] text-[#183650]'} transition-colors`}>
       {/* 1. Üst Navigasyon Çubuğu */}
       <Navbar
         user={currentUser}
@@ -946,7 +942,7 @@ export default function DashboardPage() {
         {activeTab === 'dashboard' ? (
           <div className="space-y-6 animate-fadeIn">
             {/* Dashboard Dönem & Hızlı Filtre Kontrol Çubuğu */}
-            <div className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4 transition-colors">
+            <div className="bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4 transition-colors">
               <div className="flex items-center space-x-3">
                 <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
                   <LayoutDashboard className="w-5 h-5" />
@@ -996,7 +992,7 @@ export default function DashboardPage() {
                     className={`w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-xl border appearance-none cursor-pointer transition-all ${
                       filters.personel && filters.personel !== 'TÜMÜ'
                         ? 'border-indigo-500/40 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold shadow-xs'
-                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium'
+                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 font-medium'
                     } focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20`}
                   >
                     <option value="TÜMÜ">Personel: Tümü</option>
@@ -1026,7 +1022,7 @@ export default function DashboardPage() {
                     } py-2 text-xs sm:text-sm rounded-xl border appearance-none cursor-pointer transition-all truncate ${
                       filters.firma && filters.firma !== 'TÜMÜ'
                         ? 'border-indigo-500/50 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-950 dark:text-indigo-200 font-semibold shadow-xs'
-                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 font-medium'
+                        : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 font-medium'
                     } focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20`}
                     title={filters.firma && filters.firma !== 'TÜMÜ' ? `Seçili Firma: ${filters.firma}` : 'Müşteri Firma Seçin'}
                   >
@@ -1105,7 +1101,7 @@ export default function DashboardPage() {
                   Liste görünümünü koruyabilir veya CRM panosundan iş akışını takip edebilirsiniz.
                 </p>
               </div>
-              <div className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-[#0f172a]">
+              <div className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-[#112233]">
                 <button
                   type="button"
                   onClick={() => setShipmentsView('table')}

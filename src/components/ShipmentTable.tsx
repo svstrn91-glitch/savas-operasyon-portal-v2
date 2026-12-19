@@ -83,9 +83,9 @@ export default function ShipmentTable({
   const isAdmin = currentUser?.role === 'admin';
 
   return (
-    <div className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xs overflow-hidden transition-colors">
+    <div className="bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-xs overflow-hidden transition-colors">
       {/* Tablo Üst Başlık Bilgisi */}
-      <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60 dark:bg-[#090d16]/50">
+      <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60 dark:bg-[#0b1622]/50">
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center">
             <span className="w-2 h-2 rounded-full bg-indigo-500 mr-2" />
@@ -102,7 +102,7 @@ export default function ShipmentTable({
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-800 dark:text-slate-100 font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-800 dark:text-slate-100 font-semibold focus:outline-none focus:border-indigo-500 cursor-pointer"
           >
             <option value={25}>25</option>
             <option value={50}>50</option>
@@ -115,7 +115,7 @@ export default function ShipmentTable({
       <div className="overflow-x-auto max-h-[720px] overflow-y-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead className="sticky top-0 z-10 backdrop-blur-md">
-            <tr className="bg-slate-50/95 dark:bg-[#090d16]/95 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px] shadow-xs">
+            <tr className="bg-slate-50/95 dark:bg-[#0b1622]/95 border-b border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px] shadow-xs">
               <th className="py-3 px-3.5 whitespace-nowrap">Sevkiyat No</th>
               <th className="py-3 px-3 whitespace-nowrap">Tarih</th>
               <th className="py-3 px-3 whitespace-nowrap">Personel</th>
@@ -154,7 +154,7 @@ export default function ShipmentTable({
                 return (
                   <tr
                     key={s.id}
-                    className="hover:bg-indigo-50/25 dark:hover:bg-[#162036]/60 transition-colors group"
+                    className="hover:bg-indigo-50/25 dark:hover:bg-[#183650]/60 transition-colors group"
                   >
                     {/* Sevkiyat No */}
                     <td className="py-3 px-3.5 whitespace-nowrap">
@@ -191,7 +191,7 @@ export default function ShipmentTable({
 
                     {/* Personel */}
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-[#162036] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-[#183650] text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60">
                         <UserIcon className="w-2.5 h-2.5 mr-1 text-indigo-400" />
                         {s.personel}
                       </span>
@@ -351,7 +351,7 @@ export default function ShipmentTable({
 
                       {/* Hızlı Durum Menüsü */}
                       {canModify && activeStatusMenuId === s.id && (
-                        <div className="absolute right-2 top-10 z-20 w-44 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl p-1.5 text-left animate-fadeIn">
+                        <div className="absolute right-2 top-10 z-20 w-44 bg-white dark:bg-[#112233] border border-slate-200 dark:border-white/10 rounded-2xl shadow-xl p-1.5 text-left animate-fadeIn">
                           <p className="text-[10px] font-semibold text-slate-400 px-2.5 py-1 uppercase tracking-wider">
                             Durum Güncelle
                           </p>
@@ -365,7 +365,7 @@ export default function ShipmentTable({
                               className={`w-full text-left px-2.5 py-1.5 text-xs rounded-xl font-medium transition-colors cursor-pointer ${
                                 s.arac_durumu === st
                                   ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-bold'
-                                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162036]'
+                                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#183650]'
                               }`}
                             >
                               {st}
@@ -418,7 +418,7 @@ export default function ShipmentTable({
                             <FileText className="w-3.5 h-3.5" />
                           )}
                           {docCount > 0 && (
-                            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-1 ring-white dark:ring-[#0f172a]">
+                            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-1 ring-white dark:ring-[#112233]">
                               {docCount}
                             </span>
                           )}
@@ -445,7 +445,7 @@ export default function ShipmentTable({
       </div>
 
       {/* Sayfalama (Pagination) */}
-      <div className="p-4 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-[#090d16]/50">
+      <div className="p-4 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 dark:bg-[#0b1622]/50">
         <div className="text-xs text-slate-500 dark:text-slate-400">
           Sayfa <span className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">{currentPage}</span> / {totalPages} (Toplam <span className="tabular-nums font-semibold">{totalCount}</span> kayıt)
         </div>
@@ -454,7 +454,7 @@ export default function ShipmentTable({
           <button
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage <= 1}
-            className="p-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[#1f2c4a] transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[#1f2c4a] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -466,7 +466,7 @@ export default function ShipmentTable({
           <button
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage >= totalPages}
-            className="p-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#162036] text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[#1f2c4a] transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#183650] text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-[#1f2c4a] transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

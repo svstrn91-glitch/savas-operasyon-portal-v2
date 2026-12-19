@@ -82,7 +82,7 @@ export default function Navbar({
   }, [isToolsOpen]);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#090d16]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0e1d2c]/95 backdrop-blur-md border-b border-[#d6e2ec] dark:border-[#1f3b56]/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Sol Kısım: Logo & Başlık & Sekmeler */}
@@ -93,16 +93,16 @@ export default function Navbar({
               title="Dashboard'a git"
             >
               <div className="relative">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25 border border-white/20 group-hover:scale-105 transition-transform">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#183650] via-[#0284c7] to-[#34ccff] flex items-center justify-center text-white shadow-md shadow-[#34ccff]/20 border border-white/20 group-hover:scale-105 transition-transform">
                   <Truck className="w-5 h-5" />
                 </div>
               </div>
               <div>
                 <div className="flex items-center space-x-1.5">
-                  <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-indigo-500 dark:from-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">
+                  <span className="text-xl font-extrabold tracking-tight text-[#0284c7] dark:text-[#34ccff]">
                     SALKE
                   </span>
-                  <span className="text-lg font-bold text-slate-800 dark:text-slate-100 tracking-tight">
+                  <span className="text-lg font-bold text-[#183650] dark:text-[#edf4fa] tracking-tight">
                     LOJİSTİK
                   </span>
                   <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
@@ -116,12 +116,12 @@ export default function Navbar({
             </div>
 
             {/* Masaüstü Sekme Değiştirici */}
-            <div className="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-[#0f172a] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
+            <div className="hidden md:flex items-center space-x-1 bg-slate-100 dark:bg-[#112233] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
               <button
                 onClick={() => onTabChange('dashboard')}
                 className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'dashboard'
-                    ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-white/5'
+                    ? 'bg-white dark:bg-[#183650] text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-white/5'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -133,7 +133,7 @@ export default function Navbar({
                 onClick={() => onTabChange('shipments')}
                 className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'shipments'
-                    ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-white/5'
+                    ? 'bg-white dark:bg-[#183650] text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200/60 dark:border-white/5'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
@@ -198,7 +198,7 @@ export default function Navbar({
                 className={`inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                   isToolsOpen
                     ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 shadow-xs'
-                    : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0f172a] hover:bg-slate-100 dark:hover:bg-[#162036] text-slate-700 dark:text-slate-300'
+                    : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#112233] hover:bg-slate-100 dark:hover:bg-[#183650] text-slate-700 dark:text-slate-300'
                 }`}
                 title="Raporlama ve Entegrasyon Araçları"
               >
@@ -213,7 +213,7 @@ export default function Navbar({
 
               {/* Açılır Menü Penceresi */}
               {isToolsOpen && (
-                <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-2xl py-2 z-50 animate-fadeIn divide-y divide-slate-100 dark:divide-slate-800/80">
+                <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-[#112233] border border-slate-200 dark:border-slate-800 shadow-2xl py-2 z-50 animate-fadeIn divide-y divide-slate-100 dark:divide-slate-800/80">
                   {/* Kategori 1: Raporlar & Dışa Aktar */}
                   <div className="p-1 space-y-0.5">
                     <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
@@ -226,7 +226,7 @@ export default function Navbar({
                           setIsToolsOpen(false);
                           onOpenReportModal();
                         }}
-                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <FileText className="w-4 h-4" />
@@ -247,7 +247,7 @@ export default function Navbar({
                         setIsToolsOpen(false);
                         onExportExcel();
                       }}
-                      className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                      className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors group cursor-pointer"
                     >
                       <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                         <Download className="w-4 h-4" />
@@ -278,7 +278,7 @@ export default function Navbar({
                           setIsToolsOpen(false);
                           onOpenVehicleFormatterModal();
                         }}
-                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <Truck className="w-4 h-4" />
@@ -303,7 +303,7 @@ export default function Navbar({
                           setIsToolsOpen(false);
                           onOpenTelegramModal();
                         }}
-                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <Bot className="w-4 h-4" />
@@ -326,7 +326,7 @@ export default function Navbar({
                           setIsToolsOpen(false);
                           onOpenWebhookModal();
                         }}
-                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <Zap className="w-4 h-4" />
@@ -348,7 +348,7 @@ export default function Navbar({
                           setIsToolsOpen(false);
                           onOpenSupabaseModal();
                         }}
-                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors group cursor-pointer"
+                        className="w-full flex items-center space-x-3 px-3 py-2 rounded-xl text-left hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <Database className="w-4 h-4" />
@@ -380,8 +380,8 @@ export default function Navbar({
             {/* 4. Tema Butonu */}
             <button
               onClick={onToggleTheme}
-              className="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162036] transition-colors cursor-pointer"
-              title="Tema Değiştir"
+              className="p-2 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#183650] transition-colors cursor-pointer"
+              title={theme === 'dark' ? 'Açık Moda Geç' : 'Koyu Moda Geç'}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-amber-400" />
@@ -433,12 +433,12 @@ export default function Navbar({
 
         {/* Mobil Sekme Değiştirici */}
         <div className="md:hidden flex items-center justify-center pb-2.5 pt-0.5">
-          <div className="flex w-full items-center space-x-1 bg-slate-100 dark:bg-[#0f172a] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
+          <div className="flex w-full items-center space-x-1 bg-slate-100 dark:bg-[#112233] p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
             <button
               onClick={() => onTabChange('dashboard')}
               className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'dashboard'
-                  ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs'
+                  ? 'bg-white dark:bg-[#183650] text-indigo-600 dark:text-indigo-400 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
@@ -449,7 +449,7 @@ export default function Navbar({
               onClick={() => onTabChange('shipments')}
               className={`flex-1 inline-flex items-center justify-center space-x-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'shipments'
-                  ? 'bg-white dark:bg-[#162036] text-indigo-600 dark:text-indigo-400 shadow-xs'
+                  ? 'bg-white dark:bg-[#183650] text-indigo-600 dark:text-indigo-400 shadow-xs'
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >

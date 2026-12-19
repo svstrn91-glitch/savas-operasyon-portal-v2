@@ -29,11 +29,11 @@ ChartJS.register(
 );
 
 const PERSONNEL_PALETTE = [
-  '#6366F1', // Indigo (Cobalt)
+  '#34CCFF', // Salke Cyan
   '#10B981', // Emerald
   '#F59E0B', // Amber
-  '#06B6D4', // Cyan
-  '#8B5CF6', // Purple
+  '#0284C7', // Salke Ocean Blue
+  '#38BDF8', // Sky
   '#EC4899', // Pink
   '#F97316', // Orange
   '#14B8A6', // Teal
@@ -44,11 +44,11 @@ const PERSONNEL_PALETTE = [
 ];
 
 const KNOWN_PERSONNEL_COLORS: Record<string, string> = {
-  SAVAS: '#6366F1',
+  SAVAS: '#34CCFF',
   SENOL: '#10B981',
   ALI: '#F59E0B',
   CUNEYT: '#06B6D4',
-  BERAT: '#8B5CF6',
+  BERAT: '#0284C7',
   BETUL: '#EC4899',
   AYTEN: '#F97316',
   GOKHAN: '#14B8A6',
@@ -74,8 +74,8 @@ export default function ChartsSection({
   theme,
 }: ChartsSectionProps) {
   const isDark = theme === 'dark';
-  const textColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(15, 23, 42, 0.05)';
+  const textColor = isDark ? '#94adc4' : '#4e6780';
+  const gridColor = isDark ? 'rgba(52, 204, 255, 0.07)' : 'rgba(24, 54, 80, 0.07)';
 
   // 1. Aylık Trend Verisi (Ciro vs Kâr)
   const monthlyChartData = {
@@ -88,13 +88,13 @@ export default function ChartsSection({
         backgroundColor: (context: any) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
-          if (!chartArea) return isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)';
+          if (!chartArea) return isDark ? 'rgba(52, 204, 255, 0.85)' : 'rgba(2, 132, 199, 0.85)';
           const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
-          gradient.addColorStop(0, isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(79, 70, 229, 0.25)');
-          gradient.addColorStop(1, isDark ? 'rgba(99, 102, 241, 0.95)' : 'rgba(79, 70, 229, 0.95)');
+          gradient.addColorStop(0, isDark ? 'rgba(52, 204, 255, 0.24)' : 'rgba(2, 132, 199, 0.25)');
+          gradient.addColorStop(1, isDark ? 'rgba(52, 204, 255, 0.92)' : 'rgba(24, 54, 80, 0.92)');
           return gradient;
         },
-        hoverBackgroundColor: isDark ? '#818cf8' : '#6366f1',
+        hoverBackgroundColor: isDark ? '#76d8ff' : '#0284c7',
         borderRadius: 8,
         yAxisID: 'y',
       },
@@ -133,7 +133,7 @@ export default function ChartsSection({
         },
       },
       tooltip: {
-        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        backgroundColor: isDark ? '#112233' : '#183650',
         titleColor: '#ffffff',
         bodyColor: '#f8fafc',
         borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
@@ -188,7 +188,7 @@ export default function ChartsSection({
   }, [personnelData]);
 
   const getPersonColor = (name: string) => {
-    return personnelColorMap[normalizePersonnel(name)] || '#6366F1';
+    return personnelColorMap[normalizePersonnel(name)] || '#34CCFF';
   };
 
   // 2a. Operatör Performans Grafiği (Sevkiyat Adedi)
@@ -211,7 +211,7 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        backgroundColor: isDark ? '#112233' : '#183650',
         titleColor: '#ffffff',
         bodyColor: '#f8fafc',
         borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
@@ -270,7 +270,7 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        backgroundColor: isDark ? '#112233' : '#183650',
         titleColor: '#ffffff',
         bodyColor: '#f8fafc',
         borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
@@ -337,13 +337,13 @@ export default function ChartsSection({
         backgroundColor: (context: any) => {
           const chart = context.chart;
           const { ctx, chartArea } = chart;
-          if (!chartArea) return isDark ? 'rgba(99, 102, 241, 0.85)' : 'rgba(79, 70, 229, 0.85)';
+          if (!chartArea) return isDark ? 'rgba(52, 204, 255, 0.85)' : 'rgba(2, 132, 199, 0.85)';
           const gradient = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
-          gradient.addColorStop(0, isDark ? 'rgba(99, 102, 241, 0.25)' : 'rgba(79, 70, 229, 0.25)');
-          gradient.addColorStop(1, isDark ? 'rgba(99, 102, 241, 0.95)' : 'rgba(79, 70, 229, 0.95)');
+          gradient.addColorStop(0, isDark ? 'rgba(52, 204, 255, 0.24)' : 'rgba(2, 132, 199, 0.25)');
+          gradient.addColorStop(1, isDark ? 'rgba(52, 204, 255, 0.92)' : 'rgba(2, 132, 199, 0.92)');
           return gradient;
         },
-        hoverBackgroundColor: isDark ? '#818cf8' : '#6366f1',
+        hoverBackgroundColor: isDark ? '#76d8ff' : '#0369a1',
         borderRadius: 8,
       },
     ],
@@ -356,7 +356,7 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        backgroundColor: isDark ? '#112233' : '#183650',
         titleColor: '#ffffff',
         bodyColor: '#f8fafc',
         borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
@@ -420,7 +420,7 @@ export default function ChartsSection({
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: isDark ? '#0f172a' : '#1e293b',
+        backgroundColor: isDark ? '#112233' : '#183650',
         titleColor: '#ffffff',
         bodyColor: '#f8fafc',
         borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
@@ -479,9 +479,9 @@ export default function ChartsSection({
     datasets: [
       {
         data: topRoutes.slice(0, 5).map((r) => r.count),
-        backgroundColor: ['#6366F1', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4'],
+        backgroundColor: ['#34CCFF', '#10B981', '#F59E0B', '#0284C7', '#06B6D4'],
         borderWidth: 2,
-        borderColor: isDark ? '#0F172A' : '#FFFFFF',
+        borderColor: isDark ? '#112233' : '#FFFFFF',
       },
     ],
   };
@@ -506,7 +506,7 @@ export default function ChartsSection({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* 1. Aylık Ciro ve Kâr Grafiği (Geniş) */}
-      <div className="lg:col-span-12 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+      <div className="lg:col-span-12 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
@@ -524,7 +524,7 @@ export default function ChartsSection({
       </div>
 
       {/* 2. Operatör Sevkiyat Dağılımı (Adet) */}
-      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+      <div className="lg:col-span-6 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
@@ -542,7 +542,7 @@ export default function ChartsSection({
       </div>
 
       {/* 2b. Operatör Kârlılık Dağılımı (Net Kâr TL) */}
-      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+      <div className="lg:col-span-6 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
@@ -560,7 +560,7 @@ export default function ChartsSection({
       </div>
 
       {/* 3. En Çok Sevkiyat Yapılan Müşteriler (Adet) */}
-      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+      <div className="lg:col-span-6 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
@@ -578,7 +578,7 @@ export default function ChartsSection({
       </div>
 
       {/* 3b. En Yüksek Net Kâr Sağlayan İlk 10 Müşteri (Net Kâr TL) */}
-      <div className="lg:col-span-6 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+      <div className="lg:col-span-6 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">
@@ -596,7 +596,7 @@ export default function ChartsSection({
       </div>
 
       {/* 4. En Yoğun Güzergahlar */}
-      <div className="lg:col-span-12 bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
+      <div className="lg:col-span-12 bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
             <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center">

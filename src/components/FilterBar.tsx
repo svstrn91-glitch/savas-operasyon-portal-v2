@@ -68,7 +68,7 @@ export default function FilterBar({
     Boolean(filters.onlyRisky);
 
   return (
-    <div className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5 transition-colors">
+    <div className="bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5 transition-colors">
       {/* 1. Satır: Hızlı Arama ve Ana Filtreler */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
         {/* Canlı Arama Input */}
@@ -79,7 +79,7 @@ export default function FilterBar({
             value={filters.searchQuery}
             onChange={(e) => onFilterChange({ searchQuery: e.target.value })}
             placeholder="Sevkiyat No, plaka, sürücü, firma ara..."
-            className="w-full pl-9.5 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium"
+            className="w-full pl-9.5 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all font-medium"
           />
           {filters.searchQuery && (
             <button
@@ -125,7 +125,7 @@ export default function FilterBar({
             <select
               value={filters.personel}
               onChange={(e) => onFilterChange({ personel: e.target.value })}
-              className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none font-medium cursor-pointer transition-all"
+              className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none font-medium cursor-pointer transition-all"
             >
               <option value="TÜMÜ">Personel: Tümü</option>
               {personnelList.map((p) => (
@@ -145,7 +145,7 @@ export default function FilterBar({
             <select
               value={filters.firma}
               onChange={(e) => onFilterChange({ firma: e.target.value })}
-              className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none truncate cursor-pointer transition-all"
+              className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none truncate cursor-pointer transition-all"
             >
               <option value="TÜMÜ">Firma: Tümü ({companiesList.length})</option>
               {[...companiesList]
@@ -167,7 +167,7 @@ export default function FilterBar({
             <select
               value={filters.durum}
               onChange={(e) => onFilterChange({ durum: e.target.value })}
-              className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none font-medium cursor-pointer transition-all"
+              className="w-full pl-9 pr-8 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 appearance-none font-medium cursor-pointer transition-all"
             >
               {statuses.map((s) => (
                 <option key={s} value={s}>
@@ -193,7 +193,7 @@ export default function FilterBar({
               className={`px-3 py-1.5 text-xs rounded-xl font-medium transition-all cursor-pointer ${
                 filters.tarihAraligi === opt.value
                   ? 'bg-indigo-600 text-white shadow-xs font-semibold'
-                  : 'bg-slate-100 dark:bg-[#162036] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1f2c4a]'
+                  : 'bg-slate-100 dark:bg-[#183650] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1f2c4a]'
               }`}
             >
               {opt.label}
@@ -207,14 +207,14 @@ export default function FilterBar({
                 type="date"
                 value={filters.startDate}
                 onChange={(e) => onFilterChange({ startDate: e.target.value })}
-                className="px-2.5 py-1 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="px-2.5 py-1 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
               <span className="text-xs text-slate-400">-</span>
               <input
                 type="date"
                 value={filters.endDate}
                 onChange={(e) => onFilterChange({ endDate: e.target.value })}
-                className="px-2.5 py-1 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="px-2.5 py-1 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500"
               />
             </div>
           )}
@@ -241,7 +241,7 @@ export default function FilterBar({
             className={`inline-flex items-center space-x-1 px-3 py-1.5 text-xs rounded-xl font-medium transition-colors border cursor-pointer ${
               isAdvancedOpen
                 ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
-                : 'bg-slate-50 dark:bg-[#162036] border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f2c4a]'
+                : 'bg-slate-50 dark:bg-[#183650] border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1f2c4a]'
             }`}
           >
             <Filter className="w-3.5 h-3.5" />
@@ -259,7 +259,7 @@ export default function FilterBar({
             </button>
           )}
 
-          <div className="text-xs font-semibold px-2.5 py-1.5 bg-slate-100 dark:bg-[#162036] text-slate-700 dark:text-slate-300 rounded-xl tabular-nums border border-slate-200/50 dark:border-slate-800">
+          <div className="text-xs font-semibold px-2.5 py-1.5 bg-slate-100 dark:bg-[#183650] text-slate-700 dark:text-slate-300 rounded-xl tabular-nums border border-slate-200/50 dark:border-slate-800">
             {totalFilteredCount} Sevkiyat
           </div>
         </div>
@@ -276,7 +276,7 @@ export default function FilterBar({
             <select
               value={filters.alinanIl}
               onChange={(e) => onFilterChange({ alinanIl: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             >
               <option value="TÜMÜ">Tüm İller</option>
               {citiesList.map((city) => (
@@ -295,7 +295,7 @@ export default function FilterBar({
             <select
               value={filters.teslimIl}
               onChange={(e) => onFilterChange({ teslimIl: e.target.value })}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-[#0b1622] text-slate-800 dark:text-slate-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
             >
               <option value="TÜMÜ">Tüm İller</option>
               {citiesList.map((city) => (

@@ -279,7 +279,7 @@ export default function ShipmentCrmBoard({ shipments, currentUser }: ShipmentCrm
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#0f172a]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#112233]">
         <div>
           <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <Truck className="h-4 w-4 text-indigo-500" />
@@ -330,7 +330,7 @@ export default function ShipmentCrmBoard({ shipments, currentUser }: ShipmentCrm
       )}
 
       {isLoading ? (
-        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-slate-200 bg-white text-sm text-slate-500 dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-400">
+        <div className="flex min-h-48 items-center justify-center rounded-2xl border border-slate-200 bg-white text-sm text-slate-500 dark:border-slate-800 dark:bg-[#112233] dark:text-slate-400">
           CRM kayıtları yükleniyor...
         </div>
       ) : (
@@ -369,7 +369,7 @@ export default function ShipmentCrmBoard({ shipments, currentUser }: ShipmentCrm
                           draggable={canEdit}
                           onDragStart={() => setDraggedShipmentId(shipment.id)}
                           onDragEnd={() => setDraggedShipmentId(null)}
-                          className={`rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80 dark:bg-[#0f172a] ${
+                          className={`rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-700/80 dark:bg-[#112233] ${
                             draggedShipmentId === shipment.id ? 'opacity-50' : ''
                           } ${canEdit ? 'cursor-grab active:cursor-grabbing' : ''}`}
                         >
@@ -462,7 +462,7 @@ export default function ShipmentCrmBoard({ shipments, currentUser }: ShipmentCrm
 
       {selectedShipment && selectedRecord && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-3 backdrop-blur-sm sm:p-6">
-          <div className="mx-auto my-2 w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]">
+          <div className="mx-auto my-2 w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-[#112233]">
             <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-4 dark:border-slate-800 sm:p-5">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

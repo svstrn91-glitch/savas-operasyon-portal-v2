@@ -350,9 +350,9 @@ function DriverDocumentsModalContent({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="bg-white dark:bg-[#112233] border border-slate-200 dark:border-white/10 rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Üst Başlık */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#162036]/40">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#183650]/40">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
               <FileCheck className="w-5 h-5" />
@@ -420,7 +420,7 @@ function DriverDocumentsModalContent({
           {/* Yeni Evrak Yükleme Formu */}
           <form
             onSubmit={handleAddDocument}
-            className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#162036]/50 space-y-3.5"
+            className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-[#183650]/50 space-y-3.5"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center">
@@ -441,7 +441,7 @@ function DriverDocumentsModalContent({
                 <select
                   value={docType}
                   onChange={(e) => handleTypeChange(e.target.value as DriverDocument['type'])}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#112233] text-slate-800 dark:text-slate-200 font-semibold focus:outline-none focus:border-indigo-500"
                 >
                   <option value="ehliyet">🪪 Sürücü Ehliyeti</option>
                   <option value="ruhsat">📑 Araç Ruhsatı</option>
@@ -462,7 +462,7 @@ function DriverDocumentsModalContent({
                   value={docName}
                   onChange={(e) => setDocName(e.target.value)}
                   placeholder="Örn: Sürücü Ehliyeti Ön Yüz"
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#112233] text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -477,7 +477,7 @@ function DriverDocumentsModalContent({
                   required
                   accept="image/jpeg,image/png,image/webp,application/pdf"
                   onChange={handleFileChange}
-                  className="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0f172a] text-slate-700 dark:text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-600 hover:file:bg-indigo-500/20 cursor-pointer"
+                  className="w-full px-2 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#112233] text-slate-700 dark:text-slate-300 file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-500/10 file:text-indigo-600 hover:file:bg-indigo-500/20 cursor-pointer"
                 />
               </div>
             </div>
@@ -536,7 +536,7 @@ function DriverDocumentsModalContent({
             </div>
 
             {documents.length === 0 ? (
-              <div className="p-8 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#090d16]/40 space-y-2">
+              <div className="p-8 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-[#0b1622]/40 space-y-2">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 mx-auto flex items-center justify-center">
                   <FileText className="w-6 h-6" />
                 </div>
@@ -559,7 +559,7 @@ function DriverDocumentsModalContent({
                   return (
                     <div
                       key={doc.id}
-                      className="p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#162036] shadow-xs flex flex-col justify-between space-y-3 hover:border-indigo-500/40 transition-colors"
+                      className="p-3.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#183650] shadow-xs flex flex-col justify-between space-y-3 hover:border-indigo-500/40 transition-colors"
                     >
                       <div className="flex items-start space-x-3">
                         {/* Küçük Önizleme Thumbnail */}
@@ -673,7 +673,7 @@ function DriverDocumentsModalContent({
         </div>
 
         {/* Modal Alt Kısım */}
-        <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#162036]/40">
+        <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-[#183650]/40">
           <p className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center">
             <ShieldCheck className="w-3.5 h-3.5 mr-1 text-emerald-500" />
             Evraklar oturum korumalı özel depolamada saklanır.

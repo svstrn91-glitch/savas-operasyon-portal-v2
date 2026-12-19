@@ -95,7 +95,7 @@ export default function DailyPulseSection({
   const ayNum = Number(selectedAy);
   if (!Number.isInteger(ayNum) || ayNum < 1 || ayNum > 12) {
     return (
-      <section className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section className="bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center space-x-3">
           <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 shrink-0">
             <Activity className="w-5 h-5" />
@@ -276,8 +276,8 @@ function DailyPulseContent({
     }
   };
 
-  const textColor = isDark ? '#94A3B8' : '#64748B';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.06)';
+  const textColor = isDark ? '#94adc4' : '#4e6780';
+  const gridColor = isDark ? 'rgba(52, 204, 255, 0.07)' : 'rgba(24, 54, 80, 0.07)';
 
   const chartData: ChartData<'bar' | 'line', number[], string> = useMemo(
     () => ({
@@ -315,12 +315,12 @@ function DailyPulseContent({
           label: 'Sevkiyat Adedi',
           data: dailyCounts,
           yAxisID: 'y1',
-          borderColor: isDark ? '#818cf8' : '#4f46e5',
+          borderColor: isDark ? '#34ccff' : '#0284c7',
           backgroundColor: isDark
-            ? 'rgba(99, 102, 241, 0.14)'
-            : 'rgba(79, 70, 229, 0.12)',
-          pointBackgroundColor: isDark ? '#818cf8' : '#4f46e5',
-          pointBorderColor: isDark ? '#0f172a' : '#ffffff',
+            ? 'rgba(52, 204, 255, 0.14)'
+            : 'rgba(2, 132, 199, 0.12)',
+          pointBackgroundColor: isDark ? '#34ccff' : '#0284c7',
+          pointBorderColor: isDark ? '#112233' : '#ffffff',
           pointBorderWidth: 1.5,
           pointRadius: 3,
           pointHoverRadius: 5,
@@ -357,10 +357,10 @@ function DailyPulseContent({
           },
         },
         tooltip: {
-          backgroundColor: isDark ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.96)',
-          titleColor: isDark ? '#f8fafc' : '#0f172a',
+          backgroundColor: isDark ? 'rgba(17, 34, 51, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+          titleColor: isDark ? '#f8fafc' : '#183650',
           bodyColor: isDark ? '#cbd5e1' : '#334155',
-          borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)',
+          borderColor: isDark ? 'rgba(52, 204, 255, 0.18)' : 'rgba(24, 54, 80, 0.12)',
           borderWidth: 1,
           padding: 10,
           cornerRadius: 10,
@@ -411,7 +411,7 @@ function DailyPulseContent({
           beginAtZero: true,
           grid: { drawOnChartArea: false },
           ticks: {
-            color: isDark ? '#818cf8' : '#4f46e5',
+            color: isDark ? '#34ccff' : '#0284c7',
             font: { size: 10, weight: 'bold' },
             precision: 0,
           },
@@ -422,7 +422,7 @@ function DailyPulseContent({
   );
 
   return (
-    <section className="bg-white dark:bg-[#0f172a] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 transition-colors">
+    <section className="bg-white dark:bg-[#112233] border border-slate-200/80 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 transition-colors">
       {/* Üst Başlık ve Özet Hapları */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div className="flex items-center space-x-3">
@@ -476,7 +476,7 @@ function DailyPulseContent({
       </div>
 
       {/* Aylık Net Kâr Hedefi İlerleme Çubuğu */}
-      <div className="rounded-xl bg-slate-50/90 dark:bg-[#090d16]/70 border border-slate-200/70 dark:border-white/10 p-3.5 space-y-2">
+      <div className="rounded-xl bg-slate-50/90 dark:bg-[#0b1622]/70 border border-slate-200/70 dark:border-white/10 p-3.5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />

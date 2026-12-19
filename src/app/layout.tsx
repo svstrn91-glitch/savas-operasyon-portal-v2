@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang="tr" className="dark" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -27,11 +27,10 @@ export default function RootLayout({
               (function() {
                 try {
                   var saved = localStorage.getItem('salke_theme');
-                  var pref = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  if (saved === 'dark' || (!saved && pref)) {
-                    document.documentElement.classList.add('dark');
-                  } else {
+                  if (saved === 'light') {
                     document.documentElement.classList.remove('dark');
+                  } else {
+                    document.documentElement.classList.add('dark');
                   }
                 } catch (e) {}
               })();
@@ -39,7 +38,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} font-sans min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-indigo-600 selection:text-white transition-colors duration-200`}>
+      <body className={`${inter.variable} font-sans min-h-screen bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-[#0284c7] selection:text-white transition-colors duration-200`}>
         {children}
       </body>
     </html>
