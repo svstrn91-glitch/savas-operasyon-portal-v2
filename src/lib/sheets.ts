@@ -23,6 +23,45 @@ export function parseNumber(val: unknown): number {
   return isNaN(num) ? 0 : num;
 }
 
+const EMBEDDED_TR_MOBILE_REGEX =
+  /(?:\+?90|0)?\s*\(?5\d{2}\)?[\s.-]*\d{3}[\s.-]*\d{2}[\s.-]*\d{2}/;
+
+function formatValidPhone(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 7) return '';
+
+  let sub = '';
+  if (digits.length === 10 && digits.startsWith('5')) {
+    sub = digits;
+  } else if (digits.length === 11 && digits.startsWith('05')) {
+    sub = digits.slice(1);
+  } else if (digits.length === 12 && digits.startsWith('905')) {
+    sub = digits.slice(2);
+  }
+
+  if (sub) {
+    return `0${sub.slice(0, 3)} ${sub.slice(3, 6)} ${sub.slice(6, 8)} ${sub.slice(8, 10)}`;
+  }
+
+  return trimmed;
+}
+
+export function normalizePhoneNumber(rawTel: unknown, rawSurucu?: unknown): string {
+  const primary = formatValidPhone(String(rawTel ?? ''));
+  if (primary) return primary;
+
+  if (rawSurucu) {
+    const match = String(rawSurucu).match(EMBEDDED_TR_MOBILE_REGEX);
+    if (match?.[0]) {
+      return formatValidPhone(match[0]);
+    }
+  }
+
+  return '';
+}
+
 export function parseShipmentRow(row: unknown[], index: number): Shipment {
   const id = 'SEV-' + String(index).padStart(5, '0');
   const ay = parseNumber(row[0]) || 1;
@@ -37,7 +76,7 @@ export function parseShipmentRow(row: unknown[], index: number): Shipment {
   const arac_tipi = String(row[9] || '').trim();
   const plaka = String(row[10] || '').trim();
   const surucu = String(row[11] || '').trim();
-  const tel = String(row[12] || '').trim();
+  const tel = normalizePhoneNumber(row[12], surucu);
   const tedarikci = String(row[13] || '').trim();
   const irs_fatura_detay = String(row[14] || '').trim();
   const alis = parseNumber(row[15]);

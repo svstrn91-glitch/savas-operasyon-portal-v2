@@ -263,7 +263,7 @@ export default function ShipmentTable({
                         {s.tel && (
                           <div className="inline-flex items-center space-x-1 ml-1.5 shrink-0">
                             <a
-                              href={`tel:${s.tel}`}
+                              href={`tel:${s.tel.replace(/[^+\d]/g, '')}`}
                               title={`Ara: ${s.tel}`}
                               className="text-indigo-500 hover:text-indigo-400"
                             >
