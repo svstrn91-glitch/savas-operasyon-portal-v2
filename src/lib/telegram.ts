@@ -14,7 +14,13 @@ export async function sendTelegramMessage(text: string): Promise<{ success: bool
   const targetChatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
 
   if (!token || !targetChatId) {
-    return { success: false, error: 'Telegram BOT_TOKEN veya CHAT_ID eksik.' };
+    const missing = [
+      !token ? 'TELEGRAM_BOT_TOKEN' : null,
+      !targetChatId ? 'TELEGRAM_CHAT_ID' : null,
+    ]
+      .filter(Boolean)
+      .join(' ve ');
+    return { success: false, error: `${missing} ortam değişkeni eksik.` };
   }
 
   try {

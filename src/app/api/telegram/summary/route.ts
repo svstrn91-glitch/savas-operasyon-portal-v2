@@ -7,6 +7,8 @@ import { Shipment } from '@/lib/types';
 import allShipments from '@/data/all-shipments.json';
 import initialShipments from '@/data/initial-shipments.json';
 
+export const preferredRegion = 'fra1';
+
 export async function GET(req: NextRequest) {
   return handleSummary(req);
 }
