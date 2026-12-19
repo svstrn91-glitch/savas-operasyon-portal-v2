@@ -38,33 +38,91 @@ interface DriverDocumentsModalProps {
   plateDocumentsMap?: Map<string, DriverDocument[]>;
 }
 
-export default function DriverDocumentsModal({
-  isOpen,
+function getInitialDocuments(
+  shipment: Shipment,
+  plateDocumentsMap?: Map<string, DriverDocument[]>
+): DriverDocument[] {
+  const norm = normalizePlate(shipment.plaka);
+  const globalDocs = (norm && plateDocumentsMap?.get(norm)) || [];
+  const plateDocs = getDocumentsForPlate(shipment.plaka);
+  const shipmentDocs = shipment.evraklar || [];
+
+  const combinedMap = new Map<string, DriverDocument>();
+  for (const d of globalDocs) combinedMap.set(d.id, d);
+  for (const d of shipmentDocs) combinedMap.set(d.id, d);
+  for (const d of plateDocs) combinedMap.set(d.id, d);
+  return Array.from(combinedMap.values());
+}
+
+function stripTransientPreviewUrls(docs: DriverDocument[]): DriverDocument[] {
+  return docs.map((doc) => {
+    if (!doc.preview_url) return doc;
+    const copy = { ...doc };
+    delete copy.preview_url;
+    return copy;
+  });
+}
+
+function resolveDocUrl(doc: DriverDocument): string {
+  return doc.preview_url || toSecureDocumentUrl(doc.file_url);
+}
+
+export default function DriverDocumentsModal(props: DriverDocumentsModalProps) {
+  if (!props.isOpen || !props.shipment) return null;
+  return (
+    <DriverDocumentsModalContent
+      key={props.shipment.id}
+      shipment={props.shipment}
+      onClose={props.onClose}
+      onSaveDocuments={props.onSaveDocuments}
+      plateDocumentsMap={props.plateDocumentsMap}
+    />
+  );
+}
+
+function DriverDocumentsModalContent({
   onClose,
   shipment,
   onSaveDocuments,
   plateDocumentsMap,
-}: DriverDocumentsModalProps) {
-  const [documents, setDocuments] = useState<DriverDocument[]>([]);
+}: {
+  onClose: () => void;
+  shipment: Shipment;
+  onSaveDocuments: (shipmentId: string, documents: DriverDocument[]) => Promise<void>;
+  plateDocumentsMap?: Map<string, DriverDocument[]>;
+}) {
+  // Show cached plate documents immediately (0ms paint), then silently sync with server
+  const [documents, setDocuments] = useState<DriverDocument[]>(() =>
+    getInitialDocuments(shipment, plateDocumentsMap)
+  );
   const [docType, setDocType] = useState<DriverDocument['type']>('ehliyet');
   const [docName, setDocName] = useState('Sürücü Ehliyeti');
   const [selectedFile, setSelectedFile] = useState<{
     file: File;
-    dataUrl: string;
+    objectUrl: string;
     fileType: string;
     fileSize: number;
     fileName: string;
   } | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [loadedDocumentsForShipmentId, setLoadedDocumentsForShipmentId] = useState<string | null>(null);
+  const [isSyncingDocs, setIsSyncingDocs] = useState(true);
   const [documentsError, setDocumentsError] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<DriverDocument | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const isLoadingDocuments = Boolean(
-    isOpen && shipment && loadedDocumentsForShipmentId !== shipment.id
-  );
+  const objectUrlRef = useRef<string | null>(null);
+  const isLoadingDocuments = isSyncingDocs;
+
+  // Revoke selected file object URL on unmount
+  useEffect(() => {
+    return () => {
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const updateDefaultDocName = (type: DriverDocument['type']) => {
     switch (type) {
@@ -86,23 +144,8 @@ export default function DriverDocumentsModal({
     }
   };
 
-  // Modal açıldığında evrakları yükle (Sevkiyattaki evraklar + Plaka hafızasındaki evraklar)
+  // Modal açıldığında sunucudan güncel plaka evraklarını + toplu imzalı CDN URL'lerini çek (yalnızca shipment.id başına 1 kez)
   useEffect(() => {
-    if (!isOpen || !shipment) return;
-
-    const norm = normalizePlate(shipment.plaka);
-    const globalDocs = (norm && plateDocumentsMap?.get(norm)) || [];
-    const plateDocs = getDocumentsForPlate(shipment.plaka);
-    const shipmentDocs = shipment.evraklar || [];
-
-    // Birleştir ve tekil id'lere göre harmanla
-    const combinedMap = new Map<string, DriverDocument>();
-    for (const d of globalDocs) combinedMap.set(d.id, d);
-    for (const d of shipmentDocs) combinedMap.set(d.id, d);
-    for (const d of plateDocs) combinedMap.set(d.id, d);
-
-    const merged = Array.from(combinedMap.values());
-
     let active = true;
     fetch(`/api/shipments/${shipment.id}`, { cache: 'no-store' })
       .then(async (response) => {
@@ -118,20 +161,17 @@ export default function DriverDocumentsModal({
       })
       .catch((err: unknown) => {
         if (active) {
-          setDocuments(merged);
           setDocumentsError(err instanceof Error ? err.message : 'Plaka evrakları yüklenemedi.');
         }
       })
       .finally(() => {
-        if (active) setLoadedDocumentsForShipmentId(shipment.id);
+        if (active) setIsSyncingDocs(false);
       });
 
     return () => {
       active = false;
     };
-  }, [isOpen, shipment, plateDocumentsMap]);
-
-  if (!isOpen || !shipment) return null;
+  }, [shipment.id]);
 
   const handleTypeChange = (newType: DriverDocument['type']) => {
     setDocType(newType);
@@ -147,17 +187,18 @@ export default function DriverDocumentsModal({
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      setSelectedFile({
-        file,
-        dataUrl: reader.result as string,
-        fileType: file.type,
-        fileSize: file.size,
-        fileName: file.name,
-      });
-    };
-    reader.readAsDataURL(file);
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+    }
+    const objectUrl = URL.createObjectURL(file);
+    objectUrlRef.current = objectUrl;
+    setSelectedFile({
+      file,
+      objectUrl,
+      fileType: file.type,
+      fileSize: file.size,
+      fileName: file.name,
+    });
   };
 
   const handleAddDocument = async (e: React.FormEvent) => {
@@ -187,24 +228,33 @@ export default function DriverDocumentsModal({
         type: docType,
         name: docName.trim() || 'Şoför Evrakı',
         file_url: uploadRes.url,
+        preview_url: uploadRes.previewUrl,
         file_type: uploadRes.type || selectedFile.fileType,
         file_size: uploadRes.size || selectedFile.fileSize,
         uploaded_at: new Date().toISOString(),
         plaka: shipment.plaka,
       };
 
-      const updatedDocs = [newDoc, ...documents.filter((doc) => doc.id !== newDoc.id)];
+      const updatedDocsWithPreviews = [
+        newDoc,
+        ...documents.filter((doc) => doc.id !== newDoc.id),
+      ];
+      const persistableDocs = stripTransientPreviewUrls(updatedDocsWithPreviews);
 
       // Persist the complete list so remote documents are not replaced by the local-only registry.
-      await onSaveDocuments(shipment.id, updatedDocs);
-      savePlateEntry(shipment.plaka, updatedDocs, {
+      await onSaveDocuments(shipment.id, persistableDocs);
+      savePlateEntry(shipment.plaka, persistableDocs, {
         surucu: shipment.surucu,
         tel: shipment.tel,
       });
-      setDocuments(updatedDocs);
+      setDocuments(updatedDocsWithPreviews);
       uploadedFileUrl = null;
 
       // Formu temizle
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
 
@@ -233,7 +283,8 @@ export default function DriverDocumentsModal({
     if (!confirm(`"${docName}" belgesini silmek istediğinize emin misiniz?`)) return;
 
     const docToDelete = documents.find((doc) => doc.id === docId);
-    const updated = documents.filter((doc) => doc.id !== docId);
+    const updatedWithPreviews = documents.filter((doc) => doc.id !== docId);
+    const updated = stripTransientPreviewUrls(updatedWithPreviews);
     try {
       await onSaveDocuments(shipment.id, updated);
     } catch (err) {
@@ -245,7 +296,7 @@ export default function DriverDocumentsModal({
       surucu: shipment.surucu,
       tel: shipment.tel,
     });
-    setDocuments(updated);
+    setDocuments(updatedWithPreviews);
     if (docToDelete?.file_url && !(await deleteDriverDocumentFromStorage(docToDelete.file_url))) {
       alert('Evrak kayıtlardan kaldırıldı ancak bulut dosyası silinemedi.');
     }
@@ -434,7 +485,7 @@ export default function DriverDocumentsModal({
                 <div className="flex items-center space-x-2 min-w-0">
                   {selectedFile.fileType.startsWith('image/') ? (
                     <img
-                      src={selectedFile.dataUrl}
+                      src={selectedFile.objectUrl}
                       alt="Önizleme"
                       className="w-8 h-8 rounded-lg object-cover border border-indigo-300 dark:border-indigo-700"
                     />
@@ -497,7 +548,7 @@ export default function DriverDocumentsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {documents.map((doc) => {
                   const badge = getTypeBadge(doc.type);
-                  const secureUrl = toSecureDocumentUrl(doc.file_url);
+                  const secureUrl = resolveDocUrl(doc);
                   const isImage = doc.file_type?.startsWith('image/') || secureUrl.startsWith('data:image/');
 
                   return (
@@ -516,6 +567,8 @@ export default function DriverDocumentsModal({
                             <img
                               src={secureUrl}
                               alt={doc.name}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform"
                             />
                           ) : (
@@ -638,7 +691,7 @@ export default function DriverDocumentsModal({
               </div>
               <div className="flex items-center space-x-2">
                 <a
-                  href={toSecureDocumentUrl(previewDoc.file_url)}
+                  href={resolveDocUrl(previewDoc)}
                   download={`${shipment.plaka}_${previewDoc.name}`}
                   className="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold flex items-center space-x-1"
                 >
@@ -657,13 +710,14 @@ export default function DriverDocumentsModal({
             <div className="bg-slate-900 rounded-2xl overflow-hidden border border-white/10 max-h-[80vh] flex items-center justify-center">
               {previewDoc.file_type?.startsWith('image/') || previewDoc.file_url.startsWith('data:image/') ? (
                 <img
-                  src={toSecureDocumentUrl(previewDoc.file_url)}
+                  src={resolveDocUrl(previewDoc)}
                   alt={previewDoc.name}
+                  decoding="async"
                   className="max-h-[80vh] max-w-full object-contain"
                 />
               ) : (
                 <iframe
-                  src={toSecureDocumentUrl(previewDoc.file_url)}
+                  src={resolveDocUrl(previewDoc)}
                   title={previewDoc.name}
                   className="w-[80vw] max-w-3xl h-[75vh]"
                 />

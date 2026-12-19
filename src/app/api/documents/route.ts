@@ -25,6 +25,11 @@ function validateStoragePath(path: string | null): string | null {
   return trimmed;
 }
 
+function buildPlateIlikePattern(plateSegment: string): string {
+  if (plateSegment.length <= 4) return `%${plateSegment}%`;
+  return `${plateSegment.slice(0, 2)}%${plateSegment.slice(-3)}%`;
+}
+
 async function canOperatorAccessPlate(
   user: User,
   plateSegment: string
@@ -34,24 +39,21 @@ async function canOperatorAccessPlate(
   if (!supabase) return false;
 
   const normalizedUser = normalizePersonnel(user.username);
-  const pageSize = 1000;
-  for (let offset = 0; offset < 15000; offset += pageSize) {
-    const { data, error } = await supabase
-      .from('shipments')
-      .select('personel, plaka')
-      .order('id', { ascending: true })
-      .range(offset, offset + pageSize - 1);
+  const pattern = buildPlateIlikePattern(plateSegment);
+  const { data, error } = await supabase
+    .from('shipments')
+    .select('personel, plaka')
+    .ilike('plaka', pattern)
+    .limit(500);
 
-    if (error || !data) return false;
+  if (error || !data) return false;
 
-    for (const row of data) {
-      if (normalizePersonnel(String(row.personel || '')) !== normalizedUser) continue;
-      const rowSegment = sanitizeStorageKey(normalizePlate(String(row.plaka || ''))) || 'GENEL';
-      if (rowSegment === plateSegment) return true;
-    }
-
-    if (data.length < pageSize) break;
+  for (const row of data) {
+    if (normalizePersonnel(String(row.personel || '')) !== normalizedUser) continue;
+    const rowSegment = sanitizeStorageKey(normalizePlate(String(row.plaka || ''))) || 'GENEL';
+    if (rowSegment === plateSegment) return true;
   }
+
   return false;
 }
 
@@ -86,25 +88,21 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { data, error } = await supabase.storage.from(BUCKET_NAME).download(filePath);
-  if (error || !data) {
+  // Redirect to a short-lived signed Supabase CDN URL instead of proxying full multi-MB files through serverless RAM
+  const { data, error } = await supabase.storage
+    .from(BUCKET_NAME)
+    .createSignedUrl(filePath, 300);
+  if (error || !data?.signedUrl) {
     return NextResponse.json(
       { error: error?.message || 'Evrak bulunamadı.' },
       { status: 404 }
     );
   }
 
-  const buffer = await data.arrayBuffer();
-  const contentType = data.type || 'application/octet-stream';
-  const fileName = filePath.split('/').pop() || 'evrak';
-
-  return new NextResponse(buffer, {
-    status: 200,
+  return NextResponse.redirect(data.signedUrl, {
+    status: 302,
     headers: {
-      'Content-Type': contentType,
-      'Content-Disposition': `inline; filename="${fileName}"`,
-      'Cache-Control': 'private, max-age=300',
-      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, max-age=240',
     },
   });
 }
@@ -201,11 +199,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { data: signedData } = await supabase.storage
+      .from(BUCKET_NAME)
+      .createSignedUrl(filePath, 600);
+
     return NextResponse.json({
       success: true,
       storage: 'supabase',
       path: filePath,
       url: `/api/documents?path=${encodeURIComponent(filePath)}`,
+      previewUrl: signedData?.signedUrl,
       size: fileEntry.size,
       type: contentType,
     });

@@ -47,6 +47,11 @@ function canAccessShipment(user: User, shipmentPersonel: string | null | undefin
   );
 }
 
+function buildPlateIlikePattern(normPlate: string): string {
+  if (normPlate.length <= 4) return `%${normPlate}%`;
+  return `${normPlate.slice(0, 2)}%${normPlate.slice(-3)}%`;
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -98,16 +103,25 @@ export async function GET(
         });
       }
 
-      // 1. Fetch all shipments with non-empty evraklar and match via normalizePlate
-      //    so spacing/hyphen variants (e.g. "34 MEK 669" vs "34MEK669", "81EB407 -81EU062" vs "81EB407-81EU062") always match.
-      const { data: rows, error } = await supabase
-        .from('shipments')
-        .select('plaka, evraklar')
-        .not('evraklar', 'is', null)
-        .neq('evraklar', '[]');
-      if (error) {
+      // 1. Run narrowed plate query (first2%last3%) AND Storage folder listing IN PARALLEL
+      const platePattern = buildPlateIlikePattern(normPlate);
+      const storageFolder = sanitizeStorageKey(normPlate);
+
+      const [rowsResult, storageResult] = await Promise.all([
+        supabase
+          .from('shipments')
+          .select('plaka, evraklar')
+          .ilike('plaka', platePattern)
+          .not('evraklar', 'is', null)
+          .neq('evraklar', '[]'),
+        storageFolder
+          ? supabase.storage.from('driver-documents').list(storageFolder, { limit: 100 })
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+
+      if (rowsResult.error) {
         return NextResponse.json(
-          { error: `Plaka evrakları okunamadı: ${error.message}` },
+          { error: `Plaka evrakları okunamadı: ${rowsResult.error.message}` },
           { status: 500 }
         );
       }
@@ -121,7 +135,7 @@ export async function GET(
         if (p) seenStoragePaths.add(p);
       }
 
-      for (const row of rows || []) {
+      for (const row of rowsResult.data || []) {
         if (normalizePlate(String(row.plaka || '')) !== normPlate) continue;
         for (const document of (row.evraklar || []) as DriverDocument[]) {
           documents.set(document.id, document);
@@ -130,48 +144,71 @@ export async function GET(
         }
       }
 
-      // 2. Also include any files stored directly under driver-documents/<sanitizedNormPlate>/ in Storage
-      //    that are not yet linked in shipments.evraklar.
-      const storageFolder = sanitizeStorageKey(normPlate);
-      if (storageFolder) {
-        const { data: storageFiles, error: storageError } = await supabase.storage
+      // 2. Include any files stored directly under driver-documents/<storageFolder>/ not yet linked in evraklar
+      if (storageFolder && !storageResult.error && Array.isArray(storageResult.data)) {
+        for (const file of storageResult.data) {
+          if (!file.name || file.name === '.emptyFolderPlaceholder') continue;
+          const storagePath = `${storageFolder}/${file.name}`;
+          if (seenStoragePaths.has(storagePath)) continue;
+
+          const ext = file.name.split('.').pop()?.toLowerCase() || '';
+          const inferredMime =
+            (file.metadata as { mimetype?: string } | null)?.mimetype ||
+            (ext === 'pdf'
+              ? 'application/pdf'
+              : ext === 'png'
+                ? 'image/png'
+                : ext === 'webp'
+                  ? 'image/webp'
+                  : 'image/jpeg');
+          const cleanDisplayName = file.name.replace(/^\d+_/, '').replace(/_/g, ' ');
+          const docId = `storage_${storageFolder}_${file.name}`;
+
+          documents.set(docId, {
+            id: docId,
+            type: 'diger',
+            name: cleanDisplayName || file.name,
+            file_url: `/api/documents?path=${encodeURIComponent(storagePath)}`,
+            file_type: inferredMime,
+            file_size: (file.metadata as { size?: number } | null)?.size,
+            uploaded_at: file.created_at || new Date().toISOString(),
+            plaka: shipment.plaka,
+          });
+        }
+      }
+
+      // 3. Batch-sign all Storage document paths in ONE call (10-min expiry) so images load directly from Supabase CDN
+      const docList = Array.from(documents.values());
+      const storagePaths = Array.from(
+        new Set(
+          docList
+            .map((doc) => extractDocumentStoragePath(doc.file_url))
+            .filter((p): p is string => Boolean(p))
+        )
+      );
+
+      const signedUrlMap = new Map<string, string>();
+      if (storagePaths.length > 0) {
+        const { data: signedEntries } = await supabase.storage
           .from('driver-documents')
-          .list(storageFolder, { limit: 100 });
-        if (!storageError && Array.isArray(storageFiles)) {
-          for (const file of storageFiles) {
-            if (!file.name || file.name === '.emptyFolderPlaceholder') continue;
-            const storagePath = `${storageFolder}/${file.name}`;
-            if (seenStoragePaths.has(storagePath)) continue;
-
-            const ext = file.name.split('.').pop()?.toLowerCase() || '';
-            const inferredMime =
-              (file.metadata as { mimetype?: string } | null)?.mimetype ||
-              (ext === 'pdf'
-                ? 'application/pdf'
-                : ext === 'png'
-                  ? 'image/png'
-                  : ext === 'webp'
-                    ? 'image/webp'
-                    : 'image/jpeg');
-            const cleanDisplayName = file.name.replace(/^\d+_/, '').replace(/_/g, ' ');
-            const docId = `storage_${storageFolder}_${file.name}`;
-
-            documents.set(docId, {
-              id: docId,
-              type: 'diger',
-              name: cleanDisplayName || file.name,
-              file_url: `/api/documents?path=${encodeURIComponent(storagePath)}`,
-              file_type: inferredMime,
-              file_size: (file.metadata as { size?: number } | null)?.size,
-              uploaded_at: file.created_at || new Date().toISOString(),
-              plaka: shipment.plaka,
-            });
+          .createSignedUrls(storagePaths, 600);
+        if (Array.isArray(signedEntries)) {
+          for (const entry of signedEntries) {
+            if (entry.path && entry.signedUrl) {
+              signedUrlMap.set(entry.path, entry.signedUrl);
+            }
           }
         }
       }
 
+      const enrichedDocuments = docList.map((doc) => {
+        const p = extractDocumentStoragePath(doc.file_url);
+        const signedUrl = p ? signedUrlMap.get(p) : undefined;
+        return signedUrl ? { ...doc, preview_url: signedUrl } : doc;
+      });
+
       return NextResponse.json(
-        { success: true, documents: Array.from(documents.values()) },
+        { success: true, documents: enrichedDocuments },
         { headers: { 'Cache-Control': 'private, no-store' } }
       );
     }
@@ -251,6 +288,16 @@ export async function PUT(
       updates.ay = parseInt(updates.tarih.split('-')[1] || '1', 10);
     }
 
+    if (Array.isArray(updates.evraklar)) {
+      updates.evraklar = (updates.evraklar as (DriverDocument & { preview_url?: string })[]).map(
+        (doc) => {
+          const copy = { ...doc };
+          delete copy.preview_url;
+          return copy;
+        }
+      );
+    }
+
     updates.updated_at = new Date().toISOString();
 
     if (supabase) {
@@ -312,25 +359,17 @@ export async function PUT(
         const plate = typeof updates.plaka === 'string' ? updates.plaka : data.plaka;
         const normTargetPlate = normalizePlate(plate);
         if (plate && typeof plate === 'string' && normTargetPlate) {
-          // Match all formatting variants (spaces/hyphens) sharing the same normalized plate
-          const prefix = normTargetPlate.slice(0, 2);
-          const matchingIds: string[] = [];
-          const pageSize = 1000;
-          for (let offset = 0; offset < 15000; offset += pageSize) {
-            const { data: candidateRows, error: scanError } = await supabase
-              .from('shipments')
-              .select('id, plaka')
-              .ilike('plaka', `${prefix}%`)
-              .order('id', { ascending: true })
-              .range(offset, offset + pageSize - 1);
-            if (scanError || !candidateRows) break;
-            for (const row of candidateRows) {
-              if (normalizePlate(String(row.plaka || '')) === normTargetPlate) {
-                matchingIds.push(String(row.id));
-              }
-            }
-            if (candidateRows.length < pageSize) break;
-          }
+          // Narrowed pattern (first2%last3%) matches all spacing/hyphen variants in 1 fast query
+          const platePattern = buildPlateIlikePattern(normTargetPlate);
+          const { data: candidateRows } = await supabase
+            .from('shipments')
+            .select('id, plaka')
+            .ilike('plaka', platePattern)
+            .limit(500);
+
+          const matchingIds = (candidateRows || [])
+            .filter((row) => normalizePlate(String(row.plaka || '')) === normTargetPlate)
+            .map((row) => String(row.id));
 
           if (matchingIds.length > 0) {
             const { error: plateUpdateError } = await supabase

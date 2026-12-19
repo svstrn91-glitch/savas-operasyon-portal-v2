@@ -20,7 +20,8 @@ export interface DriverDocument {
   id: string;
   type: 'ehliyet' | 'ruhsat' | 'src' | 'psikoteknik' | 'diger';
   name: string; // e.g. "Ehliyet Ön Yüz", "Çekici Ruhsatı"
-  file_url: string; // Base64 Data URL veya link
+  file_url: string; // Özel depolama yolu veya Base64 Data URL
+  preview_url?: string; // Geçici imzalı CDN önizleme bağlantısı (veritabanına yazılmaz)
   file_type?: string; // 'image/jpeg', 'image/png', 'application/pdf', etc.
   file_size?: number; // bytes
   uploaded_at: string;

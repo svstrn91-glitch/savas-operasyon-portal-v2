@@ -1,5 +1,6 @@
 export interface UploadDocumentResult {
   url: string;
+  previewUrl?: string;
   size: number;
   type: string;
   storage: 'supabase' | 'base64';
@@ -99,6 +100,7 @@ export async function uploadDriverDocument(
     success?: boolean;
     fallback?: boolean;
     url?: string;
+    previewUrl?: string;
     size?: number;
     type?: string;
     storage?: 'supabase' | 'base64';
@@ -108,6 +110,7 @@ export async function uploadDriverDocument(
   if (res.ok && data.success && data.url) {
     return {
       url: data.url,
+      previewUrl: data.previewUrl,
       size: data.size ?? file.size,
       type: data.type || file.type,
       storage: 'supabase',
