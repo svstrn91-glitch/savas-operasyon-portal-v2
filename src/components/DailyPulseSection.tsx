@@ -167,27 +167,27 @@ function DailyPulseContent({
 
   const {
     labels,
-    dailySatis,
+    dailyKar,
     dailyCounts,
     totalKar,
     totalCount,
     elapsedDays,
     avgDailyCount,
-    avgDailySatis,
+    avgDailyKar,
     peakDay,
-    peakDaySatis,
+    peakDayKar,
     peakDayCount,
   } = useMemo(() => {
-    const satisArr = new Array<number>(daysInMonth).fill(0);
+    const karArr = new Array<number>(daysInMonth).fill(0);
     const countArr = new Array<number>(daysInMonth).fill(0);
 
-    let sumSatis = 0;
     let sumKar = 0;
     let sumCount = 0;
 
     for (const s of shipments) {
       if (Number(s.ay) !== ayNum) continue;
-      sumKar += Number(s.kar) || 0;
+      const karVal = Number(s.kar) || 0;
+      sumKar += karVal;
       let day = 0;
       if (s.tarih && s.tarih.length >= 10) {
         const parts = s.tarih.slice(0, 10).split('-');
@@ -196,10 +196,8 @@ function DailyPulseContent({
         }
       }
       if (Number.isInteger(day) && day >= 1 && day <= daysInMonth) {
-        const satisVal = Number(s.satis) || 0;
-        satisArr[day - 1] += satisVal;
+        karArr[day - 1] += karVal;
         countArr[day - 1] += 1;
-        sumSatis += satisVal;
         sumCount += 1;
       }
     }
@@ -214,30 +212,32 @@ function DailyPulseContent({
     }
 
     let bestDay = 0;
-    let bestSatis = 0;
+    let bestKar = 0;
     let bestCount = 0;
     for (let i = 0; i < daysInMonth; i++) {
       if (
-        satisArr[i] > bestSatis ||
-        (satisArr[i] === bestSatis && countArr[i] > bestCount)
+        countArr[i] > 0 &&
+        (bestDay === 0 ||
+          karArr[i] > bestKar ||
+          (karArr[i] === bestKar && countArr[i] > bestCount))
       ) {
         bestDay = i + 1;
-        bestSatis = satisArr[i];
+        bestKar = karArr[i];
         bestCount = countArr[i];
       }
     }
 
     return {
       labels: Array.from({ length: daysInMonth }, (_, i) => String(i + 1)),
-      dailySatis: satisArr,
+      dailyKar: karArr,
       dailyCounts: countArr,
       totalKar: sumKar,
       totalCount: sumCount,
       elapsedDays: elapsed,
       avgDailyCount: elapsed > 0 ? sumCount / elapsed : 0,
-      avgDailySatis: elapsed > 0 ? sumSatis / elapsed : 0,
+      avgDailyKar: elapsed > 0 ? sumKar / elapsed : 0,
       peakDay: bestDay,
-      peakDaySatis: bestSatis,
+      peakDayKar: bestKar,
       peakDayCount: bestCount,
     };
   }, [shipments, ayNum, daysInMonth, monthPrefix]);
@@ -285,13 +285,27 @@ function DailyPulseContent({
       datasets: [
         {
           type: 'bar',
-          label: 'Günlük Ciro (TL)',
-          data: dailySatis,
+          label: 'Günlük Net Kâr (TL)',
+          data: dailyKar,
           yAxisID: 'y',
-          backgroundColor: isDark
-            ? 'rgba(99, 102, 241, 0.72)'
-            : 'rgba(79, 70, 229, 0.78)',
-          hoverBackgroundColor: isDark ? '#818cf8' : '#4338ca',
+          backgroundColor: dailyKar.map((v) =>
+            v < 0
+              ? isDark
+                ? 'rgba(244, 63, 94, 0.78)'
+                : 'rgba(225, 29, 72, 0.82)'
+              : isDark
+                ? 'rgba(16, 185, 129, 0.76)'
+                : 'rgba(5, 150, 105, 0.8)'
+          ),
+          hoverBackgroundColor: dailyKar.map((v) =>
+            v < 0
+              ? isDark
+                ? '#fb7185'
+                : '#be123c'
+              : isDark
+                ? '#34d399'
+                : '#047857'
+          ),
           borderRadius: 5,
           maxBarThickness: 20,
           order: 2,
@@ -301,11 +315,11 @@ function DailyPulseContent({
           label: 'Sevkiyat Adedi',
           data: dailyCounts,
           yAxisID: 'y1',
-          borderColor: isDark ? '#34d399' : '#059669',
+          borderColor: isDark ? '#818cf8' : '#4f46e5',
           backgroundColor: isDark
-            ? 'rgba(52, 211, 153, 0.14)'
-            : 'rgba(5, 150, 105, 0.12)',
-          pointBackgroundColor: isDark ? '#34d399' : '#059669',
+            ? 'rgba(99, 102, 241, 0.14)'
+            : 'rgba(79, 70, 229, 0.12)',
+          pointBackgroundColor: isDark ? '#818cf8' : '#4f46e5',
           pointBorderColor: isDark ? '#0f172a' : '#ffffff',
           pointBorderWidth: 1.5,
           pointRadius: 3,
@@ -317,7 +331,7 @@ function DailyPulseContent({
         },
       ],
     }),
-    [labels, dailySatis, dailyCounts, isDark]
+    [labels, dailyKar, dailyCounts, isDark]
   );
 
   const chartOptions: ChartOptions<'bar' | 'line'> = useMemo(
@@ -383,8 +397,10 @@ function DailyPulseContent({
             font: { size: 10 },
             callback: (value) => {
               const num = Number(value) || 0;
-              if (num >= 1_000_000) return `${(num / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}M`;
-              if (num >= 1_000) return `${Math.round(num / 1_000)}B`;
+              const abs = Math.abs(num);
+              const sign = num < 0 ? '-' : '';
+              if (abs >= 1_000_000) return `${sign}${(abs / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}M`;
+              if (abs >= 1_000) return `${sign}${Math.round(abs / 1_000)}B`;
               return String(num);
             },
           },
@@ -395,7 +411,7 @@ function DailyPulseContent({
           beginAtZero: true,
           grid: { drawOnChartArea: false },
           ticks: {
-            color: isDark ? '#34d399' : '#059669',
+            color: isDark ? '#818cf8' : '#4f46e5',
             font: { size: 10, weight: 'bold' },
             precision: 0,
           },
@@ -421,7 +437,7 @@ function DailyPulseContent({
               </span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-              {elapsedDays} günlük tempo üzerinden hesaplanan ciro ve sevkiyat akışı ({formatNumber(totalCount)} kayıt)
+              {elapsedDays} günlük tempo üzerinden hesaplanan net kâr ve sevkiyat akışı ({formatNumber(totalCount)} kayıt)
             </p>
           </div>
         </div>
@@ -431,28 +447,28 @@ function DailyPulseContent({
             <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
               Günlük Ort. Sevkiyat
             </span>
-            <span className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            <span className="text-xs sm:text-sm font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
               {avgDailyCount.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} iş / gün
             </span>
           </div>
 
           <div className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-white/10">
             <span className="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
-              Günlük Ort. Ciro
+              Günlük Ort. Net Kâr
             </span>
-            <span className="text-xs sm:text-sm font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
-              {formatCurrency(avgDailySatis)}
+            <span className="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              {formatCurrency(avgDailyKar)}
             </span>
           </div>
 
           <div className="px-3 py-1.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40">
             <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wide flex items-center gap-1">
               <Flame className="w-3 h-3" />
-              <span>En Yoğun Gün</span>
+              <span>En Kârlı Gün</span>
             </span>
             <span className="text-xs sm:text-sm font-extrabold text-amber-700 dark:text-amber-300 tabular-nums">
               {peakDay > 0
-                ? `${peakDay} ${monthName} (${formatCurrency(peakDaySatis)} · ${peakDayCount} iş)`
+                ? `${peakDay} ${monthName} (${formatCurrency(peakDayKar)} · ${peakDayCount} iş)`
                 : 'Henüz kayıt yok'}
             </span>
           </div>
@@ -564,7 +580,7 @@ function DailyPulseContent({
         </div>
       </div>
 
-      {/* Günlük Karma Grafik: Ciro (Bar) + Sevkiyat Adedi (Line) */}
+      {/* Günlük Karma Grafik: Net Kâr (Bar) + Sevkiyat Adedi (Line) */}
       <div className="h-64 sm:h-72 w-full">
         <Chart type="bar" data={chartData} options={chartOptions} />
       </div>
