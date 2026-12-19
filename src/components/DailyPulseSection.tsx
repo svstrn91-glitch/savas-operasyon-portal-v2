@@ -60,7 +60,7 @@ const MONTH_NAMES = [
 ];
 
 function getTargetStorageKey(ayNum: number): string {
-  return `salke_monthly_target_2026_${ayNum}`;
+  return `salke_monthly_profit_target_2026_${ayNum}`;
 }
 
 function readSavedTarget(ayNum: number): number | null {
@@ -78,18 +78,18 @@ function readSavedTarget(ayNum: number): number | null {
 interface DailyPulseSectionProps {
   selectedAy: string;
   shipments: Shipment[];
-  previousMonthSatis: number;
+  previousMonthKar: number;
   previousMonthLabel?: string;
-  averageMonthSatis: number;
+  averageMonthKar: number;
   theme: 'light' | 'dark';
 }
 
 export default function DailyPulseSection({
   selectedAy,
   shipments,
-  previousMonthSatis,
+  previousMonthKar,
   previousMonthLabel,
-  averageMonthSatis,
+  averageMonthKar,
   theme,
 }: DailyPulseSectionProps) {
   const ayNum = Number(selectedAy);
@@ -122,9 +122,9 @@ export default function DailyPulseSection({
       key={ayNum}
       ayNum={ayNum}
       shipments={shipments}
-      previousMonthSatis={previousMonthSatis}
+      previousMonthKar={previousMonthKar}
       previousMonthLabel={previousMonthLabel}
-      averageMonthSatis={averageMonthSatis}
+      averageMonthKar={averageMonthKar}
       theme={theme}
     />
   );
@@ -133,18 +133,18 @@ export default function DailyPulseSection({
 interface DailyPulseContentProps {
   ayNum: number;
   shipments: Shipment[];
-  previousMonthSatis: number;
+  previousMonthKar: number;
   previousMonthLabel?: string;
-  averageMonthSatis: number;
+  averageMonthKar: number;
   theme: 'light' | 'dark';
 }
 
 function DailyPulseContent({
   ayNum,
   shipments,
-  previousMonthSatis,
+  previousMonthKar,
   previousMonthLabel,
-  averageMonthSatis,
+  averageMonthKar,
   theme,
 }: DailyPulseContentProps) {
   const isDark = theme === 'dark';
@@ -157,10 +157,10 @@ function DailyPulseContent({
   const [targetInput, setTargetInput] = useState('');
 
   const defaultTarget = useMemo(() => {
-    if (previousMonthSatis > 0) return Math.round(previousMonthSatis);
-    if (averageMonthSatis > 0) return Math.round(averageMonthSatis);
-    return 10_000_000;
-  }, [previousMonthSatis, averageMonthSatis]);
+    if (previousMonthKar > 0) return Math.round(previousMonthKar);
+    if (averageMonthKar > 0) return Math.round(averageMonthKar);
+    return 2_000_000;
+  }, [previousMonthKar, averageMonthKar]);
 
   const activeTarget = savedTarget ?? defaultTarget;
   const isCustomTarget = savedTarget !== null;
@@ -169,7 +169,7 @@ function DailyPulseContent({
     labels,
     dailySatis,
     dailyCounts,
-    totalSatis,
+    totalKar,
     totalCount,
     elapsedDays,
     avgDailyCount,
@@ -182,10 +182,12 @@ function DailyPulseContent({
     const countArr = new Array<number>(daysInMonth).fill(0);
 
     let sumSatis = 0;
+    let sumKar = 0;
     let sumCount = 0;
 
     for (const s of shipments) {
       if (Number(s.ay) !== ayNum) continue;
+      sumKar += Number(s.kar) || 0;
       let day = 0;
       if (s.tarih && s.tarih.length >= 10) {
         const parts = s.tarih.slice(0, 10).split('-');
@@ -229,7 +231,7 @@ function DailyPulseContent({
       labels: Array.from({ length: daysInMonth }, (_, i) => String(i + 1)),
       dailySatis: satisArr,
       dailyCounts: countArr,
-      totalSatis: sumSatis,
+      totalKar: sumKar,
       totalCount: sumCount,
       elapsedDays: elapsed,
       avgDailyCount: elapsed > 0 ? sumCount / elapsed : 0,
@@ -240,9 +242,9 @@ function DailyPulseContent({
     };
   }, [shipments, ayNum, daysInMonth, monthPrefix]);
 
-  const progressPct = activeTarget > 0 ? (totalSatis / activeTarget) * 100 : 0;
+  const progressPct = activeTarget > 0 ? (totalKar / activeTarget) * 100 : 0;
   const clampedProgressPct = Math.min(Math.max(progressPct, 0), 100);
-  const remaining = activeTarget - totalSatis;
+  const remaining = activeTarget - totalKar;
   const isTargetMet = remaining <= 0;
 
   const handleOpenEdit = () => {
@@ -457,21 +459,21 @@ function DailyPulseContent({
         </div>
       </div>
 
-      {/* Aylık Ciro Hedefi İlerleme Çubuğu */}
+      {/* Aylık Net Kâr Hedefi İlerleme Çubuğu */}
       <div className="rounded-xl bg-slate-50/90 dark:bg-[#090d16]/70 border border-slate-200/70 dark:border-white/10 p-3.5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <Target className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="text-xs font-bold text-slate-800 dark:text-slate-100">
-              Aylık Ciro Hedefi
+              Aylık Net Kâr Hedefi
             </span>
             <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">
               ({isCustomTarget
                 ? 'Özel hedef'
-                : previousMonthSatis > 0
-                  ? `${previousMonthLabel || 'Önceki ay'} baz alındı`
-                  : averageMonthSatis > 0
-                    ? 'Aylık ortalama baz alındı'
+                : previousMonthKar > 0
+                  ? `${previousMonthLabel || 'Önceki ay'} net kârı baz alındı`
+                  : averageMonthKar > 0
+                    ? 'Aylık ortalama net kâr baz alındı'
                     : 'Varsayılan hedef'})
             </span>
           </div>
@@ -479,17 +481,17 @@ function DailyPulseContent({
           {!isEditingTarget ? (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-extrabold tabular-nums text-slate-900 dark:text-white">
-                {formatCurrency(totalSatis)}
+                {formatCurrency(totalKar)}
                 <span className="font-medium text-slate-400 mx-1">/</span>
-                <span className="text-indigo-600 dark:text-indigo-400">
+                <span className="text-emerald-600 dark:text-emerald-400">
                   {formatCurrency(activeTarget)}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={handleOpenEdit}
-                title="Aylık ciro hedefini düzenle"
-                className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-400/50 transition-colors cursor-pointer"
+                title="Aylık net kâr hedefini düzenle"
+                className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-400/50 transition-colors cursor-pointer"
               >
                 <Pencil className="w-3 h-3" />
                 <span>Hedefi Düzenle</span>
@@ -506,14 +508,14 @@ function DailyPulseContent({
                   if (e.key === 'Enter') handleSaveTarget();
                   if (e.key === 'Escape') setIsEditingTarget(false);
                 }}
-                placeholder="Örn: 12000000"
-                className="w-36 px-2.5 py-1 text-xs font-bold tabular-nums rounded-lg border border-indigo-400 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                placeholder="Örn: 2500000"
+                className="w-36 px-2.5 py-1 text-xs font-bold tabular-nums rounded-lg border border-emerald-400 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
               />
               <button
                 type="button"
                 onClick={handleSaveTarget}
                 title="Kaydet"
-                className="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
               </button>
@@ -544,20 +546,14 @@ function DailyPulseContent({
             className={`h-full rounded-full transition-all duration-500 ${
               isTargetMet
                 ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                : 'bg-gradient-to-r from-indigo-500 via-indigo-400 to-emerald-500'
+                : 'bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500'
             }`}
             style={{ width: `${clampedProgressPct}%` }}
           />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
-          <span
-            className={`font-bold tabular-nums ${
-              isTargetMet
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-indigo-600 dark:text-indigo-400'
-            }`}
-          >
+          <span className="font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             %{progressPct.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} tamamlandı
           </span>
           <span className="text-slate-500 dark:text-slate-400 tabular-nums">

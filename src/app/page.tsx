@@ -486,10 +486,10 @@ export default function DashboardPage() {
     };
   }, [filters.ay, serverMonthlyData]);
 
-  const averageMonthSatis = useMemo(() => {
-    const activeMonths = monthlyData.filter((m) => m.satis > 0);
+  const averageMonthKar = useMemo(() => {
+    const activeMonths = monthlyData.filter((m) => m.kar > 0);
     if (activeMonths.length === 0) return 0;
-    return activeMonths.reduce((sum, m) => sum + m.satis, 0) / activeMonths.length;
+    return activeMonths.reduce((sum, m) => sum + m.kar, 0) / activeMonths.length;
   }, [monthlyData]);
 
   const personnelData = useMemo(() => {
@@ -1067,13 +1067,13 @@ export default function DashboardPage() {
             {/* Finansal & Operasyonel KPI Kartları */}
             <KpiCards stats={stats} previousMonthStats={previousMonthStats} />
 
-            {/* Günlük Operasyon Nabzı & Aylık Ciro Hedefi */}
+            {/* Günlük Operasyon Nabzı & Aylık Net Kâr Hedefi */}
             <DailyPulseSection
               selectedAy={filters.ay}
               shipments={filteredShipments}
-              previousMonthSatis={previousMonthStats?.totalSatis ?? 0}
+              previousMonthKar={previousMonthStats?.totalKar ?? 0}
               previousMonthLabel={previousMonthStats?.monthLabel}
-              averageMonthSatis={averageMonthSatis}
+              averageMonthKar={averageMonthKar}
               theme={theme}
             />
 
