@@ -101,8 +101,14 @@ export function buildPlateDocumentsMap(
       const existing = map.get(norm) || [];
       const combined = new Map<string, DriverDocument>();
       for (const d of existing) combined.set(d.id, d);
-      for (const d of s.evraklar) combined.set(d.id, d);
-      map.set(norm, Array.from(combined.values()));
+      for (const d of s.evraklar) {
+        if (!d.plaka || normalizePlate(d.plaka) === norm) {
+          combined.set(d.id, d);
+        }
+      }
+      if (combined.size > 0) {
+        map.set(norm, Array.from(combined.values()));
+      }
     }
   }
 

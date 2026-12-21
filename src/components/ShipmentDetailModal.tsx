@@ -46,7 +46,9 @@ export default function ShipmentDetailModal({
 
   const badge = getStatusBadge(shipment.arac_durumu);
   const normPlate = normalizePlate(shipment.plaka);
-  const docs = (normPlate && plateDocumentsMap?.get(normPlate)) || (shipment.evraklar && shipment.evraklar.length > 0 ? shipment.evraklar : getDocumentsForPlate(shipment.plaka));
+  const docs = normPlate
+    ? plateDocumentsMap?.get(normPlate) ?? getDocumentsForPlate(shipment.plaka)
+    : [];
 
   const cleanPhone = shipment.tel ? shipment.tel.replace(/\D/g, '') : '';
   const waPhone = cleanPhone.startsWith('0')

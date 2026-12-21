@@ -43,13 +43,12 @@ function getInitialDocuments(
   plateDocumentsMap?: Map<string, DriverDocument[]>
 ): DriverDocument[] {
   const norm = normalizePlate(shipment.plaka);
-  const globalDocs = (norm && plateDocumentsMap?.get(norm)) || [];
+  if (!norm) return [];
+  const globalDocs = plateDocumentsMap?.get(norm) || [];
   const plateDocs = getDocumentsForPlate(shipment.plaka);
-  const shipmentDocs = shipment.evraklar || [];
 
   const combinedMap = new Map<string, DriverDocument>();
   for (const d of globalDocs) combinedMap.set(d.id, d);
-  for (const d of shipmentDocs) combinedMap.set(d.id, d);
   for (const d of plateDocs) combinedMap.set(d.id, d);
   return Array.from(combinedMap.values());
 }
@@ -204,9 +203,11 @@ function DriverDocumentsModalContent({
     });
   };
 
+  const hasPlate = Boolean(normalizePlate(shipment.plaka));
+
   const handleAddDocument = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLoadingDocuments || documentsError) return;
+    if (!hasPlate || isLoadingDocuments || documentsError) return;
     if (!selectedFile) {
       alert('Lütfen bir evrak dosyası (resim veya PDF) seçin.');
       return;
@@ -416,6 +417,14 @@ function DriverDocumentsModalContent({
               Evrak listesi yüklenemedi: {documentsError}. Veri kaybını önlemek için ekleme ve silme işlemleri durduruldu.
             </p>
           )}
+          {!hasPlate && (
+            <p
+              role="alert"
+              className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-medium text-amber-800 dark:text-amber-300"
+            >
+              Bu sevkiyata henüz plaka atanmamış. Evrak yükleyebilmek için önce sevkiyata plaka ekleyin.
+            </p>
+          )}
 
           {/* Yeni Evrak Yükleme Formu */}
           <form
@@ -507,7 +516,7 @@ function DriverDocumentsModalContent({
 
                 <button
                   type="submit"
-                  disabled={isUploading || isLoadingDocuments || Boolean(documentsError)}
+                  disabled={!hasPlate || isUploading || isLoadingDocuments || Boolean(documentsError)}
                   className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed flex items-center space-x-1.5"
                 >
                   {isUploading ? (

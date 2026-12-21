@@ -60,11 +60,6 @@ function canAccessShipment(user: User, shipmentPersonel: string | null | undefin
   );
 }
 
-function buildPlateIlikePattern(normPlate: string): string {
-  if (normPlate.length <= 4) return `%${normPlate}%`;
-  return `${normPlate.slice(0, 2)}%${normPlate.slice(-3)}%`;
-}
-
 interface PgErrorLike {
   code?: string;
   message?: string;
@@ -114,34 +109,32 @@ export async function GET(
     const { id } = await params;
 
     if (supabase) {
-      // Optional plate prefetch hint allows running shipment + plate docs + storage list in ONE parallel roundtrip.
+      // Optional plate prefetch hint allows running shipment + plate_documents + storage list in ONE parallel roundtrip.
       // Authorization and exact plate match are still strictly verified against the DB shipment row below.
       const hintedNormPlate = normalizePlate(new URL(request.url).searchParams.get('plaka'));
-      const hintedPattern = hintedNormPlate ? buildPlateIlikePattern(hintedNormPlate) : '';
       const hintedFolder = hintedNormPlate ? sanitizeStorageKey(hintedNormPlate) : '';
 
       const shipmentPromise = supabase
         .from('shipments')
-        .select('plaka, personel, evraklar')
+        .select('plaka, personel')
         .eq('id', id)
         .single();
 
-      const prefetchedRowsPromise = hintedPattern
+      const prefetchedPlateDocPromise = hintedNormPlate
         ? supabase
-            .from('shipments')
-            .select('plaka, evraklar')
-            .ilike('plaka', hintedPattern)
-            .not('evraklar', 'is', null)
-            .neq('evraklar', '[]')
+            .from('plate_documents')
+            .select('documents')
+            .eq('normalized_plate', hintedNormPlate)
+            .maybeSingle()
         : null;
 
       const prefetchedStoragePromise = hintedFolder
         ? supabase.storage.from('driver-documents').list(hintedFolder, { limit: 100 })
         : null;
 
-      const [shipmentRes, prefetchedRowsRes, prefetchedStorageRes] = await Promise.all([
+      const [shipmentRes, prefetchedPlateDocRes, prefetchedStorageRes] = await Promise.all([
         shipmentPromise,
-        prefetchedRowsPromise ?? Promise.resolve(null),
+        prefetchedPlateDocPromise ?? Promise.resolve(null),
         prefetchedStoragePromise ?? Promise.resolve(null),
       ]);
 
@@ -162,40 +155,39 @@ export async function GET(
 
       const normPlate = normalizePlate(shipment.plaka);
       if (!normPlate) {
-        return NextResponse.json({
-          success: true,
-          documents: (shipment.evraklar || []) as DriverDocument[],
-        });
+        // Plate-less shipments never inherit stale positional shipment.evraklar
+        return NextResponse.json(
+          { success: true, documents: [] },
+          { headers: { 'Cache-Control': 'private, no-store' } }
+        );
       }
 
       const storageFolder = sanitizeStorageKey(normPlate);
       const hintMatched = Boolean(hintedNormPlate && hintedNormPlate === normPlate);
 
-      let rowsResult = hintMatched ? prefetchedRowsRes : null;
+      let plateDocResult = hintMatched ? prefetchedPlateDocRes : null;
       let storageResult = hintMatched ? prefetchedStorageRes : null;
 
-      if (!rowsResult || (storageFolder && !storageResult)) {
-        const platePattern = buildPlateIlikePattern(normPlate);
-        const [fallbackRows, fallbackStorage] = await Promise.all([
-          rowsResult
-            ? Promise.resolve(rowsResult)
+      if (!plateDocResult || (storageFolder && !storageResult)) {
+        const [fallbackPlateDoc, fallbackStorage] = await Promise.all([
+          plateDocResult
+            ? Promise.resolve(plateDocResult)
             : supabase
-                .from('shipments')
-                .select('plaka, evraklar')
-                .ilike('plaka', platePattern)
-                .not('evraklar', 'is', null)
-                .neq('evraklar', '[]'),
+                .from('plate_documents')
+                .select('documents')
+                .eq('normalized_plate', normPlate)
+                .maybeSingle(),
           storageResult || !storageFolder
             ? Promise.resolve(storageResult)
             : supabase.storage.from('driver-documents').list(storageFolder, { limit: 100 }),
         ]);
-        rowsResult = fallbackRows;
+        plateDocResult = fallbackPlateDoc;
         storageResult = fallbackStorage;
       }
 
-      if (rowsResult?.error) {
+      if (plateDocResult?.error) {
         return NextResponse.json(
-          { error: `Plaka evrakları okunamadı: ${rowsResult.error.message}` },
+          { error: `Plaka evrakları okunamadı: ${plateDocResult.error.message}` },
           { status: 500 }
         );
       }
@@ -203,19 +195,12 @@ export async function GET(
       const documents = new Map<string, DriverDocument>();
       const seenStoragePaths = new Set<string>();
 
-      for (const document of (shipment.evraklar || []) as DriverDocument[]) {
+      const storedDocs = (plateDocResult?.data?.documents || []) as DriverDocument[];
+      for (const document of storedDocs) {
+        if (!document || !document.id) continue;
         documents.set(document.id, document);
         const p = extractDocumentStoragePath(document.file_url);
         if (p) seenStoragePaths.add(p);
-      }
-
-      for (const row of rowsResult?.data || []) {
-        if (normalizePlate(String(row.plaka || '')) !== normPlate) continue;
-        for (const document of (row.evraklar || []) as DriverDocument[]) {
-          documents.set(document.id, document);
-          const p = extractDocumentStoragePath(document.file_url);
-          if (p) seenStoragePaths.add(p);
-        }
       }
 
       // 2. Include any files stored directly under driver-documents/<storageFolder>/ not yet linked in evraklar
@@ -390,16 +375,20 @@ export async function PUT(
     updates.updated_at = new Date().toISOString();
 
     if (supabase) {
+      const hasEvraklarUpdate = Array.isArray(updates.evraklar);
+      const rawCleanDocs = hasEvraklarUpdate
+        ? (updates.evraklar as DriverDocument[])
+        : null;
+      delete updates.evraklar;
+
       const needsFinancialRecalc =
         updates.alis !== undefined ||
         updates.satis !== undefined ||
         updates.komisyonlar !== undefined;
-      const isDocumentShrink =
-        Array.isArray(updates.evraklar) && Array.isArray(rawUpdates.evraklar);
 
       const { data: existing, error: existingError } = await supabase
         .from('shipments')
-        .select(needsFinancialRecalc ? '*' : 'id, personel, plaka, evraklar')
+        .select(needsFinancialRecalc ? '*' : 'id, personel, plaka')
         .eq('id', id)
         .maybeSingle();
 
@@ -420,9 +409,61 @@ export async function PUT(
         );
       }
 
-      const prevDocCount = Array.isArray(existingRow.evraklar) ? existingRow.evraklar.length : 0;
-      const nextDocCount = Array.isArray(updates.evraklar) ? updates.evraklar.length : prevDocCount;
-      const isDeletingDocument = isDocumentShrink && nextDocCount < prevDocCount;
+      // 1. Persist documents in dedicated plate_documents table (never locks shipments table!)
+      if (hasEvraklarUpdate && rawCleanDocs) {
+        const targetPlate =
+          typeof updates.plaka === 'string' && updates.plaka.trim()
+            ? updates.plaka.trim()
+            : (existingRow.plaka || '').trim();
+        const normTargetPlate = normalizePlate(targetPlate);
+
+        if (!normTargetPlate) {
+          return NextResponse.json(
+            { error: 'Evrak kaydedebilmek için sevkiyata önce plaka bilgisi eklenmelidir.' },
+            { status: 400 }
+          );
+        }
+
+        const stampedDocs = rawCleanDocs.map((doc) => ({
+          ...doc,
+          plaka: targetPlate,
+        }));
+
+        const { error: plateUpsertError } = await withPgRetry(() =>
+          supabase.from('plate_documents').upsert(
+            {
+              normalized_plate: normTargetPlate,
+              plaka: targetPlate,
+              documents: stampedDocs,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'normalized_plate' }
+          )
+        );
+
+        if (plateUpsertError) {
+          return NextResponse.json(
+            { error: `Plaka evrakları kaydedilemedi: ${plateUpsertError.message}` },
+            { status: 500 }
+          );
+        }
+      }
+
+      // 2. Determine whether shipments table actually needs an UPDATE
+      //    (skip redundant UPDATE when only documents changed from DriverDocumentsModal)
+      const shipmentFieldKeys = Object.keys(updates).filter((k) => k !== 'updated_at');
+      const onlySamePlate =
+        shipmentFieldKeys.length === 1 &&
+        shipmentFieldKeys[0] === 'plaka' &&
+        String(updates.plaka ?? '').trim() === String(existingRow.plaka ?? '').trim();
+
+      if (hasEvraklarUpdate && (shipmentFieldKeys.length === 0 || onlySamePlate)) {
+        return NextResponse.json({
+          success: true,
+          shipment: { ...existingRow, evraklar: rawCleanDocs },
+          source: 'supabase',
+        });
+      }
 
       if (needsFinancialRecalc) {
         const nextAlis = updates.alis !== undefined ? Number(updates.alis) || 0 : existingRow.alis;
@@ -448,65 +489,6 @@ export async function PUT(
           { error: error?.message || 'Sevkiyat güncellenemedi.' },
           { status: 500 }
         );
-      }
-
-      // Sync ONLY sibling rows that already hold non-empty evraklar (GET/stats aggregate per plate)
-      if (updates.evraklar !== undefined) {
-        const plate = typeof updates.plaka === 'string' ? updates.plaka : data.plaka;
-        const normTargetPlate = normalizePlate(plate);
-        if (plate && typeof plate === 'string' && normTargetPlate) {
-          const platePattern = buildPlateIlikePattern(normTargetPlate);
-          const { data: candidateRows, error: candidateError } = await withPgRetry(() =>
-            supabase
-              .from('shipments')
-              .select('id, plaka')
-              .ilike('plaka', platePattern)
-              .neq('id', id)
-              .not('evraklar', 'is', null)
-              .neq('evraklar', '[]')
-              .limit(200)
-          );
-
-          if (candidateError) {
-            console.warn(
-              `[PUT /api/shipments/${id}] Kardeş plaka evrakları okunamadı:`,
-              candidateError.message
-            );
-            if (isDeletingDocument) {
-              return NextResponse.json(
-                { error: `Plakaya bağlı evraklar güncellenemedi: ${candidateError.message}` },
-                { status: 500 }
-              );
-            }
-          } else {
-            const matchingIds = (candidateRows || [])
-              .filter((row) => normalizePlate(String(row.plaka || '')) === normTargetPlate)
-              .map((row) => String(row.id));
-
-            const SIBLING_CHUNK_SIZE = 25;
-            for (let i = 0; i < matchingIds.length; i += SIBLING_CHUNK_SIZE) {
-              const idChunk = matchingIds.slice(i, i + SIBLING_CHUNK_SIZE);
-              const { error: plateUpdateError } = await withPgRetry(() =>
-                supabase
-                  .from('shipments')
-                  .update({ evraklar: updates.evraklar })
-                  .in('id', idChunk)
-              );
-              if (plateUpdateError) {
-                console.warn(
-                  `[PUT /api/shipments/${id}] Kardeş plaka evrak paketi güncellenemedi:`,
-                  plateUpdateError.message
-                );
-                if (isDeletingDocument) {
-                  return NextResponse.json(
-                    { error: `Plakaya bağlı evraklar güncellenemedi: ${plateUpdateError.message}` },
-                    { status: 500 }
-                  );
-                }
-              }
-            }
-          }
-        }
       }
 
       return NextResponse.json({ success: true, shipment: data, source: 'supabase' });

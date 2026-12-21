@@ -61,6 +61,18 @@ DROP POLICY IF EXISTS "Allow all operations for anon on shipment_crm" ON public.
 REVOKE ALL ON TABLE public.shipment_crm FROM anon, authenticated;
 GRANT ALL ON TABLE public.shipment_crm TO service_role;
 
+-- Plaka bazlı bağımsız evrak tablosu (Google Sheets satır kaymalarından etkilenmez)
+CREATE TABLE IF NOT EXISTS public.plate_documents (
+    normalized_plate TEXT PRIMARY KEY,
+    plaka TEXT NOT NULL DEFAULT '',
+    documents JSONB NOT NULL DEFAULT '[]'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.plate_documents ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE public.plate_documents FROM anon, authenticated;
+GRANT ALL ON TABLE public.plate_documents TO service_role;
+
 -- Şoför evrakları için ÖZEL (private) Storage Bucket
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (

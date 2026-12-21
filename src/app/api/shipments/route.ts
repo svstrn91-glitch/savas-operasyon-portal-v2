@@ -343,7 +343,7 @@ export async function POST(request: Request) {
       oran,
       arac_durumu,
       komisyonlar,
-      evraklar,
+      evraklar: [],
       created_at: new Date().toISOString(),
     };
 
@@ -355,6 +355,28 @@ export async function POST(request: Request) {
           { status: 500 }
         );
       }
+
+      const normPlate = String(plaka || '')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9ÇĞİÖŞÜ]/gi, '');
+      if (normPlate && Array.isArray(evraklar) && evraklar.length > 0) {
+        const cleanDocs = (evraklar as Array<Record<string, unknown>>).map((doc) => {
+          const copy: Record<string, unknown> = { ...doc, plaka: String(plaka).trim() };
+          delete copy.preview_url;
+          return copy;
+        });
+        await supabase.from('plate_documents').upsert(
+          {
+            normalized_plate: normPlate,
+            plaka: String(plaka).trim(),
+            documents: cleanDocs,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'normalized_plate' }
+        );
+      }
+
       return NextResponse.json({ success: true, shipment: newShipment, source: 'supabase' });
     }
 

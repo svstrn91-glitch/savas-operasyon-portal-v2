@@ -148,7 +148,9 @@ export default function ShipmentTable({
                   normalizePersonnel(currentUser?.username) === normalizePersonnel(s.personel);
                 const canModify = isAdmin || isOwner;
                 const normPlate = normalizePlate(s.plaka);
-                const plateDocs = (normPlate && plateDocumentsMap?.get(normPlate)) || (s.evraklar && s.evraklar.length > 0 ? s.evraklar : getDocumentsForPlate(s.plaka));
+                const plateDocs = normPlate
+                  ? plateDocumentsMap?.get(normPlate) ?? getDocumentsForPlate(s.plaka)
+                  : [];
                 const docCount = plateDocs.length;
 
                 return (

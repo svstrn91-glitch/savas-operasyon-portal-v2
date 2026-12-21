@@ -193,31 +193,18 @@ export async function GET(request: Request) {
       }
     }
 
-    // 2. Collect all-year plate documents (tiny query: only rows where evraklar is non-empty)
-    const { data: docRows } = await supabase
-      .from('shipments')
-      .select('plaka, evraklar')
-      .not('evraklar', 'is', null)
-      .neq('evraklar', '[]');
+    // 2. Load plate documents from dedicated plate_documents table (immune to Sheets row shifts)
+    const { data: plateDocRows } = await supabase
+      .from('plate_documents')
+      .select('normalized_plate, documents');
 
-    const docsByPlate = new Map<string, Map<string, DriverDocument>>();
-    for (const row of docRows || []) {
-      const normPlate = normalizePlate(String(row.plaka || ''));
+    for (const row of plateDocRows || []) {
+      const normPlate = normalizePlate(String(row.normalized_plate || ''));
       if (!normPlate) continue;
       if (!isAdmin && !allowedOperatorPlates.has(normPlate)) continue;
-
-      let bucket = docsByPlate.get(normPlate);
-      if (!bucket) {
-        bucket = new Map<string, DriverDocument>();
-        docsByPlate.set(normPlate, bucket);
-      }
-      for (const doc of (row.evraklar || []) as DriverDocument[]) {
-        if (doc && doc.id) bucket.set(doc.id, doc);
-      }
-    }
-    for (const [normPlate, docMap] of docsByPlate.entries()) {
-      if (docMap.size > 0) {
-        plateDocuments[normPlate] = Array.from(docMap.values());
+      const docs = Array.isArray(row.documents) ? (row.documents as DriverDocument[]) : [];
+      if (docs.length > 0) {
+        plateDocuments[normPlate] = docs;
       }
     }
   } else if (!requiresSupabaseAdmin()) {
