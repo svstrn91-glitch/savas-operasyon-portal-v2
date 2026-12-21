@@ -127,11 +127,81 @@ export function parseShipmentRow(row: unknown[], index: number): Shipment {
 export interface SyncResult {
   success: boolean;
   totalRows: number;
+  updatedRows?: number;
   importedToSupabase: number;
   deletedRows: number;
   durationMs: number;
   timestamp: string;
   error?: string;
+}
+
+const SYNC_SELECT_COLUMNS =
+  'id, ay, tarih, personel, firma_ismi, alinan_il, alinan_ilce, teslim_il, teslim_ilce, yuk_tipi, arac_tipi, plaka, surucu, tel, tedarikci, irs_fatura_detay, alis, satis, kar, oran, arac_durumu, komisyonlar';
+
+const SYNC_STRING_FIELDS = [
+  'personel',
+  'firma_ismi',
+  'alinan_il',
+  'alinan_ilce',
+  'teslim_il',
+  'teslim_ilce',
+  'yuk_tipi',
+  'arac_tipi',
+  'plaka',
+  'surucu',
+  'tel',
+  'tedarikci',
+  'irs_fatura_detay',
+  'arac_durumu',
+] as const;
+
+const COMMISSION_KEYS: Array<keyof Commissions> = [
+  'ali',
+  'senol',
+  'berat',
+  'cuneyt',
+  'betul',
+  'ayten',
+  'gokhan',
+  'murat',
+];
+
+function roundTo(val: unknown, decimals: number): number {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 0;
+  const factor = Math.pow(10, decimals);
+  return Math.round(num * factor) / factor;
+}
+
+function hasShipmentChanged(existing: Record<string, unknown>, incoming: Shipment): boolean {
+  if ((Number(existing.ay) || 1) !== (Number(incoming.ay) || 1)) return true;
+
+  const existingDate = String(existing.tarih ?? '').slice(0, 10);
+  const incomingDate = String(incoming.tarih ?? '').slice(0, 10);
+  if (existingDate !== incomingDate) return true;
+
+  for (const field of SYNC_STRING_FIELDS) {
+    const existingStr = String(existing[field] ?? '').trim();
+    const incomingStr = String(incoming[field] ?? '').trim();
+    if (existingStr !== incomingStr) return true;
+  }
+
+  if (roundTo(existing.alis, 2) !== roundTo(incoming.alis, 2)) return true;
+  if (roundTo(existing.satis, 2) !== roundTo(incoming.satis, 2)) return true;
+  if (roundTo(existing.kar, 2) !== roundTo(incoming.kar, 2)) return true;
+  if (roundTo(existing.oran, 4) !== roundTo(incoming.oran, 4)) return true;
+
+  const existingComms =
+    existing.komisyonlar && typeof existing.komisyonlar === 'object'
+      ? (existing.komisyonlar as Record<string, unknown>)
+      : {};
+  for (const key of COMMISSION_KEYS) {
+    if (roundTo(existingComms[key], 2) !== roundTo(incoming.komisyonlar[key], 2)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export interface GlobalSyncState {
@@ -208,55 +278,74 @@ export async function syncGoogleSheetsToDatabase(): Promise<SyncResult> {
 
     let importedCount = 0;
     let deletedCount = 0;
+    let updatedCount = shipments.length;
     const supabase = getSupabaseAdmin();
     if (requiresSupabaseAdmin() && !supabase) {
       throw new Error('Sheets verisini kalıcı kaydetmek için SUPABASE_SERVICE_ROLE_KEY gereklidir.');
     }
 
     if (supabase) {
-      const CHUNK_SIZE = 1000;
-      const chunks: Shipment[][] = [];
-      for (let i = 0; i < shipments.length; i += CHUNK_SIZE) {
-        chunks.push(shipments.slice(i, i + CHUNK_SIZE));
-      }
+      const READ_CHUNK_SIZE = 1000;
+      const WRITE_CHUNK_SIZE = 250;
+      const existingMap = new Map<string, Record<string, unknown>>();
 
-      const CONCURRENCY = 4;
-      for (let i = 0; i < chunks.length; i += CONCURRENCY) {
-        const batch = chunks.slice(i, i + CONCURRENCY);
-        const results = await Promise.all(
-          batch.map(async (chunk, bIdx) => {
-            const { error } = await supabase.from('shipments').upsert(chunk, { onConflict: 'id' });
-            if (error) {
-              throw new Error(`Supabase eşitleme paketi ${i + bIdx + 1} başarısız: ${error.message}`);
-            }
-            return chunk.length;
-          })
-        );
-        importedCount += results.reduce((acc, count) => acc + count, 0);
-      }
-
-      const sheetIds = new Set(shipments.map((shipment) => shipment.id));
-      const existingIds: string[] = [];
-      for (let offset = 0; ; offset += CHUNK_SIZE) {
+      // 1. Read existing rows once in paginated read-only batches (also gives us all IDs for pruning)
+      for (let offset = 0; ; offset += READ_CHUNK_SIZE) {
         const { data, error } = await supabase
           .from('shipments')
-          .select('id')
+          .select(SYNC_SELECT_COLUMNS)
           .order('id', { ascending: true })
-          .range(offset, offset + CHUNK_SIZE - 1);
+          .range(offset, offset + READ_CHUNK_SIZE - 1);
         if (error) {
           throw new Error(`Supabase kayıtları kontrol edilemedi: ${error.message}`);
         }
-
-        existingIds.push(...(data || []).map((row) => String(row.id)));
-        if (!data || data.length < CHUNK_SIZE) break;
+        const rows = (data || []) as unknown as Record<string, unknown>[];
+        for (const row of rows) {
+          existingMap.set(String(row.id), row);
+        }
+        if (rows.length < READ_CHUNK_SIZE) break;
       }
 
+      // 2. Only upsert rows that are brand-new or actually changed (prevents 11k-row write-lock storms)
+      const changedShipments = shipments.filter((incoming) => {
+        const existing = existingMap.get(incoming.id);
+        return !existing || hasShipmentChanged(existing, incoming);
+      });
+      updatedCount = changedShipments.length;
+
+      if (changedShipments.length > 0) {
+        const chunks: Shipment[][] = [];
+        for (let i = 0; i < changedShipments.length; i += WRITE_CHUNK_SIZE) {
+          chunks.push(changedShipments.slice(i, i + WRITE_CHUNK_SIZE));
+        }
+
+        const CONCURRENCY = 2;
+        for (let i = 0; i < chunks.length; i += CONCURRENCY) {
+          const batch = chunks.slice(i, i + CONCURRENCY);
+          const results = await Promise.all(
+            batch.map(async (chunk, bIdx) => {
+              const { error } = await supabase
+                .from('shipments')
+                .upsert(chunk, { onConflict: 'id' });
+              if (error) {
+                throw new Error(
+                  `Supabase eşitleme paketi ${i + bIdx + 1} başarısız: ${error.message}`
+                );
+              }
+              return chunk.length;
+            })
+          );
+          importedCount += results.reduce((acc, count) => acc + count, 0);
+        }
+      }
+
+      const sheetIds = new Set(shipments.map((shipment) => shipment.id));
       // Only prune stale Google Sheets rows (SEV-xxxxx), never delete manually created PORTAL-* rows
-      const staleIds = existingIds.filter(
+      const staleIds = Array.from(existingMap.keys()).filter(
         (id) => id.startsWith('SEV-') && !sheetIds.has(id)
       );
-      for (let offset = 0; offset < staleIds.length; offset += CHUNK_SIZE) {
-        const idChunk = staleIds.slice(offset, offset + CHUNK_SIZE);
+      for (let offset = 0; offset < staleIds.length; offset += WRITE_CHUNK_SIZE) {
+        const idChunk = staleIds.slice(offset, offset + WRITE_CHUNK_SIZE);
         const { data, error } = await supabase
           .from('shipments')
           .delete()
@@ -266,7 +355,9 @@ export async function syncGoogleSheetsToDatabase(): Promise<SyncResult> {
           throw new Error(`Sheets’te olmayan kayıtlar silinemedi: ${error.message}`);
         }
         if (!data || data.length !== idChunk.length) {
-          throw new Error(`Sheets’te olmayan kayıtların tamamı silinemedi (${data?.length || 0}/${idChunk.length}).`);
+          throw new Error(
+            `Sheets’te olmayan kayıtların tamamı silinemedi (${data?.length || 0}/${idChunk.length}).`
+          );
         }
         deletedCount += data.length;
       }
@@ -280,14 +371,15 @@ export async function syncGoogleSheetsToDatabase(): Promise<SyncResult> {
       global.__memoryShipments = [...portalShipments, ...[...shipments].reverse()];
     }
 
-    if (supabase && importedCount !== shipments.length) {
-      throw new Error(`Sheets verisinin tamamı kaydedilemedi (${importedCount}/${shipments.length}).`);
+    if (supabase && importedCount !== updatedCount) {
+      throw new Error(`Sheets verisinin tamamı kaydedilemedi (${importedCount}/${updatedCount}).`);
     }
 
     const durationMs = Date.now() - startTime;
     const finalResult: SyncResult = {
       success: true,
       totalRows: shipments.length,
+      updatedRows: updatedCount,
       importedToSupabase: importedCount,
       deletedRows: deletedCount,
       durationMs,

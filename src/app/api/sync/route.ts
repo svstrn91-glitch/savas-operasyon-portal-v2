@@ -6,6 +6,7 @@ import { isValidCronRequest } from '@/lib/request-auth';
 
 // Vercel execution duration up to 300s
 export const maxDuration = 300;
+export const preferredRegion = 'fra1';
 
 export async function GET(request: Request) {
   // Vercel Cron calls GET with Authorization: Bearer <CRON_SECRET>

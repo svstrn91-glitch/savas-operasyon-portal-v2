@@ -38,6 +38,7 @@ CREATE INDEX IF NOT EXISTS idx_shipments_personel ON public.shipments (personel)
 CREATE INDEX IF NOT EXISTS idx_shipments_firma ON public.shipments (firma_ismi);
 CREATE INDEX IF NOT EXISTS idx_shipments_durum ON public.shipments (arac_durumu);
 CREATE INDEX IF NOT EXISTS idx_shipments_plaka ON public.shipments (plaka);
+CREATE INDEX IF NOT EXISTS idx_shipments_has_evraklar ON public.shipments (plaka) WHERE evraklar IS NOT NULL AND evraklar <> '[]'::jsonb;
 
 -- Yalnızca sunucu tarafı service_role erişimine izin ver (anon / tarayıcı erişimi kapalı)
 ALTER TABLE public.shipments ENABLE ROW LEVEL SECURITY;

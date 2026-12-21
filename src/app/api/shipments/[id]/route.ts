@@ -65,6 +65,31 @@ function buildPlateIlikePattern(normPlate: string): string {
   return `${normPlate.slice(0, 2)}%${normPlate.slice(-3)}%`;
 }
 
+interface PgErrorLike {
+  code?: string;
+  message?: string;
+}
+
+function isTransientPgError(err: PgErrorLike | null | undefined): boolean {
+  if (!err) return false;
+  if (err.code === '57014' || err.code === '40P01' || err.code === '55P03') return true;
+  return /statement timeout|deadlock detected|lock timeout/i.test(err.message || '');
+}
+
+async function withPgRetry<T extends { error: PgErrorLike | null }>(
+  fn: () => PromiseLike<T>,
+  maxAttempts = 3
+): Promise<T> {
+  const delays = [400, 1000];
+  let lastResult = await fn();
+  for (let attempt = 1; attempt < maxAttempts; attempt++) {
+    if (!isTransientPgError(lastResult.error)) return lastResult;
+    await new Promise((resolve) => setTimeout(resolve, delays[attempt - 1] ?? 1000));
+    lastResult = await fn();
+  }
+  return lastResult;
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -365,9 +390,16 @@ export async function PUT(
     updates.updated_at = new Date().toISOString();
 
     if (supabase) {
+      const needsFinancialRecalc =
+        updates.alis !== undefined ||
+        updates.satis !== undefined ||
+        updates.komisyonlar !== undefined;
+      const isDocumentShrink =
+        Array.isArray(updates.evraklar) && Array.isArray(rawUpdates.evraklar);
+
       const { data: existing, error: existingError } = await supabase
         .from('shipments')
-        .select('*')
+        .select(needsFinancialRecalc ? '*' : 'id, personel, plaka, evraklar')
         .eq('id', id)
         .maybeSingle();
 
@@ -380,24 +412,26 @@ export async function PUT(
       if (!existing) {
         return NextResponse.json({ error: 'Sevkiyat bulunamadı.' }, { status: 404 });
       }
-      if (!canAccessShipment(user, existing.personel)) {
+      const existingRow = existing as unknown as Shipment;
+      if (!canAccessShipment(user, existingRow.personel)) {
         return NextResponse.json(
           { error: 'Bu sevkiyatı güncelleme yetkiniz yok.' },
           { status: 403 }
         );
       }
 
-      if (
-        updates.alis !== undefined ||
-        updates.satis !== undefined ||
-        updates.komisyonlar !== undefined
-      ) {
-        const nextAlis = updates.alis !== undefined ? Number(updates.alis) || 0 : existing.alis;
-        const nextSatis = updates.satis !== undefined ? Number(updates.satis) || 0 : existing.satis;
+      const prevDocCount = Array.isArray(existingRow.evraklar) ? existingRow.evraklar.length : 0;
+      const nextDocCount = Array.isArray(updates.evraklar) ? updates.evraklar.length : prevDocCount;
+      const isDeletingDocument = isDocumentShrink && nextDocCount < prevDocCount;
+
+      if (needsFinancialRecalc) {
+        const nextAlis = updates.alis !== undefined ? Number(updates.alis) || 0 : existingRow.alis;
+        const nextSatis =
+          updates.satis !== undefined ? Number(updates.satis) || 0 : existingRow.satis;
         const nextKomisyonlar =
           updates.komisyonlar !== undefined
             ? (updates.komisyonlar as Shipment['komisyonlar'])
-            : existing.komisyonlar;
+            : existingRow.komisyonlar;
         const { kar, oran } = calculateProfit(nextAlis, nextSatis, nextKomisyonlar);
         updates.alis = nextAlis;
         updates.satis = nextSatis;
@@ -405,12 +439,9 @@ export async function PUT(
         updates.oran = oran;
       }
 
-      const { data, error } = await supabase
-        .from('shipments')
-        .update(updates)
-        .eq('id', id)
-        .select()
-        .single();
+      const { data, error } = await withPgRetry(() =>
+        supabase.from('shipments').update(updates).eq('id', id).select().single()
+      );
 
       if (error || !data) {
         return NextResponse.json(
@@ -419,32 +450,60 @@ export async function PUT(
         );
       }
 
+      // Sync ONLY sibling rows that already hold non-empty evraklar (GET/stats aggregate per plate)
       if (updates.evraklar !== undefined) {
         const plate = typeof updates.plaka === 'string' ? updates.plaka : data.plaka;
         const normTargetPlate = normalizePlate(plate);
         if (plate && typeof plate === 'string' && normTargetPlate) {
-          // Narrowed pattern (first2%last3%) matches all spacing/hyphen variants in 1 fast query
           const platePattern = buildPlateIlikePattern(normTargetPlate);
-          const { data: candidateRows } = await supabase
-            .from('shipments')
-            .select('id, plaka')
-            .ilike('plaka', platePattern)
-            .limit(500);
-
-          const matchingIds = (candidateRows || [])
-            .filter((row) => normalizePlate(String(row.plaka || '')) === normTargetPlate)
-            .map((row) => String(row.id));
-
-          if (matchingIds.length > 0) {
-            const { error: plateUpdateError } = await supabase
+          const { data: candidateRows, error: candidateError } = await withPgRetry(() =>
+            supabase
               .from('shipments')
-              .update({ evraklar: updates.evraklar })
-              .in('id', matchingIds);
-            if (plateUpdateError) {
+              .select('id, plaka')
+              .ilike('plaka', platePattern)
+              .neq('id', id)
+              .not('evraklar', 'is', null)
+              .neq('evraklar', '[]')
+              .limit(200)
+          );
+
+          if (candidateError) {
+            console.warn(
+              `[PUT /api/shipments/${id}] Kardeş plaka evrakları okunamadı:`,
+              candidateError.message
+            );
+            if (isDeletingDocument) {
               return NextResponse.json(
-                { error: `Plakaya bağlı evraklar güncellenemedi: ${plateUpdateError.message}` },
+                { error: `Plakaya bağlı evraklar güncellenemedi: ${candidateError.message}` },
                 { status: 500 }
               );
+            }
+          } else {
+            const matchingIds = (candidateRows || [])
+              .filter((row) => normalizePlate(String(row.plaka || '')) === normTargetPlate)
+              .map((row) => String(row.id));
+
+            const SIBLING_CHUNK_SIZE = 25;
+            for (let i = 0; i < matchingIds.length; i += SIBLING_CHUNK_SIZE) {
+              const idChunk = matchingIds.slice(i, i + SIBLING_CHUNK_SIZE);
+              const { error: plateUpdateError } = await withPgRetry(() =>
+                supabase
+                  .from('shipments')
+                  .update({ evraklar: updates.evraklar })
+                  .in('id', idChunk)
+              );
+              if (plateUpdateError) {
+                console.warn(
+                  `[PUT /api/shipments/${id}] Kardeş plaka evrak paketi güncellenemedi:`,
+                  plateUpdateError.message
+                );
+                if (isDeletingDocument) {
+                  return NextResponse.json(
+                    { error: `Plakaya bağlı evraklar güncellenemedi: ${plateUpdateError.message}` },
+                    { status: 500 }
+                  );
+                }
+              }
             }
           }
         }

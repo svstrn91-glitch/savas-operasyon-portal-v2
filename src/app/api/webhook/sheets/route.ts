@@ -6,6 +6,7 @@ import { isValidWebhookSecret } from '@/lib/request-auth';
 
 // Vercel execution duration up to 300s
 export const maxDuration = 300;
+export const preferredRegion = 'fra1';
 
 async function isAuthorized(req: NextRequest): Promise<boolean> {
   // 1. Preferred: server-to-server webhook secret via x-webhook-secret header (or query fallback)
