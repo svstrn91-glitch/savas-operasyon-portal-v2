@@ -236,7 +236,7 @@ export default function Navbar({
                             Faaliyet Raporu (A4 PDF)
                           </p>
                           <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                            Seçili dönemin kârlılık & güzergah çıktısı
+                            Müşteri ve yönetim faaliyet raporu çıktısı
                           </p>
                         </div>
                       </button>

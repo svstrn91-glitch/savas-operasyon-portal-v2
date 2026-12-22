@@ -1239,6 +1239,9 @@ export default function DashboardPage() {
         isOpen={isReportModalOpen}
         onClose={() => setIsReportModalOpen(false)}
         selectedPeriodLabel={selectedPeriodLabel}
+        selectedCompany={filters.firma && filters.firma !== 'TÜMÜ' ? filters.firma : null}
+        selectedPersonnel={filters.personel && filters.personel !== 'TÜMÜ' ? filters.personel : null}
+        isAdmin={currentUser.role === 'admin'}
         shipments={filteredShipments}
         stats={stats}
         personnelData={personnelData}
