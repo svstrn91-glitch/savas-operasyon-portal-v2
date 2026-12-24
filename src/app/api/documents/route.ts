@@ -189,7 +189,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase.storage
       .from(BUCKET_NAME)
       .upload(filePath, fileBuffer, {
-        cacheControl: '3600',
+        cacheControl: '31536000',
         upsert: true,
         contentType,
       });

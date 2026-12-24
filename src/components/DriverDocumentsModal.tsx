@@ -29,6 +29,7 @@ import {
   deleteDriverDocumentFromStorage,
   toSecureDocumentUrl,
 } from '@/lib/storage';
+import { compressDocumentImage } from '@/lib/image-compression';
 
 interface DriverDocumentsModalProps {
   isOpen: boolean;
@@ -102,7 +103,11 @@ function DriverDocumentsModalContent({
     fileType: string;
     fileSize: number;
     fileName: string;
+    originalSize: number;
+    wasCompressed: boolean;
+    savingsPercent: number;
   } | null>(null);
+  const [isOptimizing, setIsOptimizing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSyncingDocs, setIsSyncingDocs] = useState(true);
   const [documentsError, setDocumentsError] = useState<string | null>(null);
@@ -111,6 +116,7 @@ function DriverDocumentsModalContent({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
+  const fileSelectionIdRef = useRef(0);
   const isLoadingDocuments = isSyncingDocs;
 
   // Revoke selected file object URL on unmount
@@ -180,27 +186,68 @@ function DriverDocumentsModalContent({
     updateDefaultDocName(newType);
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Dosya boyutu en fazla 10MB olabilir.');
+    const isOptimizableImage =
+      file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp';
+    const maxRawBytes = isOptimizableImage ? 25 * 1024 * 1024 : 10 * 1024 * 1024;
+
+    if (file.size > maxRawBytes) {
+      alert(
+        isOptimizableImage
+          ? 'Görsel dosya boyutu en fazla 25MB olabilir.'
+          : 'Dosya boyutu en fazla 10MB olabilir.'
+      );
+      if (fileInputRef.current) fileInputRef.current.value = '';
       return;
     }
 
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
+    const selectionId = ++fileSelectionIdRef.current;
+    setIsOptimizing(isOptimizableImage && file.size > 350 * 1024);
+
+    try {
+      const result = isOptimizableImage
+        ? await compressDocumentImage(file)
+        : {
+            file,
+            originalSize: file.size,
+            compressedSize: file.size,
+            wasCompressed: false,
+            savingsPercent: 0,
+          };
+
+      if (selectionId !== fileSelectionIdRef.current) {
+        return;
+      }
+
+      if (result.file.size > 10 * 1024 * 1024) {
+        alert('Dosya boyutu optimize edildikten sonra bile 10MB sınırını aşıyor.');
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
+
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+      }
+      const objectUrl = URL.createObjectURL(result.file);
+      objectUrlRef.current = objectUrl;
+      setSelectedFile({
+        file: result.file,
+        objectUrl,
+        fileType: result.file.type,
+        fileSize: result.file.size,
+        fileName: result.file.name,
+        originalSize: result.originalSize,
+        wasCompressed: result.wasCompressed,
+        savingsPercent: result.savingsPercent,
+      });
+    } finally {
+      if (selectionId === fileSelectionIdRef.current) {
+        setIsOptimizing(false);
+      }
     }
-    const objectUrl = URL.createObjectURL(file);
-    objectUrlRef.current = objectUrl;
-    setSelectedFile({
-      file,
-      objectUrl,
-      fileType: file.type,
-      fileSize: file.size,
-      fileName: file.name,
-    });
   };
 
   const hasPlate = Boolean(normalizePlate(shipment.plaka));
@@ -262,13 +309,17 @@ function DriverDocumentsModalContent({
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = '';
 
+      const savingsNote = selectedFile.wasCompressed
+        ? ` (%${selectedFile.savingsPercent} boyut tasarrufu)`
+        : '';
+
       const storageTypeLabel =
         uploadRes.storage === 'supabase'
           ? '☁️ Bulut Depolamaya yüklendi (Tüm cihazlardan erişilebilir)'
           : 'Yerel olarak kaydedildi';
 
       setSuccessToast(
-        `✅ "${newDoc.name}" ${storageTypeLabel} ve ${shipment.plaka} plakasına bağlandı!`
+        `✅ "${newDoc.name}"${savingsNote} ${storageTypeLabel} ve ${shipment.plaka} plakasına bağlandı!`
       );
       setTimeout(() => setSuccessToast(null), 4500);
     } catch (err) {
@@ -437,7 +488,7 @@ function DriverDocumentsModalContent({
                 Yeni Evrak Ekle
               </span>
               <span className="text-[11px] text-slate-400 font-medium">
-                JPG, PNG, PDF (Maks. 10MB)
+                JPG, PNG, PDF · Büyük fotolar HD kalitede optimize edilir
               </span>
             </div>
 
@@ -491,8 +542,16 @@ function DriverDocumentsModalContent({
               </div>
             </div>
 
+            {/* Görsel optimizasyon durumu */}
+            {isOptimizing && (
+              <div className="flex items-center space-x-2 px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs text-indigo-700 dark:text-indigo-300 font-medium">
+                <Sparkles className="w-3.5 h-3.5 animate-pulse shrink-0" />
+                <span>Görsel HD kalitede optimize ediliyor...</span>
+              </div>
+            )}
+
             {/* Seçilen dosya önizleme alanı */}
-            {selectedFile && (
+            {!isOptimizing && selectedFile && (
               <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 text-xs">
                 <div className="flex items-center space-x-2 min-w-0">
                   {selectedFile.fileType.startsWith('image/') ? (
@@ -508,15 +567,26 @@ function DriverDocumentsModalContent({
                     <p className="font-semibold text-indigo-950 dark:text-indigo-200 truncate">
                       {selectedFile.fileName}
                     </p>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                      {formatFileSize(selectedFile.fileSize)}
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center flex-wrap gap-1.5">
+                      {selectedFile.wasCompressed ? (
+                        <>
+                          <span>
+                            {formatFileSize(selectedFile.originalSize)} → {formatFileSize(selectedFile.fileSize)}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-500/25">
+                            -%{selectedFile.savingsPercent} · HD Kalite
+                          </span>
+                        </>
+                      ) : (
+                        <span>{formatFileSize(selectedFile.fileSize)}</span>
+                      )}
                     </p>
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={!hasPlate || isUploading || isLoadingDocuments || Boolean(documentsError)}
+                  disabled={!hasPlate || isOptimizing || isUploading || isLoadingDocuments || Boolean(documentsError)}
                   className="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white shadow-xs transition-colors shrink-0 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed flex items-center space-x-1.5"
                 >
                   {isUploading ? (
