@@ -81,7 +81,7 @@ function onSpreadsheetChange(e) {
   if (cache.get("salke_sync_lock")) {
     return;
   }
-  cache.put("salke_sync_lock", "1", 15);
+  cache.put("salke_sync_lock", "1", 300);
 
   Utilities.sleep(2000);
 

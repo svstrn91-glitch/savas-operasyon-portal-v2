@@ -8,21 +8,26 @@ import { isValidWebhookSecret } from '@/lib/request-auth';
 export const maxDuration = 300;
 export const preferredRegion = 'fra1';
 
-async function isAuthorized(req: NextRequest): Promise<boolean> {
+const WEBHOOK_COOLDOWN_MS = 4 * 60 * 1000; // 4 minutes cooldown for automated triggers
+
+async function getAuthType(req: NextRequest): Promise<'secret' | 'admin' | null> {
   // 1. Preferred: server-to-server webhook secret via x-webhook-secret header (or query fallback)
   const headerSecret = req.headers.get('x-webhook-secret');
   const urlSecret = req.nextUrl.searchParams.get('secret');
   if (isValidWebhookSecret(headerSecret) || isValidWebhookSecret(urlSecret)) {
-    return true;
+    return 'secret';
   }
 
   // 2. Authenticated admin session (for testing from the portal UI without exposing the webhook secret)
   const user = await getSessionUser();
-  return Boolean(user && user.role === 'admin');
+  if (user && user.role === 'admin') {
+    return 'admin';
+  }
+  return null;
 }
 
 export async function GET(req: NextRequest) {
-  if (!(await isAuthorized(req))) {
+  if (!(await getAuthType(req))) {
     return NextResponse.json(
       {
         status: 'error',
@@ -52,7 +57,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAuthorized(req))) {
+  const authType = await getAuthType(req);
+  if (!authType) {
     return NextResponse.json(
       {
         status: 'error',
@@ -82,6 +88,24 @@ export async function POST(req: NextRequest) {
       isSyncInProgress: true,
       lastSyncStartTime: currentState.lastSyncStartTime,
     });
+  }
+
+  // Throttle automated Google Sheets webhook bursts (manual admin test clicks remain immediate)
+  if (authType === 'secret') {
+    const lastTs = Math.max(
+      currentState.lastSyncStartTime ? Date.parse(currentState.lastSyncStartTime) || 0 : 0,
+      currentState.lastSyncResult?.timestamp
+        ? Date.parse(currentState.lastSyncResult.timestamp) || 0
+        : 0
+    );
+    if (lastTs > 0 && Date.now() - lastTs < WEBHOOK_COOLDOWN_MS) {
+      return NextResponse.json({
+        success: true,
+        status: 'throttled',
+        message: 'Son 4 dakika içinde eşitleme yapıldığı için atlandı.',
+        lastSyncStartTime: currentState.lastSyncStartTime,
+      });
+    }
   }
 
   // Always use server-configured GOOGLE_SHEETS_SCRIPT_URL (never accept arbitrary URLs from request body)

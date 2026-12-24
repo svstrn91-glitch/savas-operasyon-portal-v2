@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, requiresSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSessionUser } from '@/lib/session';
+import { invalidateStatsCache } from '@/lib/stats-cache';
 import { DriverDocument, Shipment, User } from '@/lib/types';
 import { calculateProfit, normalizePersonnel } from '@/lib/utils';
 import { normalizePlate } from '@/lib/documents';
@@ -458,6 +459,7 @@ export async function PUT(
         String(updates.plaka ?? '').trim() === String(existingRow.plaka ?? '').trim();
 
       if (hasEvraklarUpdate && (shipmentFieldKeys.length === 0 || onlySamePlate)) {
+        invalidateStatsCache();
         return NextResponse.json({
           success: true,
           shipment: { ...existingRow, evraklar: rawCleanDocs },
@@ -491,6 +493,7 @@ export async function PUT(
         );
       }
 
+      invalidateStatsCache();
       return NextResponse.json({ success: true, shipment: data, source: 'supabase' });
     }
 
@@ -530,6 +533,7 @@ export async function PUT(
       ...(updates as Partial<Shipment>),
     };
 
+    invalidateStatsCache();
     return NextResponse.json({
       success: true,
       shipment: global.__memoryShipments![index],
@@ -597,6 +601,7 @@ export async function DELETE(
           { status: 500 }
         );
       }
+      invalidateStatsCache();
       return NextResponse.json({
         success: true,
         message: 'Sevkiyat silindi.',
@@ -617,6 +622,7 @@ export async function DELETE(
 
     global.__memoryShipments!.splice(index, 1);
     global.__memoryShipmentCrm?.delete(id);
+    invalidateStatsCache();
     return NextResponse.json({ success: true, message: 'Sevkiyat silindi.', source: 'local' });
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Bilinmeyen hata';

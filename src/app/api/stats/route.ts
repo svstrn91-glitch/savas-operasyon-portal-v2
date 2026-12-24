@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/session';
 import { getSupabaseAdmin, requiresSupabaseAdmin } from '@/lib/supabase-admin';
+import { getCachedStats, setCachedStats } from '@/lib/stats-cache';
 import { normalizePersonnel } from '@/lib/utils';
 import { normalizePlate } from '@/lib/documents';
 import {
@@ -111,6 +112,17 @@ export async function GET(request: Request) {
       : '';
   const targetFirmaLower =
     firma && firma !== 'TÜMÜ' ? firma.trim().toLocaleLowerCase('tr-TR') : '';
+
+  const cacheKey = `${isAdmin ? 'admin' : normalizedTargetPersonel}|${normalizedTargetPersonel}|${targetFirmaLower}|${ayParam || 'auto'}`;
+  const cachedResponse = getCachedStats<Record<string, unknown>>(cacheKey);
+  if (cachedResponse) {
+    return NextResponse.json(cachedResponse, {
+      headers: {
+        'Cache-Control': 'private, no-store',
+        'X-Stats-Cache': 'HIT',
+      },
+    });
+  }
 
   const monthlyData = createEmptyMonthlyBuckets();
   const companiesByMonth: Array<Map<string, CompanyMonthEntry>> = Array.from(
@@ -301,24 +313,26 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json(
-    {
-      success: true,
-      supabaseConfigured: Boolean(supabase),
-      monthlyData,
-      silentCustomers,
-      plateDocuments,
-      metadata: {
-        personnel: salkeMetadata.personnel || [],
-        companies: salkeMetadata.companies || [],
-        cities: salkeMetadata.cities || [],
-        suppliers: salkeMetadata.suppliers || [],
-      },
+  const responseBody = {
+    success: true,
+    supabaseConfigured: Boolean(supabase),
+    monthlyData,
+    silentCustomers,
+    plateDocuments,
+    metadata: {
+      personnel: salkeMetadata.personnel || [],
+      companies: salkeMetadata.companies || [],
+      cities: salkeMetadata.cities || [],
+      suppliers: salkeMetadata.suppliers || [],
     },
-    {
-      headers: {
-        'Cache-Control': 'private, no-store',
-      },
-    }
-  );
+  };
+
+  setCachedStats(cacheKey, responseBody);
+
+  return NextResponse.json(responseBody, {
+    headers: {
+      'Cache-Control': 'private, no-store',
+      'X-Stats-Cache': 'MISS',
+    },
+  });
 }

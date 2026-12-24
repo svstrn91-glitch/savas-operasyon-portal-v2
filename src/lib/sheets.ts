@@ -1,5 +1,6 @@
 import 'server-only';
 import { getSupabaseAdmin, requiresSupabaseAdmin } from './supabase-admin';
+import { invalidateStatsCache } from './stats-cache';
 import { Shipment, Commissions, ShipmentStatus } from './types';
 
 export function getSheetsScriptUrl(): string {
@@ -373,6 +374,10 @@ export async function syncGoogleSheetsToDatabase(): Promise<SyncResult> {
 
     if (supabase && importedCount !== updatedCount) {
       throw new Error(`Sheets verisinin tamamı kaydedilemedi (${importedCount}/${updatedCount}).`);
+    }
+
+    if (updatedCount > 0 || deletedCount > 0) {
+      invalidateStatsCache();
     }
 
     const durationMs = Date.now() - startTime;

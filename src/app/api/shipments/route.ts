@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, requiresSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSessionUser } from '@/lib/session';
+import { invalidateStatsCache } from '@/lib/stats-cache';
 import { Shipment } from '@/lib/types';
 import {
   calculateProfit,
@@ -11,6 +12,8 @@ import {
 } from '@/lib/utils';
 import initialShipments from '@/data/initial-shipments.json';
 import allShipments from '@/data/all-shipments.json';
+
+export const preferredRegion = 'fra1';
 
 declare global {
   var __memoryShipments: Shipment[] | undefined;
@@ -377,10 +380,12 @@ export async function POST(request: Request) {
         );
       }
 
+      invalidateStatsCache();
       return NextResponse.json({ success: true, shipment: newShipment, source: 'supabase' });
     }
 
     global.__memoryShipments!.unshift(newShipment);
+    invalidateStatsCache();
     return NextResponse.json({ success: true, shipment: newShipment, source: 'local' });
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Bilinmeyen hata';

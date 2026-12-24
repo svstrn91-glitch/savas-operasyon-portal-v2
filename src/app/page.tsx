@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Shipment,
@@ -251,7 +251,10 @@ export default function DashboardPage() {
   }, [isAuthChecking, currentUser, fetchStats]);
 
   // 3. Load Shipments from API
+  const lastShipmentsFetchRef = useRef<number>(0);
+
   const fetchShipments = useCallback(async (targetAy?: string) => {
+    lastShipmentsFetchRef.current = Date.now();
     try {
       const ayToFetch = targetAy !== undefined ? targetAy : filters.ay;
       const isAll = !ayToFetch || ayToFetch.toLowerCase() === 'all' || ayToFetch.toUpperCase() === 'TÜMÜ';
@@ -279,25 +282,33 @@ export default function DashboardPage() {
     return () => clearTimeout(timeoutId);
   }, [isAuthChecking, currentUser, filters.ay, fetchShipments]);
 
-  // 4. Canlı Arka Plan Yenilemesi (Visibility Change & Periyodik Kontrol)
+  // 4. Canlı Arka Plan Yenilemesi (Visibility Change & Periyodik Kontrol — CPU dostu)
   useEffect(() => {
     if (isAuthChecking || !currentUser) return;
 
-    // Sayfa tekrar aktif olduğunda (kullanıcı sekmeye döndüğünde) sessizce kontrol et
+    const MIN_REFRESH_GAP_MS = 3 * 60 * 1000;
+
+    // Sayfa tekrar aktif olduğunda son yenilemeden en az 3 dk geçtiyse sessizce kontrol et
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchShipments(filters.ay);
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastShipmentsFetchRef.current >= MIN_REFRESH_GAP_MS
+      ) {
+        void fetchShipments(filters.ay);
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // Her 3 dakikada bir sessiz arka plan kontrolü
+    // Her 15 dakikada bir sessiz arka plan kontrolü
     const intervalId = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        fetchShipments(filters.ay);
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastShipmentsFetchRef.current >= MIN_REFRESH_GAP_MS
+      ) {
+        void fetchShipments(filters.ay);
       }
-    }, 3 * 60 * 1000);
+    }, 15 * 60 * 1000);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
